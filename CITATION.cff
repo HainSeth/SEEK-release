@@ -1,7 +1,10 @@
 cff-version: 1.2.0
-message: "Please cite SEEK and the exact release and artifact identifiers used in your work."
+message: "For the v0.0.0 study, cite the accompanying manuscript. For software, data, or weights, also cite the release and the components you used."
 title: "SEEK (Synthetic EHR Event Kit)"
 type: software
+version: "v0.0.0"
+repository-code: "https://github.com/eotles/SEEK-release"
+url: "https://github.com/eotles/SEEK-release/releases/tag/v0.0.0"
 authors:
   - family-names: "Ötleş"
     given-names: "Erkin"
@@ -11,3 +14,14 @@ keywords:
   - medical event foundation models
   - clinical forecasting
 license: Apache-2.0
+preferred-citation:
+  type: report
+  title: "SEEK: Open Medical-Event Foundation Models and a Development and Evaluation Platform for Longitudinal Clinical Forecasting"
+  authors:
+    - family-names: "Ötleş"
+      given-names: "Erkin"
+  year: 2026
+  month: 12
+  date-released: "2026-12-03"
+  version: "v0.0.0"
+  url: "https://github.com/eotles/SEEK-release/blob/4f029b199c9fee1426a1f12407962459010ea429/manuscript/v0.0.0/SEEK-manuscript.pdf"

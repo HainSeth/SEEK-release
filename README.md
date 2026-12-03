@@ -16,6 +16,12 @@ Curiosity is a scientific reference for SEEK's first studies. Our broader aim is
 
 For a published version, use the same SEEK tag on GitHub and on its Hugging Face model and dataset repositories. Suffixes such as `2x` and `4x` identify repeat-training experiments within a release.
 
+## Cite the v0.0.0 study
+
+Ötleş E. *SEEK: Open Medical-Event Foundation Models and a Development and Evaluation Platform for Longitudinal Clinical Forecasting*. SEEK v0.0.0, December 3, 2026.
+
+[Manuscript (PDF)](https://github.com/eotles/SEEK-release/blob/4f029b199c9fee1426a1f12407962459010ea429/manuscript/v0.0.0/SEEK-manuscript.pdf) · [Supplementary appendix (PDF)](https://github.com/eotles/SEEK-release/blob/4f029b199c9fee1426a1f12407962459010ea429/manuscript/v0.0.0/SEEK-supplement.pdf) · [BibTeX](manuscript/v0.0.0/citation.bib)
+
 ## Run SEEK-T on a synthetic patient
 
 From the root of this checkout, the following commands install the Linux CPU environment, download the exact SEEK-T checkpoint and 32-patient sample, and generate up to eight event tokens from one patient's history.
@@ -45,7 +51,7 @@ The 14 components include seven model checkpoints, two patient datasets, a bench
 | Data | [Patient sample](https://huggingface.co/datasets/eotles/SEEK-sample/tree/4f34eed95a209ff69e13813a205e4fb46c98c21e) | Tokenized histories of 32 training patients and the matching tokenizer, ready for the CPU quickstart. |
 | Benchmark | [Evaluation protocols and cases](https://huggingface.co/datasets/eotles/SEEK-benchmark/tree/c35602bae8b157ebc80a72067b80d502ff0927be) | Frozen held-out cases, observed outcomes, history contexts, and token-loss windows. The future-event panels cover inpatient discharge, emergency department discharge, ambulatory care, and long-term disease. |
 | Results | [Checkpoint metrics](https://huggingface.co/datasets/eotles/SEEK-results/tree/b5334e97258e9b9acf3cf4fa5a2781b209c0493d) | 11,757 metric rows across training milestones, including 4,137 at the seven final checkpoints. Use the model and training step to select a comparison. |
-| Results | [Figure data](https://huggingface.co/datasets/eotles/SEEK-figure-results/tree/f15a003f47eba1876dea7c1d9d8aa6e159541eae) | Numerical inputs for the rollout-count analysis (Figure 8) and paired comparisons with task-specific XGBoost models (Figure 9). |
+| Results | [Figure data](https://huggingface.co/datasets/eotles/SEEK-figure-results/tree/f15a003f47eba1876dea7c1d9d8aa6e159541eae) | Numerical inputs for the rollout-count analysis (manuscript Figure 7, files `figure-08-*`) and paired comparisons with task-specific XGBoost models (Figure 8, files `figure-09-*`). |
 | Code | [Scientific source](https://github.com/eotles/SEEK-release/releases/download/v0.0.0/SEEK-v0.0.0-source.zip) | Ingestion, terminology alignment, MEDS conversion, tokenizer fitting, stream packing, training, benchmark construction, evaluation, and figure generation. |
 | Code | [Consumer source](https://github.com/eotles/SEEK-release/releases/download/v0.0.0/SEEK-v0.0.0-consumer-source.zip) | A smaller bundle for inspecting released models and generating continuations from a patient history. |
 
