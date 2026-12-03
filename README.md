@@ -33,25 +33,24 @@ python -B consumer-source/scripts/try_seek_release.py --model downloads/SEEK-T -
 
 ## Release components
 
-The `v0.0.0` release spans 14 components and includes 11,757 evaluation metric rows.
+The 14 components include seven model checkpoints, two patient datasets, a benchmark, two sets of results, and two source bundles. All seven checkpoints use an 8,192-token context and the same 91,820 training patients. One pass corresponds to 115,990,528 prediction targets in complete windows of the packed training stream. The `2x` and `4x` models were trained from initialization for two or four passes’ worth of exposure to that same population.
 
-The [consumer guide](consumer-source/README.md) covers inference. The [scientific source guide](source/README.md) covers data preparation, training and evaluation, including the externally supplied inputs for terminology alignment. The [release assets](https://github.com/eotles/SEEK-release/releases/tag/v0.0.0) include both source ZIPs and their SHA-256 checksums.
+| Type | Component (pinned files) | Details |
+| --- | --- | --- |
+| Model | [SEEK-T](https://huggingface.co/eotles/SEEK-T/tree/d5e67b579b183d9dfe422e2ab265de6890014d84) | 6.6 million parameters, one pass. Used in the CPU quickstart above. |
+| Model | [SEEK-S](https://huggingface.co/eotles/SEEK-S/tree/a6d56e6433ce4ba42c0934155d92b2ccc93841fd) | 57.6 million parameters, one pass. |
+| Model | [SEEK-M](https://huggingface.co/eotles/SEEK-M/tree/3c3b40729f10ce19eef5f8962fe3c19aa137aaf9) · [SEEK-M-2x](https://huggingface.co/eotles/SEEK-M-2x/tree/fc854690a6024b199db552869b816369a0660436) · [SEEK-M-4x](https://huggingface.co/eotles/SEEK-M-4x/tree/57a025d498632107d053f278eff728cd9a712493) | 114.2 million parameters. Compare one, two, and four passes at the same model size. |
+| Model | [SEEK-L](https://huggingface.co/eotles/SEEK-L/tree/cbd94b1c2248bb7566939aa96b6027d7d97ee1f2) · [SEEK-L-2x](https://huggingface.co/eotles/SEEK-L-2x/tree/55793f3da33d7c95a011f4e9561bad8f14055bb8) | 975.7 million parameters. Compare one and two passes at the largest model size. |
+| Data | [Full synthetic cohort](https://huggingface.co/datasets/eotles/SEEK-dataset/tree/e70707c4d36dce21dd1c780c650ff627972010de) | Aligned MEDS event records for 114,775 patients, the split assignments (91,820 training, 11,478 tuning, 11,477 held out), and the fitted tokenizer. |
+| Data | [Patient sample](https://huggingface.co/datasets/eotles/SEEK-sample/tree/4f34eed95a209ff69e13813a205e4fb46c98c21e) | Tokenized histories of 32 training patients and the matching tokenizer, ready for the CPU quickstart. |
+| Benchmark | [Evaluation protocols and cases](https://huggingface.co/datasets/eotles/SEEK-benchmark/tree/c35602bae8b157ebc80a72067b80d502ff0927be) | Frozen held-out cases, observed outcomes, history contexts, and token-loss windows. The future-event panels cover inpatient discharge, emergency department discharge, ambulatory care, and long-term disease. |
+| Results | [Checkpoint metrics](https://huggingface.co/datasets/eotles/SEEK-results/tree/b5334e97258e9b9acf3cf4fa5a2781b209c0493d) | 11,757 metric rows across training milestones, including 4,137 at the seven final checkpoints. Use the model and training step to select a comparison. |
+| Results | [Figure data](https://huggingface.co/datasets/eotles/SEEK-figure-results/tree/f15a003f47eba1876dea7c1d9d8aa6e159541eae) | Numerical inputs for the rollout-count analysis (Figure 8) and paired comparisons with task-specific XGBoost models (Figure 9). |
+| Code | [Scientific source](https://github.com/eotles/SEEK-release/releases/download/v0.0.0/SEEK-v0.0.0-source.zip) | Ingestion, terminology alignment, MEDS conversion, tokenizer fitting, stream packing, training, benchmark construction, evaluation, and figure generation. |
+| Code | [Consumer source](https://github.com/eotles/SEEK-release/releases/download/v0.0.0/SEEK-v0.0.0-consumer-source.zip) | A smaller bundle for inspecting released models and generating continuations from a patient history. |
 
-| Component | Hugging Face revision |
-| --- | --- |
-| SEEK-L | [Pinned files](https://huggingface.co/eotles/SEEK-L/tree/cbd94b1c2248bb7566939aa96b6027d7d97ee1f2) |
-| SEEK-L-2x | [Pinned files](https://huggingface.co/eotles/SEEK-L-2x/tree/55793f3da33d7c95a011f4e9561bad8f14055bb8) |
-| SEEK-M | [Pinned files](https://huggingface.co/eotles/SEEK-M/tree/3c3b40729f10ce19eef5f8962fe3c19aa137aaf9) |
-| SEEK-M-2x | [Pinned files](https://huggingface.co/eotles/SEEK-M-2x/tree/fc854690a6024b199db552869b816369a0660436) |
-| SEEK-M-4x | [Pinned files](https://huggingface.co/eotles/SEEK-M-4x/tree/57a025d498632107d053f278eff728cd9a712493) |
-| SEEK-S | [Pinned files](https://huggingface.co/eotles/SEEK-S/tree/a6d56e6433ce4ba42c0934155d92b2ccc93841fd) |
-| SEEK-T | [Pinned files](https://huggingface.co/eotles/SEEK-T/tree/d5e67b579b183d9dfe422e2ab265de6890014d84) |
-| benchmark | [Pinned files](https://huggingface.co/datasets/eotles/SEEK-benchmark/tree/c35602bae8b157ebc80a72067b80d502ff0927be) |
-| dataset | [Pinned files](https://huggingface.co/datasets/eotles/SEEK-dataset/tree/e70707c4d36dce21dd1c780c650ff627972010de) |
-| figure-results | [Pinned files](https://huggingface.co/datasets/eotles/SEEK-figure-results/tree/f15a003f47eba1876dea7c1d9d8aa6e159541eae) |
-| results | [Pinned files](https://huggingface.co/datasets/eotles/SEEK-results/tree/b5334e97258e9b9acf3cf4fa5a2781b209c0493d) |
-| sample-dataset | [Pinned files](https://huggingface.co/datasets/eotles/SEEK-sample/tree/4f34eed95a209ff69e13813a205e4fb46c98c21e) |
+## Running the study
 
-The source ZIP preserves the original verified source selection. The repository adds the reporting modules needed by the historical figure commands to the scientific source tree. The [original source manifest](release/manifests/source.json) identifies the ZIP payload. The [reporting source inventory](release/reporting-source-provenance.json) identifies each added file.
+For inference, start with the [CPU quickstart](#run-seek-t-on-a-synthetic-patient). For tokenization, training, and evaluation, see the [pipeline guide](docs/v0.0.0-pipeline.md). It identifies the public inputs for each stage, the relevant commands, and what must be regenerated or supplied separately. The released MEDS cohort provides a starting point after terminology alignment. Rebuilding that upstream stage requires the simulator inputs and separately licensed terminology resources, including the historical mapping rules.
 
-The [distribution index](release/distribution.lock.json) records each component's size, parent identities and manifest hash. The [hosting record](release/hosting.json) identifies the verified Hub revisions and source archive hashes. See the [license and attribution details](source/docs/release/LICENSING.md) and [citation](CITATION.cff).
+The scientific tree in this repository includes the reporting modules used by the historical figure commands. The [source manifest](release/manifests/source.json) records the original scientific ZIP contents, and the [reporting inventory](release/reporting-source-provenance.json) records those additional modules. The [distribution index](release/distribution.lock.json) gives component sizes, dependencies, and manifest hashes. The [hosting record](release/hosting.json) gives the Hugging Face revisions and archive checksums. See the [license and attribution details](source/docs/release/LICENSING.md) and [citation](CITATION.cff).
