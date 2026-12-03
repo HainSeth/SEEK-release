@@ -1,0 +1,87 @@
+{
+  "source_repository": "eotles/seek",
+  "source_commit": "f93ee04ca6b61af8dee938a30573cd9b7e431239",
+  "scope": "Task-Specific Risk Model Benchmark command-line stages and required implementation modules",
+  "files": [
+    {
+      "path": "scripts/build_task_specific_risk_cohort.py",
+      "git_blob": "cf9228eb3356dfcf8d49249d750b997b01b28bbe",
+      "git_mode": "100644"
+    },
+    {
+      "path": "scripts/audit_task_specific_risk_cohort.py",
+      "git_blob": "ea82380e5b7919ed948522bfc70eb334b8ebffd8",
+      "git_mode": "100644"
+    },
+    {
+      "path": "scripts/build_task_specific_risk_features.py",
+      "git_blob": "ba58ee6bce73e6381cd973d746e96f3e407266b6",
+      "git_mode": "100644"
+    },
+    {
+      "path": "scripts/build_task_specific_risk_splits.py",
+      "git_blob": "85706ca654644ac41b273099d46ec4934e326a39",
+      "git_mode": "100644"
+    },
+    {
+      "path": "scripts/run_task_specific_risk_model_fit.py",
+      "git_blob": "35e729383789b5df2ff843ef596d494890d1a049",
+      "git_mode": "100644"
+    },
+    {
+      "path": "scripts/finalize_task_specific_risk_model_results.py",
+      "git_blob": "95be2b58ac0a6aedd8a1c16ab85451974b203aaa",
+      "git_mode": "100644"
+    },
+    {
+      "path": "scripts/build_curiosity_supervised_cohort_streaming.py",
+      "git_blob": "13c22e1a4cc705a49cf637f0b7e5ffc9c394ab59",
+      "git_mode": "100644"
+    },
+    {
+      "path": "scripts/audit_curiosity_supervised_cohort_streaming.py",
+      "git_blob": "fe2ffe09729e0106281606c0b537ffdb039de4ff",
+      "git_mode": "100644"
+    },
+    {
+      "path": "scripts/build_curiosity_supervised_feature_store.py",
+      "git_blob": "aacb4582ea550959090b44602c85f713cc6dd254",
+      "git_mode": "100644"
+    },
+    {
+      "path": "scripts/build_curiosity_supervised_endpoint_splits.py",
+      "git_blob": "6b84d598c2eb415f21cd3a260c5bf92bb508120a",
+      "git_mode": "100644"
+    },
+    {
+      "path": "src/seek/experiments/task_specific_risk_cli.py",
+      "git_blob": "3d4931e53c8bd2c8988cb2ef4a18518f1c33bcc1",
+      "git_mode": "100644"
+    },
+    {
+      "path": "src/seek/experiments/file_work_queue.py",
+      "git_blob": "09666e84d6d27064c7613811da8fc6e7647928d1",
+      "git_mode": "100644"
+    },
+    {
+      "path": "src/seek/evaluation/supervised_risk_batched.py",
+      "git_blob": "7fd7606917e5cda862238a54b18365185ae39f64",
+      "git_mode": "100644"
+    },
+    {
+      "path": "src/seek/evaluation/supervised_risk_streaming.py",
+      "git_blob": "8854a8c2b492edf9f642ab3b6c344e62656ec96e",
+      "git_mode": "100644"
+    },
+    {
+      "path": "src/seek/evaluation/supervised_risk_feature_store.py",
+      "git_blob": "53ca914d209285e944a310f0dfc484aa40110b9c",
+      "git_mode": "100644"
+    },
+    {
+      "path": "src/seek/evaluation/supervised_risk_streamed_results.py",
+      "git_blob": "6468017d4b639ac8e4e2fb63334aaa8253eec214",
+      "git_mode": "100644"
+    }
+  ]
+}
