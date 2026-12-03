@@ -1,0 +1,214 @@
+benchmark:
+  name: seek-foundation-v1.1.0
+  protocol_version: 1.1.0
+  status: protocol_locked
+  held_out_split: held_out
+  taxonomy_version: seek-eval-taxonomy-v1
+  evaluation_contract_version: seek-evaluation-contract-v1
+  primary_scaling_axis: tokens_seen
+  supersedes: seek-foundation-v1.0.2
+  note: >
+    Evaluation v1.1.0 expands the future-trajectory scientific contract while
+    retaining the v1.0.2 token-loss, current-encounter, history-utilization,
+    and next-encounter components unchanged.
+
+statistics:
+  bootstrap_samples: 2000
+  bootstrap_seed: 1729
+  confidence_level: 0.95
+  reliability_bins: 10
+
+retained_v1_0_2_components:
+  protocol: config/evaluation/seek_foundation_v1_0_2.yaml
+  benchmark_lock: benchmarks/seek-foundation-v1.0.2/benchmark_manifest.json
+  components:
+    - token_loss
+    - encounter_completion
+    - history_utilization
+    - next_encounter
+  policy: >
+    These components retain the v1.0.2 scientific definitions and frozen
+    artifact identities. v1.1.0 does not silently mutate their semantics.
+
+shared_future:
+  cohort_set:
+    path: benchmarks/seek-foundation-v1.1.0/cohorts/cohort_set_manifest.json
+    format_version: seek-evaluation-v1.1-cohort-set-v1
+    rollouts_per_case: 32
+    sampling_seed: 1729
+    panel_identities:
+      inpatient_discharge: c31620d92d8239e4a9e1ba4270cc737b41f075740d8fad2b43e9a29dfd73d946
+      ed_discharge: 24ea9e6cfbd8ebe10de3b0a4a32ede7f46111ecac57a239b3cc2675c355da7e0
+      ambulatory: 513574f82802174aadb8f65475afefd7ce41ce63c29b265ed3965612ff54b5a1
+      long_term_shared: 91c74fde5f3c2f92e17fb224b4891cf1aa6fc2edc98e41c76b7f81f11b1283bc
+
+  generation:
+    num_rollouts: 32
+    do_sample: true
+    temperature: 1.0
+    top_p: 1.0
+    top_k: 0
+    repetition_penalty: 1.0
+    base_seed: 1729
+    context_policy: left
+    scientific_chunk_new_tokens: 128
+    time_horizon_convention: SEEK time-bucket representative seconds
+    sliding_context: true
+    shared_long_stop_on_disease: false
+
+  probability_modes:
+    primary: end_to_end
+    secondary: conditional_usable
+    conditional_usable_note: >
+      Conditional-usable denominators vary by horizon when generated
+      trajectories terminate before the requested boundary. Therefore
+      monotonicity across horizons is a hard invariant only for end_to_end.
+
+  rollout_count_convergence:
+    - 1
+    - 2
+    - 4
+    - 8
+    - 16
+    - 32
+
+  short_panels:
+    inpatient_discharge:
+      cases: 2048
+      horizons_days: [30, 60, 90]
+      max_new_tokens: 4096
+      minimum_prior_completed_encounters: 3
+      transition_grace_hours: 24
+      outcomes:
+        inpatient_readmission:
+          event_types: [INPATIENT]
+          grace_hours: 24
+        post_inpatient_acute_care_reutilization:
+          event_types: [INPATIENT, EMERGENCY]
+          grace_hours: 24
+
+    ed_discharge:
+      cases: 2048
+      horizons_days: [30, 60, 90]
+      max_new_tokens: 4096
+      minimum_prior_completed_encounters: 3
+      exclude_ed_to_inpatient_transition_hours: 24
+      outcomes:
+        ed_revisit:
+          event_types: [EMERGENCY]
+        post_ed_hospitalization:
+          event_types: [INPATIENT]
+
+    ambulatory:
+      cases: 2048
+      horizons_days: [30, 60, 90]
+      max_new_tokens: 4096
+      minimum_prior_completed_encounters: 3
+      index_encounter_types: [AMBULATORY, OUTPATIENT, WELLNESS]
+      outcomes:
+        acute_care_utilization:
+          event_types: [EMERGENCY, URGENT_CARE, INPATIENT]
+
+  long_term_shared:
+    cases: 6144
+    horizons_days: [730, 1825, 3650]
+    max_new_tokens: 32768
+    minimum_prior_completed_encounters: 3
+    index_encounter_types: [AMBULATORY, OUTPATIENT, WELLNESS]
+    prevalent_disease_exclusion: outcome_specific
+    death_before_outcome: competing_event
+    stop_on_first_tracked_outcome: false
+    outcomes:
+      type_2_diabetes:
+        code_prefixes: [ICD10CM//E11]
+      heart_failure:
+        code_prefixes: [ICD10CM//I50]
+      ckd_stage3_plus:
+        normalized_code_prefixes:
+          - ICD10CM//N183
+          - ICD10CM//N184
+          - ICD10CM//N185
+          - ICD10CM//N186
+      major_ascvd_event:
+        code_prefixes:
+          - ICD10CM//I21
+          - ICD10CM//I22
+          - ICD10CM//I63
+
+  required_metrics:
+    - observed_prevalence
+    - brier_score
+    - prevalence_baseline_brier
+    - brier_skill_score
+    - expected_calibration_error
+    - reliability
+    - auroc
+    - auprc
+    - coverage
+    - competing_death
+    - temporal_coherence
+    - rollout_convergence
+
+  temporal_coherence:
+    hard_invariant_mode: end_to_end
+    conditional_usable: diagnostic_only
+
+qualification:
+  status: passed
+  reference_model_run: seek-t-full-8192-v1
+  reference_artifact: 1500
+  hardware: NVIDIA A100-SXM4-40GB
+  full_shared_future_trajectories: 393216
+  end_to_end_temporal_coherence_violations: 0
+  rollout_count_locked_after_review: 32
+  note: >
+    Full SEEK-T qualification completed generation, compact scoring, and audit.
+    Short-horizon tasks showed nondegenerate discrimination and positive Brier
+    skill. Long-horizon results were heterogeneous by outcome, as intended for
+    model evaluation rather than benchmark tuning.
+
+retention:
+  canonical_compact_artifacts:
+    - lane_manifest.json
+    - lane_result.json
+    - compact_rollouts.parquet
+    - case_probabilities.parquet
+    - metrics.parquet
+    - reliability.parquet
+    - temporal_coherence.parquet
+    - rollout_convergence.parquet
+    - scoring_summary.json
+    - retention_manifest.json
+  routine_policy: >
+    After generation, scoring, and a passing audit, routine scaling runs may
+    delete regenerable raw rollout shards, prompt tables, request shards,
+    per-shard transient results, and workspace-local model copies only after a
+    compact retention manifest with hashes has been written and verified.
+  reference_qualification_policy: >
+    Preserve the first full SEEK-T v1.1.0 raw qualification workspace as a
+    debugging/reference artifact until scaling automation is mature.
+
+scaling:
+  compare_by:
+    - tokens_seen
+    - parameter_count
+  record:
+    - training_wall_time
+    - evaluation_wall_time
+    - runtime_profile
+    - hardware
+    - run_identity
+    - vocabulary_identity
+    - gpu_energy_joules
+  required_models:
+    - SEEK-T
+    - SEEK-S
+    - SEEK-M
+    - SEEK-L
+
+scientific_change_policy: >
+  Implementation fixes that preserve the locked scientific outputs may remain
+  within v1.1.0. Any change to frozen cohort membership, endpoint phenotype,
+  horizon, rollout count, probability semantics, prevalence policy, or scoring
+  contract requires a new benchmark version. Evaluation v1.0.2 remains
+  immutable.

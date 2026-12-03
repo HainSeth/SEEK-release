@@ -1,0 +1,116 @@
+{
+  "distribution_index_sha256": "6fca0a460d38a7a02f92d17f5e3800e4bd6b25b6334a240cc3e24ca3301a6cce",
+  "hub_pins": {
+    "SEEK-L": {
+      "component": "SEEK-L",
+      "manifest_sha256": "5b8220588ac6eff000f4de4ac65de2730be5fb266d33c1f968c150bb0da9fe09",
+      "release": "v0.0.0",
+      "repo_id": "eotles/SEEK-L",
+      "repo_type": "model",
+      "revision": "cbd94b1c2248bb7566939aa96b6027d7d97ee1f2"
+    },
+    "SEEK-L-2x": {
+      "component": "SEEK-L-2x",
+      "manifest_sha256": "ff22c4255799de8fc1867199e613c0fda0ea199b25c6458719b094df8b74b870",
+      "release": "v0.0.0",
+      "repo_id": "eotles/SEEK-L-2x",
+      "repo_type": "model",
+      "revision": "55793f3da33d7c95a011f4e9561bad8f14055bb8"
+    },
+    "SEEK-M": {
+      "component": "SEEK-M",
+      "manifest_sha256": "077d2d33d1e66a2677b48a3960de28f86bb43488cacd99c7fab42b6a76923287",
+      "release": "v0.0.0",
+      "repo_id": "eotles/SEEK-M",
+      "repo_type": "model",
+      "revision": "3c3b40729f10ce19eef5f8962fe3c19aa137aaf9"
+    },
+    "SEEK-M-2x": {
+      "component": "SEEK-M-2x",
+      "manifest_sha256": "f2e9f553a570df3c9125013c05a002a26f6971f25c92cb54f5e00b75bc03f6b6",
+      "release": "v0.0.0",
+      "repo_id": "eotles/SEEK-M-2x",
+      "repo_type": "model",
+      "revision": "fc854690a6024b199db552869b816369a0660436"
+    },
+    "SEEK-M-4x": {
+      "component": "SEEK-M-4x",
+      "manifest_sha256": "276812d60ceb0ad596a71d4e5b6bddaf4f1489920d2eb75adfe4b6934c83b31f",
+      "release": "v0.0.0",
+      "repo_id": "eotles/SEEK-M-4x",
+      "repo_type": "model",
+      "revision": "57a025d498632107d053f278eff728cd9a712493"
+    },
+    "SEEK-S": {
+      "component": "SEEK-S",
+      "manifest_sha256": "664cf1059385a97f495b6005c907a31cd22294d3cacc1af4d7ce0e47d63cf53b",
+      "release": "v0.0.0",
+      "repo_id": "eotles/SEEK-S",
+      "repo_type": "model",
+      "revision": "a6d56e6433ce4ba42c0934155d92b2ccc93841fd"
+    },
+    "SEEK-T": {
+      "component": "SEEK-T",
+      "manifest_sha256": "d97bf0021b05f729bcfbf5da6eb61d816045ff87a600d7b915b7c393af6ade61",
+      "release": "v0.0.0",
+      "repo_id": "eotles/SEEK-T",
+      "repo_type": "model",
+      "revision": "d5e67b579b183d9dfe422e2ab265de6890014d84"
+    },
+    "benchmark": {
+      "component": "benchmark",
+      "manifest_sha256": "dfd370db1a774df123c7dc5b42f967fdb024747eff294d8e132e4960223e8fd1",
+      "release": "v0.0.0",
+      "repo_id": "eotles/SEEK-benchmark",
+      "repo_type": "dataset",
+      "revision": "c35602bae8b157ebc80a72067b80d502ff0927be"
+    },
+    "dataset": {
+      "component": "dataset",
+      "manifest_sha256": "3f70a80e65291f74929b2441155cd218f0d8184e9938e65cf254f310750d1e12",
+      "release": "v0.0.0",
+      "repo_id": "eotles/SEEK-dataset",
+      "repo_type": "dataset",
+      "revision": "e70707c4d36dce21dd1c780c650ff627972010de"
+    },
+    "figure-results": {
+      "component": "figure-results",
+      "manifest_sha256": "7df985ba35eb0549405ab08110ae9a4cb76d43ce4b718bf9488da73773504c76",
+      "release": "v0.0.0",
+      "repo_id": "eotles/SEEK-figure-results",
+      "repo_type": "dataset",
+      "revision": "f15a003f47eba1876dea7c1d9d8aa6e159541eae"
+    },
+    "results": {
+      "component": "results",
+      "manifest_sha256": "cdaae0d9f479ed12b1d123f1751fe650897d781be62b9c3ad1a068630efffd9e",
+      "release": "v0.0.0",
+      "repo_id": "eotles/SEEK-results",
+      "repo_type": "dataset",
+      "revision": "b5334e97258e9b9acf3cf4fa5a2781b209c0493d"
+    },
+    "sample-dataset": {
+      "component": "sample-dataset",
+      "manifest_sha256": "65339dd9764dcb2abf0b16ef4106467519bb9cdbd17ca7d88ea048439a7d6c65",
+      "release": "v0.0.0",
+      "repo_id": "eotles/SEEK-sample",
+      "repo_type": "dataset",
+      "revision": "4f34eed95a209ff69e13813a205e4fb46c98c21e"
+    }
+  },
+  "release": "v0.0.0",
+  "source_archives": {
+    "consumer-source": {
+      "bytes": 451350,
+      "file": "SEEK-v0.0.0-consumer-source.zip",
+      "manifest_sha256": "ea739f44640ff7c385147a90b6fbd6ff3130c2ecca1b2e56507b8f414abd2fd3",
+      "sha256": "9e68125931785464f11268eb7eb3b072d3186b5d016cd240965247953f0144b3"
+    },
+    "source": {
+      "bytes": 2897696,
+      "file": "SEEK-v0.0.0-source.zip",
+      "manifest_sha256": "c0b1c52d19860c0ff82325b0c96047ef88dafaa6a8c23038d99659cac2cdeb5f",
+      "sha256": "d2b1430fb295363e8c14263f87eb7917fa7ed23cf12f706666bc8b91f7664973"
+    }
+  }
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="SEEK, the Synthetic EHR Event Kit, is a research platform for forecasting longitudinal medical events with synthetic patient histories.">
+  <title>SEEK · Synthetic EHR Event Kit</title>
+  <style>
+    :root { color-scheme:light; --paper:#f5f4ef; --ink:#17302e; --muted:#465955; --rule:#c6cdc1; --accent:#a63e26; --green:#1b4941; }
+    *{box-sizing:border-box} html{scroll-behavior:smooth;scroll-padding-top:1.4rem} body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 "Source Sans 3",system-ui,sans-serif}
+    main,header,footer{max-width:69rem;margin:auto;padding-inline:clamp(1.1rem,5vw,4rem)} header{display:flex;justify-content:space-between;align-items:center;padding-block:1.15rem;border-bottom:1px solid var(--rule);gap:1rem}
+    .wordmark{font-size:1.25rem;font-weight:800;letter-spacing:.03em} nav{display:flex;gap:clamp(.65rem,2vw,1.6rem)} a{color:var(--green);text-underline-offset:.22em} nav a,.wordmark{text-decoration:none} a:hover{text-decoration:underline}
+    .intro{padding-block:clamp(3rem,6vw,5rem) 2.5rem;display:grid;grid-template-columns:1.45fr 1fr;gap:3rem;align-items:end}
+    h1,h2{font-family:"Spectral",Georgia,serif;font-weight:500;line-height:1.08;margin:0} h1{font-size:clamp(2.9rem,6vw,5.25rem);letter-spacing:-.052em;max-width:12ch} h2{font-size:clamp(1.8rem,3vw,2.6rem);letter-spacing:-.035em} .intro p{color:var(--muted);font-size:1.12rem;margin:0}
+    .band{background:var(--green);color:white;padding:1.4rem 1.65rem;display:grid;grid-template-columns:1fr auto;align-items:center;gap:1rem;border-radius:.15rem}.band strong{display:block;font-size:1.07rem}.band span{color:#d1e1d9}.band a{color:white;font-weight:600;white-space:nowrap}
+    section{padding-block:2.6rem;border-bottom:1px solid var(--rule)} .head{margin-bottom:1.6rem}.release{display:grid;grid-template-columns:7rem 1fr 9.5rem;align-items:baseline;gap:1.3rem;padding:1.1rem 0;border-top:1px solid var(--rule)}
+    .release code{color:var(--accent);font:600 1.05rem ui-monospace,monospace}.release h3{font-size:1.1rem;margin:0 0 .2rem}.release p{color:var(--muted);margin:0}.status{text-align:right;font-size:.87rem;color:var(--green);font-weight:600}
+    .grid{display:grid;grid-template-columns:1fr 1.35fr;gap:2.25rem} .grid p{margin:0 0 .8rem;color:var(--muted)} ul{padding-left:1.2rem;margin:.6rem 0}
+    footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;color:var(--muted);font-size:.87rem;padding-block:1.6rem 3rem}.skip{position:absolute;left:-200vw}.skip:focus{left:1rem;top:.4rem;background:white;padding:.5rem} :focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+    @media(max-width:42rem){.intro,.grid{grid-template-columns:1fr;gap:1rem}.intro{padding-top:2.5rem}.release{grid-template-columns:5rem 1fr;gap:.5rem}.status{grid-column:2;text-align:left}.band{grid-template-columns:1fr}.head{margin-bottom:1rem}nav{font-size:.86rem}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header><a class="wordmark" href="#main">SEEK</a><nav aria-label="Page sections"><a href="#releases">Releases</a><a href="#model">Models</a><a href="#references">References</a></nav></header>
+  <main id="main">
+    <div class="intro"><h1>Synthetic EHR Event Kit</h1><p>SEEK is a family of medical event foundation models and a platform for studying them. Given a synthetic patient's recorded history, a model can sample future events and estimate the probability of outcomes over time.</p></div>
+    <div class="band"><div><strong>Seven SEEK models verified on eFabric</strong><span>Seven checkpoints passed the packaged CPU quickstart on synthetic patient histories.</span></div><a href="#releases">Release details ↓</a></div>
+    <section id="releases"><div class="head"><h2>Releases</h2></div>
+      <div class="release"><code>v0.0.0</code><div><h3>Feasibility cohort</h3><p>The original study covers 114,775 synthetic patients, seven trained checkpoints, and 11,757 evaluation metric rows across training. Its 14 components total 10.02 GB.</p></div><a class="status" href="https://github.com/eotles/SEEK-release/releases/tag/v0.0.0">Release files ↗</a></div>
+      <div class="release"><code>v0.1.0</code><div><h3>Population-scale study</h3><p>Target of 118 million eligible synthetic adults, with 90% assigned to training and 10% held out. The four model sizes will each see the full training set.</p></div><span class="status">Pilot stage</span></div>
+      <div class="release"><code>v1.0.0</code><div><h3>Expanded event representation</h3><p>Planned after the first two releases are public. This study will extend SEEK using the updated Curiosity publication as a reference.</p></div><span class="status">Future work</span></div>
+    </section>
+    <section class="grid" id="model"><h2>The model family</h2><div><p>SEEK-T, S, M and L use an 8,192-token context in the first two studies. The initial models range from approximately 6.6 million to 976 million parameters. Medical events include diagnoses, procedures, medications, encounters and numeric laboratory results.</p><p>Evaluation asks how well each model uses a patient's history, predicts encounter content and estimates endpoint-specific risks. These studies characterize performance on simulated patients. Clinical use requires validation in the intended setting.</p></div></section>
+    <section class="grid" id="references"><h2>Scientific references</h2><div><p>SEEK was developed independently using Synthea and published medical event modeling methods.</p><ul><li><a href="https://github.com/synthetichealth/synthea">Synthea patient simulator</a></li><li><a href="https://arxiv.org/abs/2508.12104">Generative Medical Event Models Improve with Scale</a></li><li><a href="https://arxiv.org/pdf/2611.15710">Updated Curiosity model paper</a></li></ul></div></section>
+  </main>
+  <footer><span>Erkin Ötleş and the SEEK contributors</span><a href="https://creativecommons.org/licenses/by/4.0/">Page licensed under CC BY 4.0</a></footer>
+</body>
+</html>

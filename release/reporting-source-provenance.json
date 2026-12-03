@@ -1,0 +1,231 @@
+{
+  "files": [
+    {
+      "git_blob": "4198d4a5e67c1e01d188539979937ed4876d4c8d",
+      "path": "src/seek/evaluation/supervised_risk_splits.py",
+      "sha256": "0820797778b5f3946215b064d9b5fac361b76433d5c903f7964b19ebbc22a559"
+    },
+    {
+      "git_blob": "e625f806ba20b20df2c39efa45a301d5d5685d2f",
+      "path": "src/seek/evaluation/supervised_risk_streamed_fit.py",
+      "sha256": "2e3184c291a54eb87be5c862a569247178b96fe6cdccc823ecbe27a4fdc4c352"
+    },
+    {
+      "git_blob": "b10ffe23c4da51819e302ba28183e34f3c296bec",
+      "path": "src/seek/reporting/scaling_cleanup_v11.py",
+      "sha256": "36e997389e0ff6c9c2fa74fbd45387f5946bdc98c1d28e9df54e602ca42490e1"
+    },
+    {
+      "git_blob": "b988956c9550660b4b3bef78349713fa34c240b3",
+      "path": "src/seek/reporting/scaling_core_experiment_plots.py",
+      "sha256": "341f9175a133c46e9365ada892d7e4e1f6123739f44a346402d75acfc12a34d7"
+    },
+    {
+      "git_blob": "ff97cdc68fe5b185f58f6adf1600281b053ecc8f",
+      "path": "src/seek/reporting/scaling_core_experiment_plots_v6.py",
+      "sha256": "213b701cff0f73aa1d158dfa280f15bd0fd014fa9a5c3e1c4a014dba46e2210d"
+    },
+    {
+      "git_blob": "c7fd0dc2d79d8eb31042a63de16078e46db8023b",
+      "path": "src/seek/reporting/scaling_figure_registry.py",
+      "sha256": "6bc1c5d3dd0db15f9118abbf85a9e5433a7529e6962b7508d8546915fb3bea3f"
+    },
+    {
+      "git_blob": "f98b5fc8471f529f321db48a7bb7de9cf7b832b0",
+      "path": "src/seek/reporting/scaling_figures_v10_entry.py",
+      "sha256": "62731336ecf0704372b2b07f6cf5eeddd6c20e820b4da03ade2b9fba9e52ef74"
+    },
+    {
+      "git_blob": "24fea05f7bad54f2b800dc6f93c4f537b70c41c2",
+      "path": "src/seek/reporting/scaling_figures_v11_entry.py",
+      "sha256": "b9b8d87669d56fb739b7c937777c31cc8e6b96951ec8e2cd3659c984edc2e2c0"
+    },
+    {
+      "git_blob": "21b80eb8974c2665004c6d55a280ab827f55f746",
+      "path": "src/seek/reporting/scaling_figures_v6.py",
+      "sha256": "6e2d77a806c357ac60eddea52479e05a53913752eba0d76d98c20953afb4c250"
+    },
+    {
+      "git_blob": "ca017cbdd71d8567f36c6f839bbeb06bb3e372e4",
+      "path": "src/seek/reporting/scaling_figures_v6_entry.py",
+      "sha256": "20c4c1b8976eeb810598c456475d41401c8f09dc19c1ff95cb0b1dedc7aa365b"
+    },
+    {
+      "git_blob": "dacc050b309149c1676c0d36cdd70f0e7da25e24",
+      "path": "src/seek/reporting/scaling_figures_v8_entry.py",
+      "sha256": "3641481cefebfa74c9ba175f53c0d6349e19e46107e59251d40b961435b907ea"
+    },
+    {
+      "git_blob": "28a670e8c44f80cfde0c9e9fb0b8d5a440d66592",
+      "path": "src/seek/reporting/scaling_figures_v9_entry.py",
+      "sha256": "b1040e54a85d61b13b9e34338a7f857550b0901a1f858b92860a420a60c82dc9"
+    },
+    {
+      "git_blob": "b4fe7ec739713fe76457c3fbd3aedf6a0794eb23",
+      "path": "src/seek/reporting/scaling_figures_v9_review_entry.py",
+      "sha256": "aa9fce2cb3a3e5cd242445fc2464290cf1bb5eee160d2cad7cf0ced5fb1d09c0"
+    },
+    {
+      "git_blob": "a42902c2243eb07685e62d43529dca9462c6e975",
+      "path": "src/seek/reporting/scaling_future_v10.py",
+      "sha256": "1febd3ab40e3bdf8eb933da24d3bb004de62bc970a65949fc65dee4018d31216"
+    },
+    {
+      "git_blob": "65829cb5c42ec7ab878a740f16a436cff6607196",
+      "path": "src/seek/reporting/scaling_future_v11.py",
+      "sha256": "ea213adaad3e1984273dd0656b78a46a70444c4015be6aa9e1127a46bcbe3062"
+    },
+    {
+      "git_blob": "95f83c533acbf9d6206e27ea6913b3a9b2bf8614",
+      "path": "src/seek/reporting/scaling_manuscript_assets.py",
+      "sha256": "16976109b377b285a73aeaf1a81b0a909e3fcb743b6cb6539a17f7ff64ec5cfe"
+    },
+    {
+      "git_blob": "6b7ca684a66c50468010cc5fd358684fffb141ea",
+      "path": "src/seek/reporting/scaling_manuscript_assets_v5.py",
+      "sha256": "8c5abcde15c0b84f3259d36e8d295a7bbefc1f171ce72117ef63f5329d505dae"
+    },
+    {
+      "git_blob": "814ed7256a9f1561f774c5fc11468e31b44019e2",
+      "path": "src/seek/reporting/scaling_near_term_science.py",
+      "sha256": "386524aa0a2d156e286ed0456ad72a3166dcf25632a39eae4cbd5d8216300199"
+    },
+    {
+      "git_blob": "062a15bd60e18202a42ac5cb7a6a8bf80c2a738b",
+      "path": "src/seek/reporting/scaling_overview_v10.py",
+      "sha256": "0a3315b65d27f2c209d127bf68af0528d3297569b6bff0761452232d2002d3f7"
+    },
+    {
+      "git_blob": "2fb105ea38c07ae8b357ea636242179bd4914a3f",
+      "path": "src/seek/reporting/scaling_overview_v8.py",
+      "sha256": "20f9f4802971902a4a1777e7df43927145aa18b06158e7ae1aafcd8b5cc75c91"
+    },
+    {
+      "git_blob": "3444390d5808325749545ff260b9e4e420147e9e",
+      "path": "src/seek/reporting/scaling_overview_v9.py",
+      "sha256": "efed500787cd8300302c4176eafa3af1f7c514491e8aa6f3bebd3607363b5a3d"
+    },
+    {
+      "git_blob": "8ab76a370a46e92aaefcc6eb6337d79af5c3baf3",
+      "path": "src/seek/reporting/scaling_overview_v9_review.py",
+      "sha256": "20499a0fee8d335ebb791b404e01697488d4b203d34a81cd5bd852c135ba13e9"
+    },
+    {
+      "git_blob": "46e102f8ab307dc2105d0ffb786aa6db861f2774",
+      "path": "src/seek/reporting/scaling_paired_inference.py",
+      "sha256": "d13729271e7ac868fcb9b22f6fc74898a4a78ebd3359e8d01521a791f51a7f6c"
+    },
+    {
+      "git_blob": "030d9421efeb10d221f781955cd5f3a4a0780096",
+      "path": "src/seek/reporting/scaling_plots_future.py",
+      "sha256": "ef4ec47eebc0145d50386ce2141c01cbf552970286496dbbd17f0638a69ceac3"
+    },
+    {
+      "git_blob": "bbcc8281365666ed107001907c168db20e8cf5d4",
+      "path": "src/seek/reporting/scaling_plots_v10.py",
+      "sha256": "2c5c05528d557f6ab7e06c2aa9ac706209add1a1886af4cd7e7be6e09c0ac6f0"
+    },
+    {
+      "git_blob": "a7915523dff0490e2a50aed182948b50a8ae6d4b",
+      "path": "src/seek/reporting/scaling_plots_v11.py",
+      "sha256": "f4cce3b1d374288db9836abe5bc584c659c165a01d74468ec4f6469728409ea7"
+    },
+    {
+      "git_blob": "288708ba7891ca99dcaf2be7f92ca73f729fed4f",
+      "path": "src/seek/reporting/scaling_plots_v5.py",
+      "sha256": "b447de99da0dfcd34ac402bcff2581ab404e9295b6368294a46d7b3cc30c8937"
+    },
+    {
+      "git_blob": "41c707b8dc9694b37be8bef8017f5b53d2c85e2f",
+      "path": "src/seek/reporting/scaling_plots_v9.py",
+      "sha256": "9ffdc7c609a3a3f20d099f5eecc588c1f317b523dc5ee547d4691d86fedd9c32"
+    },
+    {
+      "git_blob": "7678ef4c57a1bbea6d3baab420e801fb74693727",
+      "path": "src/seek/reporting/scaling_population_v6.py",
+      "sha256": "01d07d888815eb59d7c548ccf5fcc032d71782223a63fcf5e1c2b04586bb1db8"
+    },
+    {
+      "git_blob": "0ceb92002373ce599c523be4017e3537082a58f7",
+      "path": "src/seek/reporting/scaling_repeated_exposure.py",
+      "sha256": "2a67acc89953b748821d1acbdffcf723756789b9fce4885a7538d6e8f3c835e9"
+    },
+    {
+      "git_blob": "9945b8f436cd9c1842d033a07743de9f632d59ec",
+      "path": "src/seek/reporting/scaling_repeated_exposure_alternates.py",
+      "sha256": "3841d5c1cfe16d5d0ad0f99f417d71abde177889032f3c234e6d6e0d49ab352e"
+    },
+    {
+      "git_blob": "e78b867c3dcc3bd86708e1d811a45f9ac58c48c6",
+      "path": "src/seek/reporting/scaling_review_packet.py",
+      "sha256": "a0c9813b2f9047c97d647013f42285b8911f6d1fe0499e8ac8f1c2337cd4ef27"
+    },
+    {
+      "git_blob": "6001250fdaa5b326f2bcd9ac3f647ec5ed917c4d",
+      "path": "src/seek/reporting/scaling_review_packet_v10.py",
+      "sha256": "217cad65994b46caed931ee31c7a2120d1d86065d63f93c05cc4787b1e5e72a8"
+    },
+    {
+      "git_blob": "0458539065e3c588a62b973fc4bde41d4e4d88bb",
+      "path": "src/seek/reporting/scaling_review_packet_v11.py",
+      "sha256": "9738d80d4dcb4a941836aae75e57d5604aefa808449f7373aeac873f21a9037f"
+    },
+    {
+      "git_blob": "66a09bb1b3c071ed3304693197080aaa979c96f3",
+      "path": "src/seek/reporting/scaling_review_packet_v6.py",
+      "sha256": "637f073ebd30cdeb2150bf1abe6d9c559990a51b8c7c001cab081375c20596b7"
+    },
+    {
+      "git_blob": "9d588532120b05b11dcccb077ea9436b8f54fd7d",
+      "path": "src/seek/reporting/scaling_review_packet_v8.py",
+      "sha256": "d1801bac8343e5efee2db62a5f342cfa6f766304941546c301214f34c34af8fd"
+    },
+    {
+      "git_blob": "23c75de6075eff5ad54a414997f2efabcaa47879",
+      "path": "src/seek/reporting/scaling_rollout_violin_v6.py",
+      "sha256": "4d1a9ec5c65a514fd8bf96c7ef54eaac5837c5fa932dd05404f18cdc9d696c0d"
+    },
+    {
+      "git_blob": "c779d7d3b3ac191e03372d35559267c684a162ec",
+      "path": "src/seek/reporting/scaling_supervised_baselines.py",
+      "sha256": "7a3c4a743f9fffd9365c93d5384a31e32bc45ba4815fcde24f16e332194b6b09"
+    },
+    {
+      "git_blob": "8765ebd979583cd324f3ea6c015c558dfbe2f544",
+      "path": "src/seek/reporting/scaling_supervised_baselines_v10.py",
+      "sha256": "c9c5ecdb2f90ba60bd7ff2ee76aad5eed5da6968046218d638dc7d6d540fc178"
+    },
+    {
+      "git_blob": "330bad50bedb0f7f690bae9993eef90d11a70b6f",
+      "path": "src/seek/reporting/scaling_table_layout_v6.py",
+      "sha256": "1a3e4a880030cfc38f431bad98d97b7510eb30a1ca6ead4b26fa75186996bcef"
+    },
+    {
+      "git_blob": "558219aefa4a03657afb2a36a5ab0741b8d283c5",
+      "path": "src/seek/reporting/scaling_tables_v6.py",
+      "sha256": "9598393d201df078db5f12740ac467933727f8857ad364ce189253081be639c7"
+    },
+    {
+      "git_blob": "d432a625bad72a86fb51eabe73af1dec2449d334",
+      "path": "src/seek/reporting/scaling_task_curves_v11.py",
+      "sha256": "314149a5f63abf383af86d01c9817f5c22efe07de67c7245bc4d8e0b15501566"
+    },
+    {
+      "git_blob": "e0c7d5bb6947eed1fdbf7e4f0647f300139a06e1",
+      "path": "src/seek/reporting/scaling_task_curves_v8.py",
+      "sha256": "8c93116c6e93edcb6e57ad378d38b610d72c3dbc388b144018fc01e783bdd619"
+    },
+    {
+      "git_blob": "e701d23b5715116bed2c7b27a6a1c6e23707bfb7",
+      "path": "src/seek/reporting/scaling_task_specific_risk_compute.py",
+      "sha256": "a026a892a71303eb34a5cfc388219b31b0e79b3caa9faa58bf140696d59644b5"
+    },
+    {
+      "git_blob": "2d23a8cb3d8191ad238f7b024e7c2d4390db4780",
+      "path": "src/seek/reporting/scaling_uncertainty.py",
+      "sha256": "cc6ebb254e62072e28fb189c1f4d3f7544de593a1dd7650c95e93664a93779ab"
+    }
+  ],
+  "handoff_commit": "f93ee04ca6b61af8dee938a30573cd9b7e431239",
+  "selection_sha256": "947ea5f8c2be60f5b3b19c2cb1a2974b680da7a9b79518ee4eddcfec8cbf8f5e"
+}

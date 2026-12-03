@@ -1,0 +1,6 @@
+SEEK (Synthetic EHR Event Kit)
+Software and model attribution: Erkin Ötleş and the SEEK contributors.
+
+Please retain applicable attribution notices with redistributed copies. The
+release manifest identifies the specific code, tokenizer, data and weights.
+Component licenses and third-party notices are described in docs/release/LICENSING.md.

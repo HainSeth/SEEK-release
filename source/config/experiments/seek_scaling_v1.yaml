@@ -1,0 +1,72 @@
+experiment:
+  name: seek-scaling-v1
+  version: "0.1-draft"
+  status: design
+  objective: >-
+    Compare SEEK-T, SEEK-S, SEEK-M, and SEEK-L under a common synthetic data
+    pipeline and the frozen SEEK Evaluation v1.0.2 protocol.
+
+benchmark:
+  name: seek-foundation-v1.0.2
+  spec: config/evaluation/seek_foundation_v1_0_2.yaml
+  lock_root: benchmarks/seek-foundation-v1.0.2
+
+data:
+  size: full
+  stream_manifest: data/cache/training/streams/full/stream_manifest.json
+  vocabulary: data/processed/tokenized/full/metadata/vocabulary.parquet
+
+models:
+  - label: SEEK-T
+    model_profile: seek-t
+    run_name: seek-t-full-8192-v1
+    role: completed_reference
+  - label: SEEK-S
+    model_profile: seek-s
+    run_name: seek-s-full-8192-v1
+    role: scaling_model
+  - label: SEEK-M
+    model_profile: seek-m
+    run_name: seek-m-full-8192-v1
+    role: scaling_model
+  - label: SEEK-L
+    model_profile: seek-l
+    run_name: seek-l-full-8192-v1
+    role: scaling_model
+
+training:
+  budget_policy: undecided
+  runtime_profile: efabric-gpu
+  context_length: 8192
+  checkpoint_policy: undecided
+  resume_required: true
+  notes:
+    - >-
+      Token budget, checkpoint cadence, and accelerator allocation remain design
+      decisions and must be fixed before this experiment moves from design to locked.
+    - >-
+      Architecture identities come from config/training/seek.yaml and are not
+      duplicated here.
+
+evaluation:
+  protocol: frozen
+  artifact_policy: milestone_checkpoints_and_terminal
+  benchmark_name: seek-foundation-v1.0.2
+  execution_profile: gpu_batched_v1
+  compare_by:
+    - tokens_seen
+    - parameter_count
+  notes:
+    - >-
+      Evaluation v1.0.2 is a packaging/automation compatibility patch over
+      v1.0.1. It must preserve the v1.0.1 cohorts, outcomes, sampling, metrics,
+      bootstrap settings, statistical contracts, and frozen input identities.
+    - >-
+      The v1.0.2 lock is created only after fresh smoke qualification against
+      the existing SEEK-T reference artifacts.
+
+reporting:
+  result_cube: reports/experiments/seek-scaling-v1/results.parquet
+  output_root: reports/experiments/seek-scaling-v1
+  main_figures: reports/experiments/seek-scaling-v1/figures/main
+  supplementary_figures: reports/experiments/seek-scaling-v1/figures/supplement

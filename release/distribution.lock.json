@@ -1,0 +1,125 @@
+{
+  "components": {
+    "SEEK-L": {
+      "bytes": 3902744170,
+      "manifest_sha256": "5b8220588ac6eff000f4de4ac65de2730be5fb266d33c1f968c150bb0da9fe09",
+      "parents": {
+        "dataset": "3f70a80e65291f74929b2441155cd218f0d8184e9938e65cf254f310750d1e12"
+      },
+      "producer_commit": "f69a0c90a6f998a580180e7225508ef8c793fdf3"
+    },
+    "SEEK-L-2x": {
+      "bytes": 3902744829,
+      "manifest_sha256": "ff22c4255799de8fc1867199e613c0fda0ea199b25c6458719b094df8b74b870",
+      "parents": {
+        "dataset": "3f70a80e65291f74929b2441155cd218f0d8184e9938e65cf254f310750d1e12"
+      },
+      "producer_commit": "a02b451290879799450894f9663f63d8959e4707"
+    },
+    "SEEK-M": {
+      "bytes": 456949648,
+      "manifest_sha256": "077d2d33d1e66a2677b48a3960de28f86bb43488cacd99c7fab42b6a76923287",
+      "parents": {
+        "dataset": "3f70a80e65291f74929b2441155cd218f0d8184e9938e65cf254f310750d1e12"
+      },
+      "producer_commit": "0516f9799e37d4b6d9d1314b055a0bff75466db2"
+    },
+    "SEEK-M-2x": {
+      "bytes": 456950305,
+      "manifest_sha256": "f2e9f553a570df3c9125013c05a002a26f6971f25c92cb54f5e00b75bc03f6b6",
+      "parents": {
+        "dataset": "3f70a80e65291f74929b2441155cd218f0d8184e9938e65cf254f310750d1e12"
+      },
+      "producer_commit": "7e20928ee61dc098b6364249d2418fe9b13acbb3"
+    },
+    "SEEK-M-4x": {
+      "bytes": 456950306,
+      "manifest_sha256": "276812d60ceb0ad596a71d4e5b6bddaf4f1489920d2eb75adfe4b6934c83b31f",
+      "parents": {
+        "dataset": "3f70a80e65291f74929b2441155cd218f0d8184e9938e65cf254f310750d1e12"
+      },
+      "producer_commit": "7e20928ee61dc098b6364249d2418fe9b13acbb3"
+    },
+    "SEEK-S": {
+      "bytes": 230357140,
+      "manifest_sha256": "664cf1059385a97f495b6005c907a31cd22294d3cacc1af4d7ce0e47d63cf53b",
+      "parents": {
+        "dataset": "3f70a80e65291f74929b2441155cd218f0d8184e9938e65cf254f310750d1e12"
+      },
+      "producer_commit": "b3a65ba972a23b52259917f5294ff871457ff752"
+    },
+    "SEEK-T": {
+      "bytes": 26494984,
+      "manifest_sha256": "d97bf0021b05f729bcfbf5da6eb61d816045ff87a600d7b915b7c393af6ade61",
+      "parents": {
+        "dataset": "3f70a80e65291f74929b2441155cd218f0d8184e9938e65cf254f310750d1e12"
+      },
+      "producer_commit": "ca1bceb2446d8ad894d404355f6a25294a631702"
+    },
+    "benchmark": {
+      "bytes": 8025369,
+      "manifest_sha256": "dfd370db1a774df123c7dc5b42f967fdb024747eff294d8e132e4960223e8fd1",
+      "parents": {
+        "dataset": "3f70a80e65291f74929b2441155cd218f0d8184e9938e65cf254f310750d1e12"
+      },
+      "producer_commit": "a7b198798ed5d754e6db6156fdc118dc90bed849"
+    },
+    "consumer-source": {
+      "bytes": 440176,
+      "manifest_sha256": "ea739f44640ff7c385147a90b6fbd6ff3130c2ecca1b2e56507b8f414abd2fd3",
+      "parents": {},
+      "producer_commit": "a7b198798ed5d754e6db6156fdc118dc90bed849"
+    },
+    "dataset": {
+      "bytes": 565969368,
+      "manifest_sha256": "3f70a80e65291f74929b2441155cd218f0d8184e9938e65cf254f310750d1e12",
+      "parents": {},
+      "producer_commit": null
+    },
+    "figure-results": {
+      "bytes": 6503606,
+      "manifest_sha256": "7df985ba35eb0549405ab08110ae9a4cb76d43ce4b718bf9488da73773504c76",
+      "parents": {
+        "SEEK-L": "5b8220588ac6eff000f4de4ac65de2730be5fb266d33c1f968c150bb0da9fe09",
+        "SEEK-L-2x": "ff22c4255799de8fc1867199e613c0fda0ea199b25c6458719b094df8b74b870",
+        "SEEK-M": "077d2d33d1e66a2677b48a3960de28f86bb43488cacd99c7fab42b6a76923287",
+        "SEEK-M-2x": "f2e9f553a570df3c9125013c05a002a26f6971f25c92cb54f5e00b75bc03f6b6",
+        "SEEK-M-4x": "276812d60ceb0ad596a71d4e5b6bddaf4f1489920d2eb75adfe4b6934c83b31f",
+        "SEEK-S": "664cf1059385a97f495b6005c907a31cd22294d3cacc1af4d7ce0e47d63cf53b",
+        "SEEK-T": "d97bf0021b05f729bcfbf5da6eb61d816045ff87a600d7b915b7c393af6ade61",
+        "benchmark": "dfd370db1a774df123c7dc5b42f967fdb024747eff294d8e132e4960223e8fd1",
+        "results": "cdaae0d9f479ed12b1d123f1751fe650897d781be62b9c3ad1a068630efffd9e"
+      },
+      "producer_commit": "ee7eca1259f45fbe8681388d218714e3ec980b6a"
+    },
+    "results": {
+      "bytes": 3655269,
+      "manifest_sha256": "cdaae0d9f479ed12b1d123f1751fe650897d781be62b9c3ad1a068630efffd9e",
+      "parents": {
+        "SEEK-L": "5b8220588ac6eff000f4de4ac65de2730be5fb266d33c1f968c150bb0da9fe09",
+        "SEEK-L-2x": "ff22c4255799de8fc1867199e613c0fda0ea199b25c6458719b094df8b74b870",
+        "SEEK-M": "077d2d33d1e66a2677b48a3960de28f86bb43488cacd99c7fab42b6a76923287",
+        "SEEK-M-2x": "f2e9f553a570df3c9125013c05a002a26f6971f25c92cb54f5e00b75bc03f6b6",
+        "SEEK-M-4x": "276812d60ceb0ad596a71d4e5b6bddaf4f1489920d2eb75adfe4b6934c83b31f",
+        "SEEK-S": "664cf1059385a97f495b6005c907a31cd22294d3cacc1af4d7ce0e47d63cf53b",
+        "SEEK-T": "d97bf0021b05f729bcfbf5da6eb61d816045ff87a600d7b915b7c393af6ade61",
+        "benchmark": "dfd370db1a774df123c7dc5b42f967fdb024747eff294d8e132e4960223e8fd1"
+      },
+      "producer_commit": "a7b198798ed5d754e6db6156fdc118dc90bed849"
+    },
+    "sample-dataset": {
+      "bytes": 101384,
+      "manifest_sha256": "65339dd9764dcb2abf0b16ef4106467519bb9cdbd17ca7d88ea048439a7d6c65",
+      "parents": {},
+      "producer_commit": null
+    },
+    "source": {
+      "bytes": 2841813,
+      "manifest_sha256": "c0b1c52d19860c0ff82325b0c96047ef88dafaa6a8c23038d99659cac2cdeb5f",
+      "parents": {},
+      "producer_commit": "ee7eca1259f45fbe8681388d218714e3ec980b6a"
+    }
+  },
+  "format": "seek-release-index/1",
+  "release": "v0.0.0"
+}

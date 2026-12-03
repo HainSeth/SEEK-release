@@ -1,0 +1,205 @@
+benchmark:
+  name: seek-foundation-v1.0.2
+  protocol_version: 1.0.2
+  status: protocol_locked
+  held_out_split: held_out
+  taxonomy_version: seek-eval-taxonomy-v1
+  evaluation_contract_version: seek-evaluation-contract-v1
+  primary_scaling_axis: tokens_seen
+  note: Evaluation v1.0.2 is a repository-layout and automation compatibility patch.
+    It preserves the v1.0.1 scientific contract and frozen cohort/sample identities,
+    while relocating immutable benchmark inputs out of generated reports.
+local_smoke:
+  reference_model_run: seek-t-full-8192-v1
+  reference_artifact: 1500
+  cases_per_task: 2
+  rollouts_per_case: 2
+  token_loss_sample:
+    name: seek-held-out-token-loss-smoke-v1
+    path: benchmarks/seek-foundation-v1.0.2/samples/token_loss/seek-held-out-token-loss-smoke-v1
+    expected_identity: 309794040d352f57d649cab02bee58abff634a282b6623adc724c5fe504455a4
+  history_sample:
+    name: seek-held-out-history-smoke-v1
+    path: benchmarks/seek-foundation-v1.0.2/samples/history/seek-held-out-history-smoke-v1
+    expected_identity: 775714b2079264e76377906766e22deabbafa8106eac9446f05eecdf32061207
+    expected_context_identity: 8a3a0945c114d60fca477343e099f89f7cc557c5183de17c4d1353231c84cca6
+statistics:
+  bootstrap_samples: 2000
+  bootstrap_seed: 1729
+  confidence_level: 0.95
+  reliability_bins: 10
+frozen_inputs:
+  token_loss_sample:
+    name: seek-held-out-token-loss-v1
+    path: benchmarks/seek-foundation-v1.0.2/samples/token_loss/seek-held-out-token-loss-v1
+    expected_identity: f0fa8cdc9eb4d7e63d2e486d48039bd8905c62cf2609c9bb3b31712683ef2abf
+  history_sample:
+    name: seek-held-out-history-v1
+    path: benchmarks/seek-foundation-v1.0.2/samples/history/seek-held-out-history-v1
+    expected_identity: 1866d3d01ec7bca4b01fa2f9900a20db2ed593422ed169d3b860a72361878986
+    expected_context_identity: caa922b36bb8320aa980e54eca9366baa7f3cd9026c0b5a3f2fdc555d7c5f98b
+  encounter_source_cohort:
+    name: seek-held-out-history-source-v1
+    path: benchmarks/seek-foundation-v1.0.2/cohorts/encounter/seek-held-out-history-source-v1
+    expected_identity: f27926960813e6221c65d2a8a446ea66354df55ecbae4c95625cae34d065629d
+encounter_completion:
+  scored_event_types:
+    - diagnosis
+    - medication
+    - procedure
+    - numeric_lab
+  cohort:
+    name: seek-held-out-clinical-primary-v1
+    path: benchmarks/seek-foundation-v1.0.2/cohorts/encounter/seek-held-out-clinical-primary-v1
+    canonicalize_from: benchmarks/seek-foundation-v1.0.2/cohorts/encounter/seek-held-out-history-source-v1
+    cases: 360
+  generation:
+    num_rollouts: 32
+    max_new_tokens: 128
+    do_sample: true
+    temperature: 1.0
+    top_p: 1.0
+    top_k: 0
+    repetition_penalty: 1.0
+    base_seed: 1729
+    context_policy: left
+    boundary_policy: strict_encounter
+  rollout_count_convergence:
+    - 1
+    - 2
+    - 4
+    - 8
+    - 16
+    - 32
+history_utilization:
+  sample: benchmarks/seek-foundation-v1.0.2/samples/history/seek-held-out-history-v1
+  conditions:
+    - true_history
+    - no_prior_history
+    - recent_history
+    - history_depth_1
+    - history_depth_5
+    - history_depth_10
+    - wrong_patient_history
+  recent_encounters: 3
+  wrong_history_donors: 3
+  context_description: maximal available patient history within the 8192-token model context
+future_forecasting:
+  common_generation:
+    num_rollouts: 32
+    do_sample: true
+    temperature: 1.0
+    top_p: 1.0
+    top_k: 0
+    repetition_penalty: 1.0
+    base_seed: 1729
+    context_policy: left
+    chunk_new_tokens: 128
+    time_horizon_convention: SEEK time-bucket representative seconds
+    sliding_context: true
+  rollout_count_convergence:
+    - 1
+    - 2
+    - 4
+    - 8
+    - 16
+    - 32
+  event_universe:
+    minimum_observed_cases: 5
+    definition: observed clinical event keys in the frozen task cohort
+  next_encounter:
+    cohort:
+      name: seek-held-out-next-encounter-v1-0-1
+      path: benchmarks/seek-foundation-v1.0.2/cohorts/future/seek-held-out-next-encounter-v1-0-1
+      size: 360
+      candidate_subjects: 10000
+      seed: 1729
+      minimum_prior_encounters: 1
+      balance_index_encounter_types: true
+      selection_policy: clean_completed_boundary_v1_0_1
+    rollout:
+      max_new_tokens: 2048
+    time_bins_days:
+      - [lt_1d, 0, 1]
+      - [1d_7d, 1, 7]
+      - [7d_30d, 7, 30]
+      - [30d_90d, 30, 90]
+      - [90d_365d, 90, 365]
+      - [ge_365d, 365, null]
+    outcomes:
+      - next_encounter_type
+      - time_to_next_encounter
+      - next_encounter_clinical_events
+  short_horizon:
+    cohort:
+      name: seek-held-out-short-horizon-v1
+      path: benchmarks/seek-foundation-v1.0.2/cohorts/future/seek-held-out-short-horizon-v1
+      size: 512
+      candidate_subjects: 10000
+      seed: 1729
+      minimum_prior_encounters: 3
+      balance_index_encounter_types: true
+      require_max_horizon_ascertainment: true
+    horizons_days:
+      - 30
+      - 90
+    rollout:
+      max_new_tokens: 4096
+    outcomes:
+      - diagnosis
+      - medication
+      - procedure
+      - numeric_lab
+  disease_risk:
+    cohort:
+      name: seek-held-out-incident-type2-diabetes-v1
+      path: benchmarks/seek-foundation-v1.0.2/cohorts/future/seek-held-out-incident-type2-diabetes-v1
+      size: 4096
+      candidate_subjects: 50000
+      seed: 1729
+      minimum_prior_encounters: 3
+      balance_index_encounter_types: false
+      require_max_horizon_ascertainment: true
+    outcome:
+      name: incident_type_2_diabetes
+      code_prefixes:
+        - ICD10CM//E11
+      exact_codes: []
+      prevalent_outcome_excluded: true
+      death_before_outcome: competing_event
+    horizons_days:
+      - 365
+      - 1825
+      - 3650
+    rollout:
+      max_new_tokens: 32768
+      stop_on_incident_outcome: true
+    minimum_positive_cases: 20
+    minimum_negative_cases: 20
+    required_metrics:
+      - brier_score
+      - brier_skill_score
+      - expected_calibration_error
+      - auroc
+      - auprc
+      - temporal_coherence
+scaling:
+  reference_model_run: seek-t-full-8192-v1
+  reference_artifacts:
+    - 1500
+    - 2500
+    - 3500
+    - 4500
+    - 5500
+    - 6500
+    - 7000
+    - 7080
+  compare_by:
+    - tokens_seen
+    - parameter_count
+  record:
+    - training_wall_time
+    - runtime_profile
+    - hardware
+    - run_identity
+    - vocabulary_identity

@@ -1,0 +1,104 @@
+# SEEK event tokenizer configuration.
+config_version: "0.6"
+tokenizer_name: "SEEK-event-tokenizer"
+
+input_root: data/interim/meds
+output_root: data/processed/tokenized
+report_root: reports/tokenization
+
+special_tokens:
+  pad: "[PAD]"
+  unknown: "[UNK]"
+  patient_separator: "[PATIENT_SEPARATOR]"
+  timeline_start: "[TIMELINE_START]"
+  timeline_end: "[TIMELINE_END]"
+  death: "[DEATH]"
+
+# One joint static token encodes completed age at the first encounter and the
+# calendar-year bin of that encounter. Edges define half-open intervals, with
+# open-ended bins below the first edge and at or above the final edge.
+age_start:
+  token_prefix: "AGEBIN_STARTYEARBIN"
+  # Tuning/held-out combinations absent from train map to this dedicated token
+  # by default. The CLI can instead fail or keep the untrained combination.
+  fallback_token_suffix: "UNSEEN_TRAIN"
+  age_edges: [18, 23, 28, 33, 38, 43, 48, 53, 58, 63, 68, 73, 78, 83, 88]
+  start_year_edges: [1970, 1975, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025]
+
+numeric_labs:
+  maximum_quantiles: 10
+  max_loinc_codes: 1000
+  # Fit lower-interpolated train quantiles, collapse duplicate boundaries, and
+  # use fewer effective bins when a LOINC/unit group cannot support ten.
+  adaptive_quantiles: true
+
+procedures:
+  max_cpt_codes: 1500
+
+# Qualitative QA is part of every successful tokenization build. The same
+# deterministic sample criteria and report dimensions are used for all sizes.
+qualitative_qa:
+  maximum_tokens_per_sample: 120
+  source_events_per_sample: 30
+
+trajectory:
+  # Death is a dated clinical event rather than an end-of-record marker.
+  # Later documentation, diagnoses, and encounters remain in chronological order.
+  # Their counts are retained in the tokenization report for transparency.
+  post_death_policy: retain
+
+# Curiosity reports 13 categories spanning 1 minute through 6 months.
+# Gaps below one minute receive no token. Gaps >= 6 months repeat the final
+# token according to the nearest number of 180-day periods.
+time_intervals:
+  - token: "TIME//1m-5m"
+    lower_seconds: 60
+    upper_seconds: 300
+  - token: "TIME//5m-15m"
+    lower_seconds: 300
+    upper_seconds: 900
+  - token: "TIME//15m-1h"
+    lower_seconds: 900
+    upper_seconds: 3600
+  - token: "TIME//1h-2h"
+    lower_seconds: 3600
+    upper_seconds: 7200
+  - token: "TIME//2h-6h"
+    lower_seconds: 7200
+    upper_seconds: 21600
+  - token: "TIME//6h-12h"
+    lower_seconds: 21600
+    upper_seconds: 43200
+  - token: "TIME//12h-1d"
+    lower_seconds: 43200
+    upper_seconds: 86400
+  - token: "TIME//1d-3d"
+    lower_seconds: 86400
+    upper_seconds: 259200
+  - token: "TIME//3d-1w"
+    lower_seconds: 259200
+    upper_seconds: 604800
+  - token: "TIME//1w-2w"
+    lower_seconds: 604800
+    upper_seconds: 1209600
+  - token: "TIME//2w-1mo"
+    lower_seconds: 1209600
+    upper_seconds: 2592000
+  - token: "TIME//1mo-3mo"
+    lower_seconds: 2592000
+    upper_seconds: 7776000
+  - token: "TIME//3mo-6mo"
+    lower_seconds: 7776000
+    upper_seconds: 15552000
+
+ordering:
+  - subject_id
+  - time
+  - event_priority
+  - source_table
+  - source_row_id
+  - code
+
+output:
+  compression: zstd
+  retain_string_sequences: false

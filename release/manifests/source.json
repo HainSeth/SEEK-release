@@ -1,0 +1,814 @@
+{
+  "component": "source",
+  "files": [
+    {
+      "bytes": 498,
+      "path": "CITATION.cff",
+      "sha256": "25f40a94c9743e5361b7f935c20bb4258c107662968432483839b865742c1000"
+    },
+    {
+      "bytes": 11358,
+      "path": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "bytes": 344,
+      "path": "NOTICE",
+      "sha256": "a9cbf839b6d25a7c1c5f0125af9353c95743341ff46edc0dc7147076902ac118"
+    },
+    {
+      "bytes": 4077,
+      "path": "README.md",
+      "sha256": "c7357ffe045feeb51c329598734c298eeb013baea062a438ba9fdc5aa6491ced"
+    },
+    {
+      "bytes": 5906,
+      "path": "config/evaluation/seek_foundation_v1.yaml",
+      "sha256": "07b62021f3432e384fbbabd671a775a7f8ebab139f4bff5a4a404152bf89cac3"
+    },
+    {
+      "bytes": 6267,
+      "path": "config/evaluation/seek_foundation_v1_0_2.yaml",
+      "sha256": "b87e4061c630611179d287bd8977a75643892cb685c70ba00c049927b79133b2"
+    },
+    {
+      "bytes": 6633,
+      "path": "config/evaluation/seek_foundation_v1_1_0.yaml",
+      "sha256": "b4b25c40a6f0bbbaaeee9bb573d897e07142e9ef2c4fb1e6e9f084fe7cc76d9a"
+    },
+    {
+      "bytes": 2281,
+      "path": "config/experiments/seek_scaling_v1.yaml",
+      "sha256": "cf06a07f7a4d4e5978e2e0ab8058ebdbb525e06ee58df0741fabdbd47711439a"
+    },
+    {
+      "bytes": 4950,
+      "path": "config/meds/event_config.yaml",
+      "sha256": "eb364bd7d689d658377ff9948f14232480f55a8a45bc99ca88c114591bef255c"
+    },
+    {
+      "bytes": 4712,
+      "path": "config/meds/event_contract.yaml",
+      "sha256": "55661b72b390f556267c97969fca965c1c29bbb043cbc407f110f9d3b3e36929"
+    },
+    {
+      "bytes": 3176,
+      "path": "config/tokenization/seek.yaml",
+      "sha256": "8f3701610ade1225ff2c722a7069e88557a675e32cd01478acf9e92cabc56b52"
+    },
+    {
+      "bytes": 6297,
+      "path": "config/training/seek.yaml",
+      "sha256": "57eaa6a7271ed3d3b5d489ae84bb90921133122cb788431599205fe4ee4b2784"
+    },
+    {
+      "bytes": 2588,
+      "path": "docs/release/LICENSING.md",
+      "sha256": "aa24e5cfdd688b69b2c6bf4f7cf201522867deff2f1c9fe8891cf7e20d2f349b"
+    },
+    {
+      "bytes": 18657,
+      "path": "licenses/CC-BY-4.0.txt",
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    },
+    {
+      "bytes": 4944,
+      "path": "scripts/analyze_downstream_vs_heldout_nll.py",
+      "sha256": "25d759e03415e15fce1767564bcb22253026e121ad05ea8fcab3d090d0e63bcd"
+    },
+    {
+      "bytes": 17856,
+      "path": "scripts/analyze_rollout_count_clinical_performance.py",
+      "sha256": "6b549bcab97a68b6a56ded990c5be72b81a5d6b5468f0c79595dc977ead6b2e6"
+    },
+    {
+      "bytes": 2209,
+      "path": "scripts/analyze_seek_m_repeated_exposure_clinical.py",
+      "sha256": "5a7be21c60a826e45264afb7cf8755923a15d7d218d6ebe9eb5a327e3da4cc54"
+    },
+    {
+      "bytes": 10139,
+      "path": "scripts/audit_vllm_shared_panel_qualification.py",
+      "sha256": "e6d2d00cac1a019ebfb6cabbc38b7868803240425a247cfa4a845d11b74dc026"
+    },
+    {
+      "bytes": 4544,
+      "path": "scripts/build_evaluation_v1_1_panels.py",
+      "sha256": "551b77ac7281de81079c04c205f6fb90d1c9bd5b987ea9b8fe2fd622a716eb16"
+    },
+    {
+      "bytes": 1856,
+      "path": "scripts/collect_scaling_results.py",
+      "sha256": "708e2af2689d8b2ddba61227d0b8081493ee99c819e9645f64fd333804d96d59"
+    },
+    {
+      "bytes": 2261,
+      "path": "scripts/evaluate_compact_disease.py",
+      "sha256": "ecd3da5eb02b73e2fa546457005bb3585fd0fa8ec1714d48ea5cd73cbefbb4b9"
+    },
+    {
+      "bytes": 18348,
+      "path": "scripts/evaluate_seek_m_repeated_exposure_loss.py",
+      "sha256": "186e5d45a5fa7c4fac4007b06e1ce8cbb9c8fdbbb218ac6773f1fad62801ecdd"
+    },
+    {
+      "bytes": 2598,
+      "path": "scripts/finalize_vllm_shared_panel_results.py",
+      "sha256": "49db932d675fa40ba53a169b17ed0ae1ff134917bdb782efe8bd61fd38456819"
+    },
+    {
+      "bytes": 10291,
+      "path": "scripts/plot_scaling_results.py",
+      "sha256": "a1a088ceb4ad6e6467faefd5662730d5b7a36a35f106e368df05a2fb34427ad6"
+    },
+    {
+      "bytes": 8720,
+      "path": "scripts/publish_scaling_checkpoint.py",
+      "sha256": "d528cdd33c0badf06a4fa5653cabbd8164dcb6378091989b6b3fee83aa38c13b"
+    },
+    {
+      "bytes": 4648,
+      "path": "scripts/run_approx_grouped_next_rollouts.py",
+      "sha256": "510a61860704956a0c3301412b38117b39afcc2bc8f5f2c9328390e897c24180"
+    },
+    {
+      "bytes": 5073,
+      "path": "scripts/run_batched_encounter_rollouts.py",
+      "sha256": "a535ea5c72f8fcc2b32723a487be5436e2f50937d1520c1481f95175ae7a0ec7"
+    },
+    {
+      "bytes": 6140,
+      "path": "scripts/run_batched_future_rollouts.py",
+      "sha256": "a62fe56e8e1bb1f39bfd5a1765d9caf7545dbe51cba05b77884a3fe649cb27ab"
+    },
+    {
+      "bytes": 2211,
+      "path": "scripts/run_compact_disease_convergence.py",
+      "sha256": "64837b6edc78bc6b864ec528602fc8a0f9052c4c293631576e74d041bcd2ce1d"
+    },
+    {
+      "bytes": 3434,
+      "path": "scripts/run_efabric_rollout_count_clinical_performance_job.sh",
+      "sha256": "c7e000d8dcd39a5b99ff895b661b238055524b8b9b0be26df8705d3284c37e5d"
+    },
+    {
+      "bytes": 5161,
+      "path": "scripts/run_efabric_scaling_evaluation_job.sh",
+      "sha256": "02b52a0e9f038479d9449bf3ac39156eff65c13448d24b24c3daead410f158d5"
+    },
+    {
+      "bytes": 14341,
+      "path": "scripts/run_efabric_scaling_training_job.sh",
+      "sha256": "92f03ce8288dc5855824d4edf40de0c061676dde32c04531efc5ff2e1b442c7d"
+    },
+    {
+      "bytes": 3088,
+      "path": "scripts/run_efabric_seek_repeated_exposure_job.sh",
+      "sha256": "33f0a4f71ca2c52b60d4259e4803720baa9101ced5e1212a7b11b3795b257da0"
+    },
+    {
+      "bytes": 12298,
+      "path": "scripts/run_gpu_evaluation_suite.py",
+      "sha256": "3e83fe076554afff30a7cb07da8c2114bbfe057e9245722655e1531592cf07e1"
+    },
+    {
+      "bytes": 1265,
+      "path": "scripts/run_indexed_current_evaluation.py",
+      "sha256": "6623f93e81a82f42da0bc37c185e148ed647ad352f708ee7780dded47542760f"
+    },
+    {
+      "bytes": 3814,
+      "path": "scripts/run_indexed_future_evaluation.py",
+      "sha256": "3f6ac2f2be2db16874f462c2cd4ef5e580d77bf900390d52d4819754c161aec2"
+    },
+    {
+      "bytes": 2550,
+      "path": "scripts/run_memory_bounded_future_convergence.py",
+      "sha256": "77373a093d89b417634cad861ed4f7c2d6c5441ba2c15f5c780a9e17e118fbda"
+    },
+    {
+      "bytes": 4360,
+      "path": "scripts/run_optimized_disease_rollouts.py",
+      "sha256": "3dcccd339e1aa07a9c8514d56664af8e8d0f94e8b45cf21f926c6416b4324382"
+    },
+    {
+      "bytes": 21171,
+      "path": "scripts/run_persistent_gpu_lane.py",
+      "sha256": "64715423b342d281e9d7e6f2f72a38f4f19cf2a511a5e9753998026d8a99ef54"
+    },
+    {
+      "bytes": 14905,
+      "path": "scripts/run_persistent_hf_core_lane.py",
+      "sha256": "d9e0d84b8f89198706f6e7c07045c1039a294b641ba1e9b6944cfde8347ffdce"
+    },
+    {
+      "bytes": 16228,
+      "path": "scripts/run_scaling_evaluation_checkpoint.py",
+      "sha256": "1c38d930f22ac559a73b5ea87b8adeac4da6c158eb846b45be00d80720564e99"
+    },
+    {
+      "bytes": 4183,
+      "path": "scripts/run_seek_token_loss_only.py",
+      "sha256": "470a3625810055c923b47956b9f81a381e3b2a50ec9beed9e64383c060644d4a"
+    },
+    {
+      "bytes": 2262,
+      "path": "scripts/run_vectorized_short_convergence.py",
+      "sha256": "4956b785ed52c8299da5cc11a8d9db90719e57fb36ce8d20873c41dba50157e6"
+    },
+    {
+      "bytes": 12075,
+      "path": "scripts/run_vllm_future_lane.py",
+      "sha256": "3f5dfd633a0583423c075bf51abdc4b61e37aa7d095b2c5bf902665a4ad6be3e"
+    },
+    {
+      "bytes": 9774,
+      "path": "scripts/run_vllm_future_suite.py",
+      "sha256": "22e4b2778a00a16eca1abd60ffe90e536a7d6527eff3dbf3d5bd2b1ac6965f51"
+    },
+    {
+      "bytes": 9134,
+      "path": "scripts/run_vllm_next_encounter_suite.py",
+      "sha256": "92cc280baf388f930e12d9ae66b3f7671e1d2e97fb32217bb0cac2bf3c2fe4a9"
+    },
+    {
+      "bytes": 7723,
+      "path": "scripts/run_vllm_shared_panel_suite.py",
+      "sha256": "3e1b747cc5e2a41ae9af0b1e850c244ed6e18cce39ae247d0ab29ada62abdb95"
+    },
+    {
+      "bytes": 2234,
+      "path": "scripts/run_with_telemetry.py",
+      "sha256": "ea02541ed39b36e0bff255bbee4851237cc4cfe6a8f2109b54aa3b2943e51248"
+    },
+    {
+      "bytes": 8028,
+      "path": "scripts/score_vllm_shared_panel_suite.py",
+      "sha256": "3b5a331a35ac04f519e800db0d6ad74f2810bb87e560f57079e8af690bcb2724"
+    },
+    {
+      "bytes": 948,
+      "path": "scripts/setup_vllm_env.sh",
+      "sha256": "d7d45a589d930863e73a4111225882d27a1c10bc08f7d6feec3c6d085b0ce514"
+    },
+    {
+      "bytes": 8793,
+      "path": "scripts/summarize_evaluation_telemetry.py",
+      "sha256": "6140caeda9e61f49c9fa491ea3d0299289ed30c9fd5ecd87357f09054227e0f5"
+    },
+    {
+      "bytes": 35618,
+      "path": "source-files.json",
+      "sha256": "29538654b43b8721742c08933f344271ee5afcf275af6e0484b665483acc53f0"
+    },
+    {
+      "bytes": 1215,
+      "path": "source-provenance.json",
+      "sha256": "c1381f451ff976aa0254b96b5f329b299a24b70ba15e409a3fde1e55a22b545e"
+    },
+    {
+      "bytes": 47,
+      "path": "src/seek/alignment/__init__.py",
+      "sha256": "475c49fbffaf8d8686d81bdfea1c36816c8a556fafb22121ec134e546adeb10f"
+    },
+    {
+      "bytes": 437,
+      "path": "src/seek/alignment/_local_rules.py",
+      "sha256": "a554edd815be6f1c163e7a0db87469694adb49140e3ffc4497fcdeb966dedb9d"
+    },
+    {
+      "bytes": 72990,
+      "path": "src/seek/alignment/condition_alignment.py",
+      "sha256": "d633ae835e063ad50d2c081e3b5be3bb5c6d8d0beaedd22b8a1fd276dd8dab24"
+    },
+    {
+      "bytes": 101622,
+      "path": "src/seek/alignment/encounter_alignment.py",
+      "sha256": "3aa61c9191bc95d667896f712cd4a983d585389cf004d2633ca39c81f7d2bc35"
+    },
+    {
+      "bytes": 41281,
+      "path": "src/seek/alignment/medication_alignment.py",
+      "sha256": "d314acee88c09a4696b43b509b12bcbc0bae269cddf19e1171883684a23302a7"
+    },
+    {
+      "bytes": 63693,
+      "path": "src/seek/alignment/observation_alignment.py",
+      "sha256": "4b4bcabc4738e04f65a59c37d5b8aa8dcadabbe2d7039b5e141660f240d445b8"
+    },
+    {
+      "bytes": 61271,
+      "path": "src/seek/alignment/procedure_alignment.py",
+      "sha256": "155610ae9cae59cec628c9d93f2442d8734067ec2706c9eb1eed65a2eac0e726"
+    },
+    {
+      "bytes": 265,
+      "path": "src/seek/evaluation/__init__.py",
+      "sha256": "c6bfb10f56050df458c4df931018983ac9d414e6b90545ee0b01f27cb4e056da"
+    },
+    {
+      "bytes": 27833,
+      "path": "src/seek/evaluation/adaptive_batched_future_rollout.py",
+      "sha256": "4451600ebb8ee144030e1452f15c6727041ff01c488414fea074ce0f1fe32afd"
+    },
+    {
+      "bytes": 20278,
+      "path": "src/seek/evaluation/approx_grouped_next_rollout.py",
+      "sha256": "5d065657b7538a16404cfa5bcbb2748dbffe39c403fc738965c40dd017f6c4da"
+    },
+    {
+      "bytes": 13829,
+      "path": "src/seek/evaluation/batched_encounter_rollout.py",
+      "sha256": "dfd03b83a90c0e8d517ced3e5dbc7ee8e29e055e20a086a278dac25cad4f0c1a"
+    },
+    {
+      "bytes": 20663,
+      "path": "src/seek/evaluation/batched_future_rollout.py",
+      "sha256": "772d78830f9d10d19f669175cf11a522553419e596cdc7086e706523d07da9e2"
+    },
+    {
+      "bytes": 52208,
+      "path": "src/seek/evaluation/benchmark.py",
+      "sha256": "2faf6e92a68dde6502b0bb9764f972cd69da0c3f4ed7e4a3b099760c1c493cb7"
+    },
+    {
+      "bytes": 23062,
+      "path": "src/seek/evaluation/checkpoint_comparison.py",
+      "sha256": "5948da32823e57a3bcb9e663c882ab4e53d8560331dfe9f2364fd150f96ddf96"
+    },
+    {
+      "bytes": 26148,
+      "path": "src/seek/evaluation/cohort.py",
+      "sha256": "0ccff1f3eec0573e19df1fb9528c8d089c78a3eb6522b66213c3b5ee82d946a9"
+    },
+    {
+      "bytes": 47511,
+      "path": "src/seek/evaluation/cohort_comparison.py",
+      "sha256": "eb91f9eca0d3d1aad5ec8a60f845de445018c97f7c32c92d6896b5c63ff96ca2"
+    },
+    {
+      "bytes": 27066,
+      "path": "src/seek/evaluation/cohort_evaluation.py",
+      "sha256": "34241247901c6d0eb5528660827b69c2307c8566127560d82f9882a3cbb9c226"
+    },
+    {
+      "bytes": 83549,
+      "path": "src/seek/evaluation/cohort_explorer.py",
+      "sha256": "1f881ca5b4ca2d395309e140725d2d369c95af1ad8125dd8244d7cb3d038bec1"
+    },
+    {
+      "bytes": 9664,
+      "path": "src/seek/evaluation/cohort_visualization.py",
+      "sha256": "955b92312984047a2c03f83a107fe6c930107fddb6c23e2688de7153f062d778"
+    },
+    {
+      "bytes": 3589,
+      "path": "src/seek/evaluation/contract.py",
+      "sha256": "ede8e3939d2fd1b98d98a8856424b2509e6770f196b35a437b4a7acc04e5f0e0"
+    },
+    {
+      "bytes": 4294,
+      "path": "src/seek/evaluation/downstream_loss_relationship.py",
+      "sha256": "1c2f41bbde9df4dc58ff599c971c3ab7add9350499df96b8ca838c69c604f91b"
+    },
+    {
+      "bytes": 28941,
+      "path": "src/seek/evaluation/encounter_completion.py",
+      "sha256": "b3e348c2bf037e56d87ec3309c9ea1c84357c30082187803ecf13230fcadf8fc"
+    },
+    {
+      "bytes": 5949,
+      "path": "src/seek/evaluation/fast_future_match.py",
+      "sha256": "49bf67930d2cd7e4028b9b6b386ef00f8620eacf06a016cf7f66d8e8108a3477"
+    },
+    {
+      "bytes": 34119,
+      "path": "src/seek/evaluation/forecast_calibration.py",
+      "sha256": "bc4ee11ac42537d0b9398ef6b6ce1d870f0c6583a86a8f5783adc77f56229aae"
+    },
+    {
+      "bytes": 162776,
+      "path": "src/seek/evaluation/foundation_model_evaluation.py",
+      "sha256": "5ba465598c8e5f1a5a29ed96ae779813d18535a3c5352252596242167844cb22"
+    },
+    {
+      "bytes": 39152,
+      "path": "src/seek/evaluation/future_cohort.py",
+      "sha256": "69b76a33025eff8dd926a8da3994848662677c89d068c604c91b8601f0034849"
+    },
+    {
+      "bytes": 54210,
+      "path": "src/seek/evaluation/future_evaluation.py",
+      "sha256": "f9e8db1faf5016f13c91b5cdf91ff26eeb6fa387a612fd545afb6f080a6957a9"
+    },
+    {
+      "bytes": 38631,
+      "path": "src/seek/evaluation/future_rollout.py",
+      "sha256": "3f0d5899cf6d83a6ef42e487c669cd2da557792942e87abe6b062c63304b53f1"
+    },
+    {
+      "bytes": 121146,
+      "path": "src/seek/evaluation/history_ablation.py",
+      "sha256": "879923871877d2d03f14409656b03641223f4c6b5f428d4581d4abefcdc68322"
+    },
+    {
+      "bytes": 55211,
+      "path": "src/seek/evaluation/history_ablation_comparison.py",
+      "sha256": "dc255e21b6909ce4a89fe61dbff226030822856ec39d26d566cdfd982f5239f9"
+    },
+    {
+      "bytes": 10642,
+      "path": "src/seek/evaluation/incremental_future_semantics.py",
+      "sha256": "67f6c641c8a0dc8e6b163cad18754bdc5aaf6fa4b677c36f40e42a004386efb9"
+    },
+    {
+      "bytes": 9174,
+      "path": "src/seek/evaluation/indexed_encounter_evaluation.py",
+      "sha256": "819da925a149f9800ea818b604dfe1ec901d72ca8de115b654486508289bf93b"
+    },
+    {
+      "bytes": 11505,
+      "path": "src/seek/evaluation/indexed_event_probability.py",
+      "sha256": "ea65eae0fdab681d394a1d622a417c3263033732175dbb81f9179e0ad056dd20"
+    },
+    {
+      "bytes": 17865,
+      "path": "src/seek/evaluation/memory_bounded_future_convergence.py",
+      "sha256": "46366b0420c5e0b532fa857b40ca16658dd8bfc7ff8d1d4bec0006f6d6a5064c"
+    },
+    {
+      "bytes": 37421,
+      "path": "src/seek/evaluation/optimized_disease.py",
+      "sha256": "566156435d0ac1275028d7a005de5f2e94b7f3b69bc5203f4dd8902d8ee6ed62"
+    },
+    {
+      "bytes": 2487,
+      "path": "src/seek/evaluation/preloaded_bundle_adapter.py",
+      "sha256": "9b00a647c347f9d2446fcff7ce20ecd7945c26d217dd8ccd3d1a58c05b2cfff3"
+    },
+    {
+      "bytes": 5768,
+      "path": "src/seek/evaluation/progress.py",
+      "sha256": "c5f45e57d61e484cad9f4e53e1ab7d4d8a1e1c75bc6cd165cc23df2c83e3f61b"
+    },
+    {
+      "bytes": 2505,
+      "path": "src/seek/evaluation/repeated_exposure_clinical.py",
+      "sha256": "9ce694d5b3d90385e3e5b1d72c12e2f4146c7c32c67144e645fdfa22a800df9f"
+    },
+    {
+      "bytes": 12928,
+      "path": "src/seek/evaluation/rollout_convergence.py",
+      "sha256": "231e8f0f6305d099b1f8fe0aea1e0823a66852c27321a6452d12480bf78b2e2e"
+    },
+    {
+      "bytes": 22160,
+      "path": "src/seek/evaluation/rollout_count_clinical_performance.py",
+      "sha256": "60108db44059300dff105adaa76065a32bb9010a791f6bd7b63a3124ef60a469"
+    },
+    {
+      "bytes": 24190,
+      "path": "src/seek/evaluation/runtime_telemetry.py",
+      "sha256": "76f4e05c2bf326b3c92b77c9160b3ec8753a8d9716b3782269d9b278ebc7ef59"
+    },
+    {
+      "bytes": 8515,
+      "path": "src/seek/evaluation/scaling.py",
+      "sha256": "3bf14c1379d5adf183d2bb9478f15ff6d51ca387b3ba56f81e5ff928957bcca1"
+    },
+    {
+      "bytes": 19421,
+      "path": "src/seek/evaluation/scaling_results.py",
+      "sha256": "85b6b5b5257f6dc473d3b93e23a3182afcedbf355f2c0ff5a59c482e02c0c015"
+    },
+    {
+      "bytes": 24324,
+      "path": "src/seek/evaluation/shared_future_panel.py",
+      "sha256": "e16578ee97b53c46c6dc1e3aff5e79c53e4c55d9fef32e5a94e8a83147a7d685"
+    },
+    {
+      "bytes": 12406,
+      "path": "src/seek/evaluation/shared_future_retention.py",
+      "sha256": "75bb5106cac78fde347dac7aeb8f6c95d603de6602403fb67c36364892e4cfce"
+    },
+    {
+      "bytes": 24801,
+      "path": "src/seek/evaluation/shared_future_scoring.py",
+      "sha256": "d2d8ff8f9c68d0207a4df6f29b0487803c28de5d9cc8b5d88ee24b76171b529b"
+    },
+    {
+      "bytes": 9240,
+      "path": "src/seek/evaluation/suite_summary.py",
+      "sha256": "c1ba3c3a90ff4c575e1c23a48b8d6abb7fe3beda5e8331e82fac154d7a95b5ba"
+    },
+    {
+      "bytes": 20878,
+      "path": "src/seek/evaluation/supervised_risk_baseline.py",
+      "sha256": "8b3c557727f8f89c82a4b2990db4c1eb1b6db8fdc01a2b5d242b0f345cf8f471"
+    },
+    {
+      "bytes": 16737,
+      "path": "src/seek/evaluation/supervised_risk_baseline_v2.py",
+      "sha256": "3ced873203ea845bbca1f00483c345ef880444b08a65a83dd0c3119ac62cc4b7"
+    },
+    {
+      "bytes": 1409,
+      "path": "src/seek/evaluation/task_specific_risk_contract.py",
+      "sha256": "b1766ade1380bc14791b15d04c673e4b26c648d792a2d7d0c3b8af4871cca4fd"
+    },
+    {
+      "bytes": 2780,
+      "path": "src/seek/evaluation/taxonomy.py",
+      "sha256": "ad766a438b853de2498c11503d0becc2b8d55329f1af0017556c8d6fabe0b641"
+    },
+    {
+      "bytes": 75424,
+      "path": "src/seek/evaluation/token_loss.py",
+      "sha256": "ff099906341a9922014104ec126d4cde822ced65adc2fec212b9879879876895"
+    },
+    {
+      "bytes": 18031,
+      "path": "src/seek/evaluation/vectorized_short_convergence.py",
+      "sha256": "96fa28e30c3f6db6a38bfbd209d9bbfd935e2487b7a2c9866a26ea95ade66aa6"
+    },
+    {
+      "bytes": 226,
+      "path": "src/seek/experiments/__init__.py",
+      "sha256": "8697fa457814059d98f77c05b06d32dd36156b07d0623ca8a00374b351d505c7"
+    },
+    {
+      "bytes": 5656,
+      "path": "src/seek/experiments/checkpoint_state.py",
+      "sha256": "1a21940e881c0c8c4b3a37a5f3a54f44cff2971f9c5af5170b073b169f8cf7bf"
+    },
+    {
+      "bytes": 19836,
+      "path": "src/seek/experiments/evaluation_job.py",
+      "sha256": "999114a4c09e2d61eedbff4b9f41d9c771d7b87c737a894ff57bf24eef391f5c"
+    },
+    {
+      "bytes": 3435,
+      "path": "src/seek/experiments/spec.py",
+      "sha256": "8d7cf2147f7dfe30f60861a35931f01cc671532529ca2ac110d0e96d5a41d0d0"
+    },
+    {
+      "bytes": 255,
+      "path": "src/seek/inference/__init__.py",
+      "sha256": "f3cc90a267af018234232333fba63e8125da0de5671a343b9948eb3784cf4332"
+    },
+    {
+      "bytes": 8945,
+      "path": "src/seek/inference/artifacts.py",
+      "sha256": "4afb52e7523da4c0017ad5a7bb8f53cfd56dd785df49bf93d5426362643261fd"
+    },
+    {
+      "bytes": 14696,
+      "path": "src/seek/inference/batched_generation.py",
+      "sha256": "a87377cf531d241105dc0a2290f50e519ea91ea6ba153f72c843ba173bf9fedc"
+    },
+    {
+      "bytes": 15296,
+      "path": "src/seek/inference/cases.py",
+      "sha256": "1c131a328789f4c16a95125f21dbb28521154a4be0e1306004694debafb93708"
+    },
+    {
+      "bytes": 10653,
+      "path": "src/seek/inference/grouped_seed_generation.py",
+      "sha256": "a6e7ffbe8f90cbdfaca8c8c0348d2853f966d6d41d3907ad3fa46b30412ced82"
+    },
+    {
+      "bytes": 9366,
+      "path": "src/seek/inference/loading.py",
+      "sha256": "6173488c1c2ad5e5880065c2e602a55277119b32b98b9c9477a2376d33c864da"
+    },
+    {
+      "bytes": 13502,
+      "path": "src/seek/inference/parsing.py",
+      "sha256": "9a570aa9b6974662dd86fc3a4918419993d9c6ba48966b31e47bc8a7764427c3"
+    },
+    {
+      "bytes": 2669,
+      "path": "src/seek/inference/reuse.py",
+      "sha256": "c40f70897511b89ed62434975376cbbd7b2e89b0d8b1772806551161d7ee0e20"
+    },
+    {
+      "bytes": 28605,
+      "path": "src/seek/inference/rollout.py",
+      "sha256": "89589a8e1e2dbb1ca3ef793e88fcbcebf600cbcae25d3d4a794404973bca081b"
+    },
+    {
+      "bytes": 10462,
+      "path": "src/seek/inference/sampling.py",
+      "sha256": "cde0d22aeb608006016fdaca1b65b6f878f5b0ea649c8892e75cc6af3e2a889c"
+    },
+    {
+      "bytes": 11381,
+      "path": "src/seek/inference/schemas.py",
+      "sha256": "b77fb534a47545ba1f483ef43027dd9cecef97bc3963f8c5b33f8b4272e2ae74"
+    },
+    {
+      "bytes": 9627,
+      "path": "src/seek/inference/storage.py",
+      "sha256": "47dfc267c07f7a8045ed631862ad6b7111e38104378e2bd80e67d88b81c76524"
+    },
+    {
+      "bytes": 19569,
+      "path": "src/seek/inference/vllm_future_engine.py",
+      "sha256": "0a2a320c98a4112a116d324f441c8b07f2e29609eb1b4248577cb17dda6bb265"
+    },
+    {
+      "bytes": 23306,
+      "path": "src/seek/inference/vllm_future_pipeline.py",
+      "sha256": "008dd0e3d6fffd890c97f7eddb6b9a5290e990fabab47313f639b0a127de86b7"
+    },
+    {
+      "bytes": 9227,
+      "path": "src/seek/inference/vllm_qualification.py",
+      "sha256": "cff3adcea590f1fe7d235894fe4e59f2e15d4a67a9f1f02f5cbe7dfe3a6e8c64"
+    },
+    {
+      "bytes": 4160,
+      "path": "src/seek/inference/vllm_runtime.py",
+      "sha256": "ab90c6a5bd56e7e71204c474c5e3b693cf1bf0790f7462946a5e1c3f83546541"
+    },
+    {
+      "bytes": 17196,
+      "path": "src/seek/inference/vllm_shared_panel_pipeline.py",
+      "sha256": "f667d56c4c5ff322e9f01d93b38642ea32375d3ff7fdc30727227b8f89f2df4f"
+    },
+    {
+      "bytes": 6659,
+      "path": "src/seek/inference/vocabulary.py",
+      "sha256": "d13888c7c5ea88fe1236f08eb5cd411ebeccb4217c1c4ea8e08d23fc3c5d0c7b"
+    },
+    {
+      "bytes": 5207,
+      "path": "src/seek/ingestion/synthea_csv_to_parquet.py",
+      "sha256": "84243d28aa3e8d56951277003610f9a16c0e428d13ea1bf4e183caeab0fa5da6"
+    },
+    {
+      "bytes": 268,
+      "path": "src/seek/meds/__init__.py",
+      "sha256": "869030664670823a660f93714332801873cfedaa095bc536b9a6bee1d2269f35"
+    },
+    {
+      "bytes": 9256,
+      "path": "src/seek/meds/build_meds.py",
+      "sha256": "82418e531f2bdceb8ffbdea58cbfc2d237ba0846d3e030845a205be4aa42393e"
+    },
+    {
+      "bytes": 9615,
+      "path": "src/seek/meds/core.py",
+      "sha256": "92fb758aa87920a5ac3ff96ba740e94c9de6191d13adfb1ca8970e697c41947b"
+    },
+    {
+      "bytes": 29856,
+      "path": "src/seek/meds/prepare_inputs.py",
+      "sha256": "40a95ef9a601d2605ab83435679cc278dfbe920424626dec27cf3d82d844a4e1"
+    },
+    {
+      "bytes": 30143,
+      "path": "src/seek/meds/qualitative_qa.py",
+      "sha256": "e28d88feab054cd8cb188e9c3523a68fc99a648cb4113c64daf34f1049aa4e60"
+    },
+    {
+      "bytes": 13128,
+      "path": "src/seek/meds/validate_meds.py",
+      "sha256": "b74274d6599f089786c80734a8d706bbbf9a76d87873d1d6eb0237a3ea931d09"
+    },
+    {
+      "bytes": 9913,
+      "path": "src/seek/meds/validate_tokenized_dataset.py",
+      "sha256": "a3336c8efbab6b432cf59dcf00b71e35cd2cef583ea2575275c69f4f029653f9"
+    },
+    {
+      "bytes": 241,
+      "path": "src/seek/reporting/__init__.py",
+      "sha256": "f0bae74dcf3706b3a38137ff59732849cb68ad179d1263134252faa6d15d250c"
+    },
+    {
+      "bytes": 6352,
+      "path": "src/seek/reporting/scaling_evaluation_systems_v6.py",
+      "sha256": "af1fc03009e69e0be965ca985f652c93041c5bda13773f37ac74c6cde0d3047c"
+    },
+    {
+      "bytes": 15660,
+      "path": "src/seek/reporting/scaling_figures_v12_entry.py",
+      "sha256": "27f9f4770edaf995b629b51f0de464628d0f3fca9bcde54cd839ddd38e017cf3"
+    },
+    {
+      "bytes": 52890,
+      "path": "src/seek/reporting/scaling_plots_revision.py",
+      "sha256": "60475fc25a09ec6c02e2e9b4c371ce406a19302e501a7242ae8a7717bcc75599"
+    },
+    {
+      "bytes": 23616,
+      "path": "src/seek/reporting/scaling_plots_v6.py",
+      "sha256": "c498f112afece9061d00342148108d8199703473b217c659120a27507921fdbd"
+    },
+    {
+      "bytes": 36538,
+      "path": "src/seek/reporting/scaling_plots_v8.py",
+      "sha256": "277e60ddfc095d315620fb4a592c7684021004c032fba5a46ad55e0a07334d28"
+    },
+    {
+      "bytes": 53248,
+      "path": "src/seek/reporting/scaling_repeated_exposure_alternates_v12.py",
+      "sha256": "b77df574499591237471aaad47b2b112a611d7d3f93c2eadb9e6e433cd80c6d5"
+    },
+    {
+      "bytes": 7582,
+      "path": "src/seek/reporting/scaling_stats.py",
+      "sha256": "32ecf60d8b67d785edd1e8feba00b7b9bc049b4d06066eaa5b3f1d8eb40b71ec"
+    },
+    {
+      "bytes": 7992,
+      "path": "src/seek/reporting/scaling_style.py",
+      "sha256": "0097ab5d4e7fa172347becc54d18a52de26db51db41f2b0baa63950b3c32f879"
+    },
+    {
+      "bytes": 839,
+      "path": "src/seek/tokenization/__init__.py",
+      "sha256": "6b6ab023a201c9b39deea6a061491a804748aac90afffd45ac0ab16d09769506"
+    },
+    {
+      "bytes": 66135,
+      "path": "src/seek/tokenization/build_tokenized_dataset.py",
+      "sha256": "349fc79a907313bd907cae6d14e11c38f987d35c93a2bf217339b7b1f727615a"
+    },
+    {
+      "bytes": 10902,
+      "path": "src/seek/tokenization/core.py",
+      "sha256": "056c59a1a3de4486d5274c0f6ac3537674aa456368f0fc80fcc3e3521b82aa29"
+    },
+    {
+      "bytes": 37710,
+      "path": "src/seek/tokenization/qualitative_qa.py",
+      "sha256": "f2b9499417cf8a268d07a6f6daace9fcd74a7c3c55ec7c5a8d05e533f3e2117e"
+    },
+    {
+      "bytes": 12663,
+      "path": "src/seek/tokenization/validate_tokenized_dataset.py",
+      "sha256": "62c54d77c2b8117a6eda0251c26604ce49dc1f752d0efbcb4a255feeef0276e0"
+    },
+    {
+      "bytes": 60,
+      "path": "src/seek/training/__init__.py",
+      "sha256": "f2fd5aad1d5c42324288fba20c37a6075e4c67b8b8a7841e474939e17797a60b"
+    },
+    {
+      "bytes": 3574,
+      "path": "src/seek/training/compare_pause_resume.py",
+      "sha256": "9cabd81e62581950a77efbe7dedebb6a040e44f611a0830af220064d708869c2"
+    },
+    {
+      "bytes": 12242,
+      "path": "src/seek/training/core.py",
+      "sha256": "e34ba4258415abde58544cbb723b60bc824f863bbd4a0b9f193604e8bf65c23a"
+    },
+    {
+      "bytes": 4635,
+      "path": "src/seek/training/dataset.py",
+      "sha256": "480d00dc89aea2c6871ec8006c488d014afa1a85348dea9f2ba8da94762a5bad"
+    },
+    {
+      "bytes": 13737,
+      "path": "src/seek/training/foundation_model_training.py",
+      "sha256": "7949f026d4c8412a9baa3dbb11f0a4050eda8944651f399b1bede892ebabbd6c"
+    },
+    {
+      "bytes": 4000,
+      "path": "src/seek/training/model.py",
+      "sha256": "aaee1c723953c17116027082e16c3884fd4aeb3d6b895291dc674fb7cf102971"
+    },
+    {
+      "bytes": 11667,
+      "path": "src/seek/training/packing.py",
+      "sha256": "0820cae05f463e7c65713f231239a84e5b211dbf3723e7239c67a7e7f1e7361b"
+    },
+    {
+      "bytes": 64070,
+      "path": "src/seek/training/trainer.py",
+      "sha256": "f2e7c297f619dd8b3f8faf20f47555f5269ecbf658cf28d89d9c5f70d046d9ac"
+    },
+    {
+      "bytes": 193,
+      "path": "src/seek/workflows/__init__.py",
+      "sha256": "a32e11cad1bec51fe151e2c459bc4839c6f42b851b6e5ada25550f3d4a66dfd0"
+    },
+    {
+      "bytes": 16039,
+      "path": "src/seek/workflows/evaluation_gpu.py",
+      "sha256": "5998ed64bf5568d70bbcb4736815c459c2d337c717116447e70823ee4173b7be"
+    },
+    {
+      "bytes": 10885,
+      "path": "src/seek/workflows/evaluation_gpu_persistent.py",
+      "sha256": "6a3ae14d726532ca1d1704a5550cd91a48c62f324c3aa06ed76de49514c67ef5"
+    }
+  ],
+  "format": "seek-release-bundle/1",
+  "parents": {},
+  "producer_commit": "ee7eca1259f45fbe8681388d218714e3ec980b6a",
+  "release": "v0.0.0"
+}

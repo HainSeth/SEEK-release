@@ -1,0 +1,179 @@
+{
+  "component": "consumer-source",
+  "files": [
+    {
+      "bytes": 498,
+      "path": "CITATION.cff",
+      "sha256": "25f40a94c9743e5361b7f935c20bb4258c107662968432483839b865742c1000"
+    },
+    {
+      "bytes": 11358,
+      "path": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "bytes": 344,
+      "path": "NOTICE",
+      "sha256": "a9cbf839b6d25a7c1c5f0125af9353c95743341ff46edc0dc7147076902ac118"
+    },
+    {
+      "bytes": 3266,
+      "path": "README.md",
+      "sha256": "bce2f6dd56022590bf41f4f2671152436fa6084b27619853fbcb355396d2709b"
+    },
+    {
+      "bytes": 642,
+      "path": "config/releases/pilot-budget.example.json",
+      "sha256": "4fe81083cb4af6b9a2cac9be788300aa9ccc10fa96a72a4532218cf03ead5fe2"
+    },
+    {
+      "bytes": 3176,
+      "path": "config/tokenization/seek.yaml",
+      "sha256": "8f3701610ade1225ff2c722a7069e88557a675e32cd01478acf9e92cabc56b52"
+    },
+    {
+      "bytes": 6838,
+      "path": "config/training/seek.yaml",
+      "sha256": "de0726daa9e3c5054759747906d8daead36e6efa24943091c777ac5ef0c5242a"
+    },
+    {
+      "bytes": 2842,
+      "path": "docs/TERMINOLOGY_AND_EXTERNAL_RESOURCES.md",
+      "sha256": "0d4effb65d1b05e15435b31986990ccdd40c797bb3e5009dd90a7f6d379c9b05"
+    },
+    {
+      "bytes": 2588,
+      "path": "docs/release/LICENSING.md",
+      "sha256": "aa24e5cfdd688b69b2c6bf4f7cf201522867deff2f1c9fe8891cf7e20d2f349b"
+    },
+    {
+      "bytes": 18657,
+      "path": "licenses/CC-BY-4.0.txt",
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    },
+    {
+      "bytes": 51468,
+      "path": "scripts/release_assets.py",
+      "sha256": "95a59512bd49786f0fa6f020b936784dae10159f53d84001593179624fe193db"
+    },
+    {
+      "bytes": 4832,
+      "path": "scripts/try_seek_release.py",
+      "sha256": "497a35818a3f6118c68ed20d85a78ee8d25e2cab8a6a525a52d521d6771a71d8"
+    },
+    {
+      "bytes": 255,
+      "path": "src/seek/inference/__init__.py",
+      "sha256": "f3cc90a267af018234232333fba63e8125da0de5671a343b9948eb3784cf4332"
+    },
+    {
+      "bytes": 8945,
+      "path": "src/seek/inference/artifacts.py",
+      "sha256": "4afb52e7523da4c0017ad5a7bb8f53cfd56dd785df49bf93d5426362643261fd"
+    },
+    {
+      "bytes": 16243,
+      "path": "src/seek/inference/cases.py",
+      "sha256": "c1c84375fa202c29b3cb6340eab2036fae25d4d6484d11b52310aa4cafbb84d3"
+    },
+    {
+      "bytes": 9366,
+      "path": "src/seek/inference/loading.py",
+      "sha256": "6173488c1c2ad5e5880065c2e602a55277119b32b98b9c9477a2376d33c864da"
+    },
+    {
+      "bytes": 13502,
+      "path": "src/seek/inference/parsing.py",
+      "sha256": "9a570aa9b6974662dd86fc3a4918419993d9c6ba48966b31e47bc8a7764427c3"
+    },
+    {
+      "bytes": 10497,
+      "path": "src/seek/inference/sampling.py",
+      "sha256": "10abf35e0395ffb28320a718d7d92f5223d7e8b3cee0974632bc97f4bedd96b7"
+    },
+    {
+      "bytes": 11506,
+      "path": "src/seek/inference/schemas.py",
+      "sha256": "088d64efdaaf6cfe7a6da80ba743927f234ea2d0868576ce2314afaca0d88340"
+    },
+    {
+      "bytes": 9627,
+      "path": "src/seek/inference/storage.py",
+      "sha256": "47dfc267c07f7a8045ed631862ad6b7111e38104378e2bd80e67d88b81c76524"
+    },
+    {
+      "bytes": 6659,
+      "path": "src/seek/inference/vocabulary.py",
+      "sha256": "d13888c7c5ea88fe1236f08eb5cd411ebeccb4217c1c4ea8e08d23fc3c5d0c7b"
+    },
+    {
+      "bytes": 3450,
+      "path": "src/seek/ingestion/release_budget.py",
+      "sha256": "a63a695a6bab5a0329e3ff1da297c81f754ac9c1f7f37b8bec34955ea9b7364e"
+    },
+    {
+      "bytes": 839,
+      "path": "src/seek/tokenization/__init__.py",
+      "sha256": "6b6ab023a201c9b39deea6a061491a804748aac90afffd45ac0ab16d09769506"
+    },
+    {
+      "bytes": 66435,
+      "path": "src/seek/tokenization/build_tokenized_dataset.py",
+      "sha256": "4c6fec042a221ae1d7a9130637fbc59b5843093e09aa33a7591c94f8e437c890"
+    },
+    {
+      "bytes": 10902,
+      "path": "src/seek/tokenization/core.py",
+      "sha256": "056c59a1a3de4486d5274c0f6ac3537674aa456368f0fc80fcc3e3521b82aa29"
+    },
+    {
+      "bytes": 37710,
+      "path": "src/seek/tokenization/qualitative_qa.py",
+      "sha256": "f2b9499417cf8a268d07a6f6daace9fcd74a7c3c55ec7c5a8d05e533f3e2117e"
+    },
+    {
+      "bytes": 12663,
+      "path": "src/seek/tokenization/validate_tokenized_dataset.py",
+      "sha256": "62c54d77c2b8117a6eda0251c26604ce49dc1f752d0efbcb4a255feeef0276e0"
+    },
+    {
+      "bytes": 60,
+      "path": "src/seek/training/__init__.py",
+      "sha256": "f2fd5aad1d5c42324288fba20c37a6075e4c67b8b8a7841e474939e17797a60b"
+    },
+    {
+      "bytes": 12242,
+      "path": "src/seek/training/core.py",
+      "sha256": "e34ba4258415abde58544cbb723b60bc824f863bbd4a0b9f193604e8bf65c23a"
+    },
+    {
+      "bytes": 4713,
+      "path": "src/seek/training/dataset.py",
+      "sha256": "89247bf1f97fa961dc8140bf5678122fdc1a1a0348411ab3f615cf6717ab1e14"
+    },
+    {
+      "bytes": 13737,
+      "path": "src/seek/training/foundation_model_training.py",
+      "sha256": "7949f026d4c8412a9baa3dbb11f0a4050eda8944651f399b1bede892ebabbd6c"
+    },
+    {
+      "bytes": 4000,
+      "path": "src/seek/training/model.py",
+      "sha256": "aaee1c723953c17116027082e16c3884fd4aeb3d6b895291dc674fb7cf102971"
+    },
+    {
+      "bytes": 11667,
+      "path": "src/seek/training/packing.py",
+      "sha256": "0820cae05f463e7c65713f231239a84e5b211dbf3723e7239c67a7e7f1e7361b"
+    },
+    {
+      "bytes": 68649,
+      "path": "src/seek/training/trainer.py",
+      "sha256": "abbf806a1bbd4f168654f749c0ded14b5bac4dbd92092160df842a6a6fb1f86c"
+    }
+  ],
+  "format": "seek-release-bundle/1",
+  "parents": {},
+  "producer_commit": "a7b198798ed5d754e6db6156fdc118dc90bed849",
+  "release": "v0.0.0"
+}
