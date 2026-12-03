@@ -2,6 +2,18 @@
 
 SEEK models forecast longitudinal medical events from synthetic patient histories. The initial study includes 114,775 synthetic patients, seven checkpoints and 11,757 evaluation metric rows. The full v0.0.0 distribution spans 14 components.
 
+## Release versions
+
+SEEK is an independent study inspired by the Curiosity models. The August 16, 2025 preprint *Generative Medical Event Models Improve with Scale* introduced the model family as **CoMET**. Later revisions use the name **Curiosity**. [August manuscript](https://arxiv.org/abs/2508.12104v1) · [Revised preprint](https://arxiv.org/abs/2508.12104)
+
+| SEEK version | Status | What the version covers |
+| --- | --- | --- |
+| [`v0.0.0`](https://github.com/eotles/SEEK-release/releases/tag/v0.0.0) | Released | A feasibility study of the August 2025 approach using Synthea patient histories. The experiments vary model size and how often each model sees the training data. |
+| `v0.1.0` | Planned | A population-scale study of the same approach. The target is 118 million eligible synthetic patients, matching the patient count reported in the original paper. The plan includes a newly fitted tokenizer and at least one full pass through the training set for each of the four model sizes. |
+| `v1.0.0` | Planned | An update to how SEEK represents clinical events, following the richer event representation described in the [November 2026 Curiosity-0826-4B preprint](https://arxiv.org/abs/2611.15710). |
+
+For a published version, use the same SEEK tag on GitHub and on its Hugging Face model and dataset repositories. Suffixes such as `2x` and `4x` identify repeat-training experiments within a release.
+
 ## Run SEEK-T on a synthetic patient
 
 From the root of this checkout, the following commands install the Linux CPU environment, download the exact SEEK-T checkpoint and 32-patient sample, and generate up to eight event tokens from one patient's history.
