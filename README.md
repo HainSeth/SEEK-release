@@ -46,7 +46,7 @@ The 14 components include seven model checkpoints, two patient datasets, a bench
 | Model | [SEEK-T](https://huggingface.co/eotles/SEEK-T/tree/d5e67b579b183d9dfe422e2ab265de6890014d84) | 6.6 million parameters, one pass. Used in the CPU quickstart above. |
 | Model | [SEEK-S](https://huggingface.co/eotles/SEEK-S/tree/a6d56e6433ce4ba42c0934155d92b2ccc93841fd) | 57.6 million parameters, one pass. |
 | Model | [SEEK-M](https://huggingface.co/eotles/SEEK-M/tree/3c3b40729f10ce19eef5f8962fe3c19aa137aaf9) · [SEEK-M-2x](https://huggingface.co/eotles/SEEK-M-2x/tree/fc854690a6024b199db552869b816369a0660436) · [SEEK-M-4x](https://huggingface.co/eotles/SEEK-M-4x/tree/57a025d498632107d053f278eff728cd9a712493) | 114.2 million parameters. Compare one, two, and four passes at the same model size. |
-| Model | [SEEK-L](https://huggingface.co/eotles/SEEK-L/tree/cbd94b1c2248bb7566939aa96b6027d7d97ee1f2) · [SEEK-L-2x](https://huggingface.co/eotles/SEEK-L-2x/tree/55793f3da33d7c95a011f4e9561bad8f14055bb8) | 975.7 million parameters. Compare one and two passes at the largest model size. |
+| Model | [SEEK-L](https://huggingface.co/eotles/SEEK-L/tree/cbd94b1c2248bb7566939aa96b6027d7d97ee1f2) <\br> [SEEK-L-2x](https://huggingface.co/eotles/SEEK-L-2x/tree/55793f3da33d7c95a011f4e9561bad8f14055bb8) | 975.7 million parameters. Compare one and two passes at the largest model size. |
 | Data | [Full synthetic cohort](https://huggingface.co/datasets/eotles/SEEK-dataset/tree/e70707c4d36dce21dd1c780c650ff627972010de) | Aligned MEDS event records for 114,775 patients, the split assignments (91,820 training, 11,478 tuning, 11,477 held out), and the fitted tokenizer. |
 | Data | [Patient sample](https://huggingface.co/datasets/eotles/SEEK-sample/tree/4f34eed95a209ff69e13813a205e4fb46c98c21e) | Tokenized histories of 32 training patients and the matching tokenizer, ready for the CPU quickstart. |
 | Benchmark | [Evaluation protocols and cases](https://huggingface.co/datasets/eotles/SEEK-benchmark/tree/c35602bae8b157ebc80a72067b80d502ff0927be) | Frozen held-out cases, observed outcomes, history contexts, and token-loss windows. The future-event panels cover inpatient discharge, emergency department discharge, ambulatory care, and long-term disease. |
@@ -55,7 +55,7 @@ The 14 components include seven model checkpoints, two patient datasets, a bench
 | Code | [Scientific source](https://github.com/eotles/SEEK-release/releases/download/v0.0.0/SEEK-v0.0.0-source.zip) | Ingestion, terminology alignment, MEDS conversion, tokenizer fitting, stream packing, training, benchmark construction, evaluation, and figure generation. |
 | Code | [Consumer source](https://github.com/eotles/SEEK-release/releases/download/v0.0.0/SEEK-v0.0.0-consumer-source.zip) | A smaller bundle for inspecting released models and generating continuations from a patient history. |
 
-## Running the study
+## Running SEEK
 
 For inference, start with the [CPU quickstart](#run-seek-t-on-a-synthetic-patient). For tokenization, training, and evaluation, see the [pipeline guide](docs/v0.0.0-pipeline.md). It identifies the public inputs for each stage, the relevant commands, and what must be regenerated or supplied separately. The released MEDS cohort provides a starting point after terminology alignment. Rebuilding that upstream stage requires the simulator inputs and separately licensed terminology resources, including the historical mapping rules.
 
