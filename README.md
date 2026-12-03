@@ -1,16 +1,18 @@
 # SEEK · Synthetic EHR Event Kit
 
-SEEK models forecast longitudinal medical events from synthetic patient histories. The initial study includes 114,775 synthetic patients, seven checkpoints and 11,757 evaluation metric rows. The full v0.0.0 distribution spans 14 components.
+**An open lab for medical event foundation models.** These models read a patient's history as a sequence of events and generate possible futures. SEEK releases synthetic patient histories, a fitted tokenizer, training code, model weights, benchmarks, and results together so that independent teams can reproduce an experiment and test a different approach.
+
+Access to the records or weights behind a clinical model is often restricted. That makes it hard for outside researchers to tell why one method works better than another. With SEEK, two teams can hold the checkpoint and patient histories fixed, change how they sample future events, and compare how accurately the two methods estimate disease risk at the same computational cost. They can also vary how events are encoded or how a model is trained. Teams working with clinical models can then take a promising method, its implementation, and its evaluation protocol back to their own data to test whether the improvement carries over.
+
+Curiosity is a scientific reference for SEEK's first studies. Our broader aim is to understand how to develop, evaluate, and use medical event foundation models across systems. NVIDIA describes a related direction, modeling patient histories across time and data types, as *patient world models*. [NVIDIA research program](https://events.nvidia.com/medtech-days-2026)
 
 ## Release versions
 
-SEEK is an independent study inspired by the Curiosity models. The August 16, 2025 preprint *Generative Medical Event Models Improve with Scale* introduced the model family as **CoMET**. Later revisions use the name **Curiosity**. [August manuscript](https://arxiv.org/abs/2508.12104v1) · [Revised preprint](https://arxiv.org/abs/2508.12104)
-
-| SEEK version | Status | What the version covers |
-| --- | --- | --- |
-| [`v0.0.0`](https://github.com/eotles/SEEK-release/releases/tag/v0.0.0) | Released | A feasibility study of the August 2025 approach using Synthea patient histories. The experiments vary model size and how often each model sees the training data. |
-| `v0.1.0` | Planned | A population-scale study of the same approach. The target is 118 million eligible synthetic patients, matching the patient count reported in the original paper. The plan includes a newly fitted tokenizer and at least one full pass through the training set for each of the four model sizes. |
-| `v1.0.0` | Planned | An update to how SEEK represents clinical events, following the richer event representation described in the [November 2026 Curiosity-0826-4B preprint](https://arxiv.org/abs/2611.15710). |
+| SEEK version | Status | Model inspiration | What the version studies |
+| --- | --- | --- | --- |
+| [`v0.0.0`](https://github.com/eotles/SEEK-release/releases/tag/v0.0.0) | Released | [Curiosity, November 2025 revision](https://arxiv.org/abs/2508.12104v3) | How model size and repeated exposure to training data affect event prediction. The feasibility study uses 114,775 synthetic patients and seven checkpoints. |
+| `v0.1.0` | Planned | [Curiosity, November 2025 revision](https://arxiv.org/abs/2508.12104v3) | How the same approach scales to a target of 118 million eligible synthetic patients. The plan includes a newly fitted tokenizer and at least one full training pass for each of the four model sizes. |
+| `v1.0.0` | Planned | [Curiosity-0826-4B, November 2026](https://arxiv.org/abs/2611.15710) | How a richer representation of clinical events changes what SEEK can learn and predict from a patient's history. |
 
 For a published version, use the same SEEK tag on GitHub and on its Hugging Face model and dataset repositories. Suffixes such as `2x` and `4x` identify repeat-training experiments within a release.
 
@@ -30,6 +32,8 @@ python -B consumer-source/scripts/try_seek_release.py --model downloads/SEEK-T -
 ```
 
 ## Release components
+
+The `v0.0.0` release spans 14 components and includes 11,757 evaluation metric rows.
 
 The [consumer guide](consumer-source/README.md) covers inference. The [scientific source guide](source/README.md) covers data preparation, training and evaluation, including the externally supplied inputs for terminology alignment. The [release assets](https://github.com/eotles/SEEK-release/releases/tag/v0.0.0) include both source ZIPs and their SHA-256 checksums.
 

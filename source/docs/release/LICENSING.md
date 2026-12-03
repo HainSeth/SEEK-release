@@ -15,4 +15,4 @@ The following terms apply to SEEK-authored material in the reviewed release. Use
 
 **Historical artifacts.** Record the producer and any unknown provenance in the manifest. Attribute the simulator, dependencies, and any retained third-party material according to the artifact's contents. Confirm ownership and redistribution scope for each released package before attaching its public license. Identify any rights holder specified by the institution or contributors on the final card.
 
-[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Terminology sources](../TERMINOLOGY_AND_EXTERNAL_RESOURCES.md)
+[Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Terminology sources](../../../consumer-source/docs/TERMINOLOGY_AND_EXTERNAL_RESOURCES.md)
