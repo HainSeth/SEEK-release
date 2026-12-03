@@ -20,7 +20,7 @@ For a published version, use the same SEEK tag on GitHub and on its Hugging Face
 
 Ötleş E. *SEEK: Open Medical-Event Foundation Models and a Development and Evaluation Platform for Longitudinal Clinical Forecasting*. SEEK v0.0.0, December 3, 2026.
 
-[Manuscript (PDF)](https://github.com/eotles/SEEK-release/blob/c7841fc3da9e1dec4bfc30e82df31e30aaf2d960/manuscript/v0.0.0/SEEK-manuscript.pdf) · [Supplementary appendix (PDF)](https://github.com/eotles/SEEK-release/blob/4f029b199c9fee1426a1f12407962459010ea429/manuscript/v0.0.0/SEEK-supplement.pdf) · [BibTeX](manuscript/v0.0.0/citation.bib)
+[Manuscript (PDF)](https://github.com/eotles/SEEK-release/blob/be8568eec25955a95c06384465218880280324ad/manuscript/v0.0.0/SEEK-manuscript.pdf) · [Supplementary appendix (PDF)](https://github.com/eotles/SEEK-release/blob/4f029b199c9fee1426a1f12407962459010ea429/manuscript/v0.0.0/SEEK-supplement.pdf) · [BibTeX](manuscript/v0.0.0/citation.bib)
 
 ## Run SEEK-T on a synthetic patient
 
