@@ -1,3 +1,5 @@
+import {createTrajectoryMap} from './lab/trajectory-map.js';
+
 const byId = id => document.getElementById(id);
 const textNode = (tag, text, className) => {
   const element = document.createElement(tag);
@@ -8,8 +10,10 @@ const textNode = (tag, text, className) => {
 
 let release;
 let decodeEvents;
+let describeToken;
 let patient;
 let selectedRun;
+let trajectoryMap;
 let revealed = 0;
 let playbackTimer;
 let worker;
@@ -41,18 +45,33 @@ function paths() {
   return [...runs(), { key: 'observed', name: 'Observed continuation', ids: patient.observed, source: 'observed' }];
 }
 
-function renderTokens(element, ids) {
+// Context gives later code pieces and measurement values their names. A
+// partial event can only use the tokens currently visible in this view.
+function tokenDescriptions(ids, prefix = []) {
+  const sequence = [...prefix, ...ids];
+  const descriptions = [];
+  for (const event of decodeEvents(sequence, release.vocabulary)) {
+    for (let index = Math.max(prefix.length, event.start); index < event.end; index++) {
+      const token = describeToken(sequence[index], release.vocabulary);
+      const label = event.category === 'time' ? token.label : event.label;
+      descriptions.push({ ...token, label, id: sequence[index] });
+    }
+  }
+  return descriptions;
+}
+
+function renderTokens(element, ids, prefix = []) {
   if (!ids.length) {
     element.replaceChildren(textNode('p', 'No tokens revealed yet.', 'lab-note'));
     return;
   }
-  const stream = document.createElement('div');
+  const stream = document.createElement('ol');
   stream.className = 'lab-token-list';
-  for (const id of ids) {
-    const token = document.createElement('span');
-    token.className = 'lab-token';
-    token.append(textNode('b', id), document.createTextNode(release.vocabulary[id].token));
-    stream.append(token);
+  for (const token of tokenDescriptions(ids, prefix)) {
+    const row = document.createElement('li');
+    row.className = 'lab-token';
+    row.append(textNode('span', token.label), textNode('code', `ID ${token.id} · ${token.token}`));
+    stream.append(row);
   }
   element.replaceChildren(stream);
 }
@@ -66,7 +85,9 @@ function renderEvents(element, events, emptyMessage) {
     const row = document.createElement('li');
     row.dataset.kind = event.category;
     if (categoryColors[event.category]) row.style.setProperty('--event-color', categoryColors[event.category]);
-    row.append(textNode('span', event.label));
+    const body = textNode('span', event.label);
+    if (event.detail) body.append(textNode('small', event.detail, 'event-code'));
+    row.append(body);
     return row;
   }));
 }
@@ -89,7 +110,34 @@ function stopPlayback() {
   play.setAttribute('aria-label', label);
 }
 
+function updateMap() {
+  const comparing = !byId('compare-view').hidden;
+  trajectoryMap.update({
+    caseId: patient.id,
+    prompt: patient.prompt,
+    vocabulary: release.vocabulary,
+    paths: paths(),
+    activeKey: selectedRun.key,
+    followTail: Boolean(playbackTimer) || selectedRun.key === activeRun?.key,
+    revealed,
+    compareKeys: comparing ? [byId('compare-a').value, byId('compare-b').value] : [],
+  });
+}
+
+function chooseMapPath(key) {
+  if (key === 'observed') {
+    byId('compare-a').value = selectedRun.key;
+    refreshChoices();
+    byId('compare-b').value = key;
+    showView(true);
+  } else if (key !== 'history') {
+    if (selectedRun.key !== key) selectRun(key);
+    showView(false);
+  }
+}
+
 function drawPlayer() {
+  updateMap();
   const ids = selectedRun.ids.slice(0, revealed);
   const total = selectedRun.ids.length;
   const playingLive = activeRun?.key === selectedRun.key;
@@ -107,7 +155,7 @@ function drawPlayer() {
   byId('playback').disabled = slider.disabled;
   byId('event-count').textContent = `${events.length} ${events.length === 1 ? 'item' : 'items'}`;
   renderEvents(byId('output-events'), events, playingLive ? 'Waiting for the first sampled token…' : 'The model starts from the end of the input. Press play or move the slider to reveal tokens.');
-  renderTokens(byId('output-tokens'), ids);
+  renderTokens(byId('output-tokens'), ids, patient.prompt);
   if (playbackTimer || playingLive) {
     const list = byId('output-events');
     list.scrollTop = list.scrollHeight;
@@ -141,33 +189,36 @@ function tokenGroup(category) {
   return 'context';
 }
 
-function drawTokenStrip(element, ids, columns) {
+function drawTokenStrip(element, tokens, columns) {
   element.style.gridTemplateColumns = `repeat(${Math.max(1, columns)}, minmax(0,1fr))`;
-  element.replaceChildren(...ids.map((id, index) => {
-    const { token, category } = release.vocabulary[id];
+  element.replaceChildren(...tokens.map(({ label, token, category }, index) => {
     const mark = document.createElement('span');
     mark.dataset.group = tokenGroup(category);
-    mark.title = `Token ${index + 1}: ${token}`;
+    mark.title = `Token ${index + 1} · ${label} (${token})`;
     return mark;
   }));
 }
 
 function compare() {
+  updateMap();
   const all = paths();
   const first = all.find(path => path.key === byId('compare-a').value);
   const second = all.find(path => path.key === byId('compare-b').value);
   const columns = Math.max(first.ids.length, second.ids.length);
-  drawTokenStrip(byId('strip-a'), first.ids, columns);
-  drawTokenStrip(byId('strip-b'), second.ids, columns);
+  const firstTokens = tokenDescriptions(first.ids, patient.prompt);
+  const secondTokens = tokenDescriptions(second.ids, patient.prompt);
+  drawTokenStrip(byId('strip-a'), firstTokens, columns);
+  drawTokenStrip(byId('strip-b'), secondTokens, columns);
   let common = 0;
   const limit = Math.min(first.ids.length, second.ids.length);
   while (common < limit && first.ids[common] === second.ids[common]) common += 1;
   let difference;
   if (!limit) difference = 'A continuation has no tokens yet.';
   else if (common < limit) {
-    const firstToken = release.vocabulary[first.ids[common]].token;
-    const secondToken = release.vocabulary[second.ids[common]].token;
-    difference = `The paths first differ at token ${common + 1}. ${first.name} contains “${firstToken}” and ${second.name} contains “${secondToken}”.`;
+    const left = firstTokens[common];
+    const right = secondTokens[common];
+    difference = `The paths first differ at token ${common + 1}. ${first.name} encodes “${left.label}” and ${second.name} encodes “${right.label}”.`;
+    if (left.label === right.label) difference += ` The underlying tokens are ${left.token} and ${right.token}.`;
   }
   else if (first.ids.length === second.ids.length) difference = `Both paths contain the same ${common} tokens.`;
   else difference = `The first ${common} tokens match. One path continues beyond this point.`;
@@ -186,6 +237,7 @@ function showView(comparison) {
   byId('single-view').hidden = comparison;
   byId('compare-view').hidden = !comparison;
   if (comparison) compare();
+  else updateMap();
 }
 
 function showNextTokenProbabilities() {
@@ -195,18 +247,17 @@ function showNextTokenProbabilities() {
   if (!next) return;
   byId('draw-note').textContent = `Chance of each next token when the model samples from this history at temperature ${next.temperature}.`;
   const rows = next.top.map(({id, probability}) => ({
-    label: release.vocabulary[id].token === 'TIME//3mo-6mo'
-      ? 'Long time-gap token' : decodeEvents([id], release.vocabulary)[0].label,
-    raw: release.vocabulary[id].token,
+    ...describeToken(id, release.vocabulary),
     probability,
   }));
   rows.push({label: 'All other tokens', probability: next.remainingProbability});
-  byId('probabilities').replaceChildren(...rows.map(({label, raw, probability}) => {
+  byId('probabilities').replaceChildren(...rows.map(({label, token, detail, probability}) => {
     const row = document.createElement('li');
     const caption = textNode('span', label, 'prob-label');
-    if (raw) {
-      caption.title = raw;
-      caption.append(textNode('span', ` (${raw})`, 'sr-only'));
+    if (token) {
+      caption.title = `${label} (${token})`;
+      if (detail) caption.append(textNode('small', detail, 'event-code'));
+      else caption.append(textNode('span', ` (${token})`, 'sr-only'));
     } else {
       row.className = 'prob-other';
     }
@@ -315,6 +366,7 @@ function receiveWorker({ data }) {
       status.textContent = `Sampling token ${activeRun.ids.length} of up to ${byId('length').value}…`;
       if (selectedRun.key === activeRun.key) { revealed = activeRun.ids.length; drawPlayer(); }
       if (!byId('compare-view').hidden) compare();
+      else if (selectedRun.key !== activeRun.key) updateMap();
       break;
     case 'done':
       weightsReady = true;
@@ -373,6 +425,8 @@ async function boot() {
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     release = await response.json();
     decodeEvents = decoder.decodeEvents;
+    describeToken = decoder.describeToken;
+    trajectoryMap = createTrajectoryMap(byId('trajectory-map'), {onSelectPath: chooseMapPath});
     fillSelect(byId('patient'), release.cases.map(c => ({ value: c.id, label: c.title })));
     showPatient(release.cases[0].id);
     attachControls();

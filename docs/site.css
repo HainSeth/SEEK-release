@@ -209,7 +209,7 @@ select {
     display: none;
   }
 }
-@media (max-width: 23rem) {
+@media (max-width: 26rem) {
   .nav-row {
     flex-wrap: wrap;
     gap: 0.2rem 0.85rem;

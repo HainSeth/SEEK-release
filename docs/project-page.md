@@ -27,6 +27,12 @@ The browser fetches the pinned 26.4 MB checkpoint from Hugging Face only when a 
 
 The interactive lab limits each continuation to 32 new tokens. Its first-token probabilities describe the next draw at the displayed sampling temperature. The full release supports an 8,192-token context.
 
+## Clinical labels and the trajectory map
+
+The map gives paths a common segment for every matching prefix. A ring represents a decoded event, which can span multiple tokens. Visitors can inspect the same event by selecting its ring or stepping through the event menu. Enabling the observed continuation shows the rest of the original simulated record.
+
+Display names are local, so browsing a history does not send its codes to a terminology service. [Clinical terminology](lab/terminology.html) identifies the sources for diagnoses, medications, procedures, reasons for visits and measurements. [Diagnosis and medication sources](lab/clinical-code-sources.md) includes the dictionary rebuild commands. Complete codes and isolated fragments have separate display rules.
+
 ## Reuse and attribution
 
 Page text and SEEK-authored synthetic data are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). `docs/lab/cases.json` contains excerpts of the v0.0.0 synthetic sample, the model vocabulary, and recorded outputs. It identifies the source revisions and the transformation. The code, weights and tokenizer use the [release software license](../LICENSE). The Instrument Sans and Spectral fonts retain their notices in `docs/assets/fonts/`.

@@ -1,0 +1,232 @@
+.lab-main .traj-map {
+  min-width: 0;
+  background: #12313d;
+  color: #f0f5ed;
+  border-radius: 14px;
+  padding: clamp(1.15rem, 3vw, 2.25rem);
+  font-family: var(--sans, Arial, sans-serif);
+}
+.traj-map-head,
+.traj-inspector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+.traj-map h2 {
+  margin: 0;
+  font: 400 clamp(1.8rem, 3vw, 2.5rem) / 1.15 var(--serif, Georgia, serif);
+  color: #f3f6e9;
+  letter-spacing: -0.04em;
+}
+.traj-map .traj-map-head p,
+.traj-map .traj-caption {
+  margin: 0.35rem 0 0;
+  color: #c4d6d6;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+.traj-map .traj-observed {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 0.55rem;
+  cursor: pointer;
+  font: 500 0.94rem/1.4 var(--sans, Arial, sans-serif);
+  color: #e2efef;
+}
+.traj-observed input {
+  margin: 0;
+  width: 1rem;
+  height: 1rem;
+  accent-color: #9ce7bd;
+}
+.traj-plot {
+  margin: 1.3rem 0 0.75rem;
+  width: 100%;
+  min-width: 0;
+  background-image: radial-gradient(rgba(165, 207, 198, 0.28) 0.85px, transparent 0.95px);
+  background-size: 14px 14px;
+}
+.traj-plot svg {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.traj-plot text {
+  user-select: none;
+}
+.traj-svg-label {
+  font: 500 11px var(--mono, monospace);
+  letter-spacing: 0.055em;
+  fill: #c9dedd;
+  paint-order: stroke;
+  stroke: #12313d;
+  stroke-width: 4px;
+}
+.traj-path-letter {
+  font: 700 12px var(--mono, monospace);
+  paint-order: stroke;
+  stroke: #12313d;
+  stroke-width: 4px;
+}
+.traj-boundary {
+  stroke: #b8cec8;
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  opacity: 0.65;
+}
+.traj-tick {
+  stroke: #9cbbb6;
+}
+.traj-click-target {
+  cursor: pointer;
+}
+.traj-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.traj-map .traj-legend button {
+  color: #e7f1ee;
+  background: transparent;
+  border: 1px solid #537178;
+  border-radius: 6px;
+  min-height: 36px;
+  padding: 0.3rem 0.65rem 0.3rem 0.44rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  font: 500 0.88rem/1.3 var(--sans, Arial, sans-serif);
+}
+.traj-map .traj-legend button:hover,
+.traj-map .traj-legend button[aria-pressed='true'] {
+  border-color: var(--traj-color);
+  background: #234550;
+}
+.traj-chip {
+  border: 1px solid var(--traj-color);
+  color: var(--traj-color);
+  font: 600 0.72rem/1.45 var(--mono, monospace);
+  text-align: center;
+  width: 1.25rem;
+  border-radius: 50%;
+}
+.traj-inspector {
+  margin-top: 1.1rem;
+  padding: 1rem 0 0.05rem;
+  border-top: 1px solid #45616a;
+}
+.traj-readout {
+  display: grid;
+  gap: 0.22rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.traj-location {
+  color: #d0e2e0;
+  font: 500 0.78rem/1.4 var(--mono, monospace);
+}
+.traj-event-name {
+  color: #f4f7ef;
+  font: 600 1.05rem/1.4 var(--sans, Arial, sans-serif);
+}
+.traj-event-detail {
+  color: #c6d9d4;
+  font: 400 0.83rem/1.4 var(--sans, Arial, sans-serif);
+}
+.traj-event-detail:empty {
+  display: none;
+}
+.traj-event-controls {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  max-width: 100%;
+  gap: 0.3rem;
+}
+.traj-event-controls label {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  color: inherit;
+}
+.traj-event-controls select,
+.traj-event-controls button {
+  color-scheme: dark;
+  color: #edf5f0;
+  background: #1d404a;
+  border: 1px solid #69868a;
+  height: 2.4rem;
+  border-radius: 5px;
+}
+.traj-event-controls select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #d7e7e7 50%),
+    linear-gradient(135deg, #d7e7e7 50%, transparent 50%);
+  background-position:
+    calc(100% - 0.92rem) 52%,
+    calc(100% - 0.67rem) 52%;
+  background-size: 0.25rem 0.25rem;
+  background-repeat: no-repeat;
+  width: 16rem;
+  max-width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+  padding: 0.2rem 1.7rem 0.2rem 0.5rem;
+  font: 500 0.88rem var(--sans, Arial, sans-serif);
+}
+.traj-event-controls button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.3rem;
+  flex-shrink: 0;
+  font: 500 1.35rem var(--sans, Arial, sans-serif);
+  cursor: pointer;
+}
+.traj-event-controls button:disabled {
+  opacity: 0.47;
+  cursor: default;
+}
+.traj-map :focus-visible {
+  outline: 3px solid #f1d390;
+  outline-offset: 3px;
+}
+.traj-map .traj-caption {
+  margin-top: 0.9rem;
+  font-size: 0.8rem;
+  color: #bacfd0;
+}
+.traj-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 48rem) {
+  .traj-map-head,
+  .traj-inspector {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .traj-event-controls {
+    width: 100%;
+  }
+  .traj-event-controls label {
+    flex: 1;
+  }
+  .traj-event-controls select {
+    width: 100%;
+  }
+  .traj-plot {
+    margin-top: 1rem;
+  }
+}

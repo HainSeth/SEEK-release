@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
+import {decodeEvents} from '../../docs/lab/decode.js';
 import {createDecoder, generate, MODEL, readCheckpoint} from '../../docs/lab/inference.mjs';
 
 if (!process.argv[2]) throw new Error('Pass the path to the released SEEK-T model.safetensors file.');
@@ -13,6 +14,21 @@ const model = readCheckpoint(checkpoint.buffer.slice(checkpoint.byteOffset, chec
 const data = JSON.parse(await readFile(new URL('../../docs/lab/cases.json', import.meta.url), 'utf8'));
 assert.equal(data.model.revision, MODEL.revision);
 assert.equal(data.model.sha256, MODEL.sha256);
+// Factor tokens have meaning only within the matching system and code group.
+// Keep fragments visible if a continuation starts or ends inside a code.
+const tokenIds = new Map(data.vocabulary.map((entry, index) => [entry.token, index]));
+const decode = (...tokens) => decodeEvents(tokens.map(token => tokenIds.get(token)), data.vocabulary);
+const [migraine] = decode('ICD10CM//1-3//G43', 'ICD10CM//4-5//71', 'ICD10CM//6-7//9');
+assert.match(migraine.label, /migraine/i);
+assert.equal(migraine.detail, 'ICD-10-CM G43.719');
+const [acetaminophen] = decode('ATC//1-3//N02', 'ATC//4-5//BE', 'ATC//6-7//01');
+assert.match(acetaminophen.label, /acetaminophen/i);
+const [partialDrug, orphanDiagnosis] = decode('ATC//1-3//N02', 'ICD10CM//4-5//71');
+assert.equal(partialDrug.label, 'Partial medication code');
+assert.equal(orphanDiagnosis.label, 'Diagnosis code fragment');
+const [hematocrit] = decode('LOINC//4544-3', 'Q7');
+assert.match(hematocrit.label, /hematocrit.*bin 7/i);
+
 let paths = 0;
 let tokens = 0;
 for (const example of data.cases) {

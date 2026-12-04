@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <title>Clinical terminology · SEEK</title>
+  <link rel="icon" href="../assets/seek-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../site.css">
+  <style>
+    main.wrap { width: min(46rem, calc(100% - 2.5rem)); margin-block: 3.5rem; }
+    h1, h2 { font-family: var(--serif); font-weight: 400; line-height: 1.12; }
+    h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); }
+    h2 { font-size: 1.7rem; margin: 1.7rem 0 .65rem; }
+    p { margin: .65rem 0; }
+    section { margin-block: 2rem; }
+    summary { color: var(--teal); cursor: pointer; font-weight: 600; }
+    table { border-collapse: collapse; width: 100%; text-align: left; margin-top: .8rem; }
+    th, td { padding: .45rem .3rem; border-bottom: 1px solid var(--rule); overflow-wrap: anywhere; }
+    td:first-child { white-space: nowrap; }
+    .credit { color: var(--muted); font-size: .92rem; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap nav-row">
+      <a class="brand" href="../"><img src="../assets/seek-mark.svg" width="36" height="36" alt=""><span>SEEK</span></a>
+      <nav aria-label="Main navigation"><a href="../">Overview</a><a href="../tutorial.html">Trajectory lab</a><a href="../#release">Release</a></nav>
+      <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
+    </div>
+  </header>
+  <main class="wrap" id="main">
+    <a href="../tutorial.html">Back to the trajectory lab</a>
+    <h1>Clinical terminology</h1>
+    <p>Select an event in the lab to read its name and code. Open the token inspector for its original SEEK tokens. The clinical labels explain those tokens in the context of synthetic patient records. A reason for a visit can include a symptom, diagnosis, exposure, referral or service.</p>
+    <section>
+      <h2>Release vocabulary</h2>
+      <p>The identifiers come from the fitted v0.0.0 tokenizer. The public MEDS code index contains one column of codes. The tutorial adds readable labels at display time.</p>
+      <p><a href="https://huggingface.co/eotles/SEEK-T/tree/d5e67b579b183d9dfe422e2ab265de6890014d84">Checkpoint and vocabulary</a> · <a href="https://huggingface.co/datasets/eotles/SEEK-dataset/tree/e70707c4d36dce21dd1c780c650ff627972010de/metadata">MEDS code index</a> · <a href="https://github.com/eotles/SEEK-release/blob/main/consumer-source/docs/TERMINOLOGY_AND_EXTERNAL_RESOURCES.md">Release terminology sources</a></p>
+    </section>
+    <section>
+      <h2>Reasons for a visit</h2>
+      <p>We wrote short explanations for 177 reason-for-visit identifiers after checking how the public Synthea simulation modules use each concept. The location labels come directly from the fitted vocabulary. SNOMED CT is a registered trademark of SNOMED International.</p>
+      <p><a href="https://github.com/synthetichealth/synthea/tree/2b0a55bab0ab9ae22204320c80f5880ceb8925aa/src/main/resources/modules">Synthea modules reviewed</a> · <a href="https://github.com/synthetichealth/synthea/blob/2b0a55bab0ab9ae22204320c80f5880ceb8925aa/NOTICE">Synthea notices</a> · <a href="https://www.snomed.org/get-snomed">SNOMED International licensing</a></p>
+    </section>
+    <section>
+      <h2>Diagnoses, medications and procedures</h2>
+      <p>Diagnosis labels use US ICD-10-CM descriptions. Medication names identify the coded ATC substance or group. A generated fragment can end before the full code is known.</p>
+      <p><a href="./clinical-code-sources.md">Diagnosis and medication sources (Markdown)</a></p>
+      <p>Procedure summaries give a short explanation or a broad service category. The original code remains visible in the event details. CPT is a registered trademark of the American Medical Association.</p>
+      <p><a href="./procedure-names.js">Procedure labels and sources</a></p>
+    </section>
+    <section>
+      <h2>Measurements</h2>
+      <p>The 128 observation labels describe a test or measurement. A following Q token is a bin fitted to the training data for that test and unit. We checked the simulation modules and the public LOINC reference. The table pairs each identifier with the corresponding LOINC short name from NLM Clinical Table Search Service.</p>
+      <p><a href="https://loinc.org/">LOINC</a> · <a href="https://clinicaltables.nlm.nih.gov/apidoc/loinc/v3/doc.html">NLM Clinical Table Search Service</a></p>
+      <details>
+        <summary>Measurement codes and LOINC short names</summary>
+        <table aria-label="Measurement codes and LOINC short names">
+          <thead><tr><th scope="col">LOINC code</th><th scope="col">Short name</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://loinc.org/704-7/">704-7</a></td><td>Basophils # Bld Auto</td></tr>
+            <tr><td><a href="https://loinc.org/706-2/">706-2</a></td><td>Basophils NFr Bld Auto</td></tr>
+            <tr><td><a href="https://loinc.org/711-2/">711-2</a></td><td>Eosinophil # Bld Auto</td></tr>
+            <tr><td><a href="https://loinc.org/713-8/">713-8</a></td><td>Eosinophil NFr Bld Auto</td></tr>
+            <tr><td><a href="https://loinc.org/718-7/">718-7</a></td><td>Hgb Bld-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/731-0/">731-0</a></td><td>Lymphocytes # Bld Auto</td></tr>
+            <tr><td><a href="https://loinc.org/736-9/">736-9</a></td><td>Lymphocytes NFr Bld Auto</td></tr>
+            <tr><td><a href="https://loinc.org/742-7/">742-7</a></td><td>Monocytes # Bld Auto</td></tr>
+            <tr><td><a href="https://loinc.org/751-8/">751-8</a></td><td>Neutrophils # Bld Auto</td></tr>
+            <tr><td><a href="https://loinc.org/770-8/">770-8</a></td><td>Neutrophils NFr Bld Auto</td></tr>
+            <tr><td><a href="https://loinc.org/777-3/">777-3</a></td><td>Platelet # Bld Auto</td></tr>
+            <tr><td><a href="https://loinc.org/785-6/">785-6</a></td><td>MCH RBC Qn Auto</td></tr>
+            <tr><td><a href="https://loinc.org/786-4/">786-4</a></td><td>MCHC RBC Auto-EntMCnc</td></tr>
+            <tr><td><a href="https://loinc.org/787-2/">787-2</a></td><td>MCV RBC Auto</td></tr>
+            <tr><td><a href="https://loinc.org/788-0/">788-0</a></td><td>Erythrocyte DistWidth Bld Auto</td></tr>
+            <tr><td><a href="https://loinc.org/789-8/">789-8</a></td><td>RBC # Bld Auto</td></tr>
+            <tr><td><a href="https://loinc.org/1742-6/">1742-6</a></td><td>ALT SerPl-cCnc</td></tr>
+            <tr><td><a href="https://loinc.org/1751-7/">1751-7</a></td><td>Albumin SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/1920-8/">1920-8</a></td><td>AST SerPl-cCnc</td></tr>
+            <tr><td><a href="https://loinc.org/1960-4/">1960-4</a></td><td>HCO3 BldA-sCnc</td></tr>
+            <tr><td><a href="https://loinc.org/1975-2/">1975-2</a></td><td>Bilirub SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/1988-5/">1988-5</a></td><td>CRP SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2019-8/">2019-8</a></td><td>pCO2 BldA</td></tr>
+            <tr><td><a href="https://loinc.org/2021-4/">2021-4</a></td><td>pCO2 BldV</td></tr>
+            <tr><td><a href="https://loinc.org/2027-1/">2027-1</a></td><td>CO2 BldV-sCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2028-9/">2028-9</a></td><td>CO2 SerPl-sCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2069-3/">2069-3</a></td><td>Chloride Bld-sCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2075-0/">2075-0</a></td><td>Chloride SerPl-sCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2085-9/">2085-9</a></td><td>HDLc SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2093-3/">2093-3</a></td><td>Cholest SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2157-6/">2157-6</a></td><td>CK SerPl-cCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2160-0/">2160-0</a></td><td>Creat SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2276-4/">2276-4</a></td><td>Ferritin SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2339-0/">2339-0</a></td><td>Glucose Bld-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2345-7/">2345-7</a></td><td>Glucose SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2498-4/">2498-4</a></td><td>Iron SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2500-7/">2500-7</a></td><td>TIBC SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2502-3/">2502-3</a></td><td>Iron Satn MFr SerPl</td></tr>
+            <tr><td><a href="https://loinc.org/2514-8/">2514-8</a></td><td>Ketones Ur Ql Strip</td></tr>
+            <tr><td><a href="https://loinc.org/2571-8/">2571-8</a></td><td>Trigl SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2703-7/">2703-7</a></td><td>pO2 BldA</td></tr>
+            <tr><td><a href="https://loinc.org/2705-2/">2705-2</a></td><td>pO2 BldV</td></tr>
+            <tr><td><a href="https://loinc.org/2744-1/">2744-1</a></td><td>pH BldA</td></tr>
+            <tr><td><a href="https://loinc.org/2746-6/">2746-6</a></td><td>pH BldV</td></tr>
+            <tr><td><a href="https://loinc.org/2777-1/">2777-1</a></td><td>Phosphate SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2823-3/">2823-3</a></td><td>Potassium SerPl-sCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2857-1/">2857-1</a></td><td>PSA SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2885-2/">2885-2</a></td><td>Prot SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2947-0/">2947-0</a></td><td>Sodium Bld-sCnc</td></tr>
+            <tr><td><a href="https://loinc.org/2951-2/">2951-2</a></td><td>Sodium SerPl-sCnc</td></tr>
+            <tr><td><a href="https://loinc.org/3016-3/">3016-3</a></td><td>TSH SerPl-aCnc</td></tr>
+            <tr><td><a href="https://loinc.org/3024-7/">3024-7</a></td><td>T4 Free SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/3094-0/">3094-0</a></td><td>BUN SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/3173-2/">3173-2</a></td><td>aPTT Bld</td></tr>
+            <tr><td><a href="https://loinc.org/3184-9/">3184-9</a></td><td>ACT Bld</td></tr>
+            <tr><td><a href="https://loinc.org/4544-3/">4544-3</a></td><td>Hct VFr Bld Auto</td></tr>
+            <tr><td><a href="https://loinc.org/4548-4/">4548-4</a></td><td>HbA1c MFr Bld</td></tr>
+            <tr><td><a href="https://loinc.org/5770-3/">5770-3</a></td><td>Bilirub Ur Ql Strip</td></tr>
+            <tr><td><a href="https://loinc.org/5787-7/">5787-7</a></td><td>Epi Cells #/area UrnS HPF</td></tr>
+            <tr><td><a href="https://loinc.org/5792-7/">5792-7</a></td><td>Glucose Ur Strip-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/5794-3/">5794-3</a></td><td>Hgb Ur Ql Strip</td></tr>
+            <tr><td><a href="https://loinc.org/5797-6/">5797-6</a></td><td>Ketones Ur Strip-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/5799-2/">5799-2</a></td><td>Leukocyte esterase Ur Ql Strip</td></tr>
+            <tr><td><a href="https://loinc.org/5802-4/">5802-4</a></td><td>Nitrite Ur Ql Strip</td></tr>
+            <tr><td><a href="https://loinc.org/5803-2/">5803-2</a></td><td>pH Ur Strip</td></tr>
+            <tr><td><a href="https://loinc.org/5804-0/">5804-0</a></td><td>Prot Ur Strip-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/5811-5/">5811-5</a></td><td>Sp Gr Ur Strip</td></tr>
+            <tr><td><a href="https://loinc.org/5821-4/">5821-4</a></td><td>WBC #/area UrnS HPF</td></tr>
+            <tr><td><a href="https://loinc.org/5902-2/">5902-2</a></td><td>Prothrombin time</td></tr>
+            <tr><td><a href="https://loinc.org/5905-5/">5905-5</a></td><td>Monocytes NFr Bld Auto</td></tr>
+            <tr><td><a href="https://loinc.org/6075-6/">6075-6</a></td><td>C herbarum IgE Qn</td></tr>
+            <tr><td><a href="https://loinc.org/6082-2/">6082-2</a></td><td>Codfish IgE Qn</td></tr>
+            <tr><td><a href="https://loinc.org/6085-5/">6085-5</a></td><td>Common Ragweed IgE Qn</td></tr>
+            <tr><td><a href="https://loinc.org/6095-4/">6095-4</a></td><td>D farinae IgE Qn</td></tr>
+            <tr><td><a href="https://loinc.org/6106-9/">6106-9</a></td><td>Egg White IgE Qn</td></tr>
+            <tr><td><a href="https://loinc.org/6158-0/">6158-0</a></td><td>Ltx IgE Qn</td></tr>
+            <tr><td><a href="https://loinc.org/6189-5/">6189-5</a></td><td>White Oak IgE Qn</td></tr>
+            <tr><td><a href="https://loinc.org/6206-7/">6206-7</a></td><td>Peanut IgE Qn</td></tr>
+            <tr><td><a href="https://loinc.org/6246-3/">6246-3</a></td><td>Shrimp IgE Qn</td></tr>
+            <tr><td><a href="https://loinc.org/6248-9/">6248-9</a></td><td>Soybean IgE Qn</td></tr>
+            <tr><td><a href="https://loinc.org/6273-7/">6273-7</a></td><td>Walnut IgE Qn</td></tr>
+            <tr><td><a href="https://loinc.org/6276-0/">6276-0</a></td><td>Wheat IgE Qn</td></tr>
+            <tr><td><a href="https://loinc.org/6298-4/">6298-4</a></td><td>Potassium Bld-sCnc</td></tr>
+            <tr><td><a href="https://loinc.org/6299-2/">6299-2</a></td><td>BUN Bld-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/6301-6/">6301-6</a></td><td>INR PPP</td></tr>
+            <tr><td><a href="https://loinc.org/6690-2/">6690-2</a></td><td>WBC # Bld Auto</td></tr>
+            <tr><td><a href="https://loinc.org/6768-6/">6768-6</a></td><td>ALP SerPl-cCnc</td></tr>
+            <tr><td><a href="https://loinc.org/6833-8/">6833-8</a></td><td>Cat Dander IgE Qn</td></tr>
+            <tr><td><a href="https://loinc.org/6844-5/">6844-5</a></td><td>Honey bee IgE Qn</td></tr>
+            <tr><td><a href="https://loinc.org/7258-7/">7258-7</a></td><td>Cow Milk IgE Qn</td></tr>
+            <tr><td><a href="https://loinc.org/8462-4/">8462-4</a></td><td>BP dias</td></tr>
+            <tr><td><a href="https://loinc.org/10230-1/">10230-1</a></td><td>LV EF</td></tr>
+            <tr><td><a href="https://loinc.org/10834-0/">10834-0</a></td><td>Globulin Ser Calc-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/13945-1/">13945-1</a></td><td>RBC #/area UrnS HPF</td></tr>
+            <tr><td><a href="https://loinc.org/14627-4/">14627-4</a></td><td>HCO3 BldV-sCnc</td></tr>
+            <tr><td><a href="https://loinc.org/14804-9/">14804-9</a></td><td>LDH SerPl L to P-cCnc</td></tr>
+            <tr><td><a href="https://loinc.org/14959-1/">14959-1</a></td><td>Microalbumin/Creat Ur</td></tr>
+            <tr><td><a href="https://loinc.org/17861-6/">17861-6</a></td><td>Calcium SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/18262-6/">18262-6</a></td><td>LDLc SerPl Direct Assay-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/19123-9/">19123-9</a></td><td>Magnesium SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/19994-3/">19994-3</a></td><td>O2/Total gas setting VFr Vent</td></tr>
+            <tr><td><a href="https://loinc.org/20447-9/">20447-9</a></td><td>HIV1 RNA # SerPl NAA+probe</td></tr>
+            <tr><td><a href="https://loinc.org/20454-5/">20454-5</a></td><td>Prot Ur Ql Strip</td></tr>
+            <tr><td><a href="https://loinc.org/20505-4/">20505-4</a></td><td>Bilirub Ur Strip-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/20565-8/">20565-8</a></td><td>CO2 Bld-sCnc</td></tr>
+            <tr><td><a href="https://loinc.org/20570-8/">20570-8</a></td><td>Hct VFr Bld Calc</td></tr>
+            <tr><td><a href="https://loinc.org/21377-7/">21377-7</a></td><td>Magnesium Bld-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/24467-3/">24467-3</a></td><td>CD3+CD4+ Cells # Bld</td></tr>
+            <tr><td><a href="https://loinc.org/25428-4/">25428-4</a></td><td>Glucose Ur Ql Strip</td></tr>
+            <tr><td><a href="https://loinc.org/26453-1/">26453-1</a></td><td>RBC # Bld</td></tr>
+            <tr><td><a href="https://loinc.org/26464-8/">26464-8</a></td><td>WBC # Bld</td></tr>
+            <tr><td><a href="https://loinc.org/26515-7/">26515-7</a></td><td>Platelet # Bld</td></tr>
+            <tr><td><a href="https://loinc.org/26881-3/">26881-3</a></td><td>Il6 SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/30385-9/">30385-9</a></td><td>Erythrocyte DistWidth Bld</td></tr>
+            <tr><td><a href="https://loinc.org/30428-7/">30428-7</a></td><td>MCV RBC</td></tr>
+            <tr><td><a href="https://loinc.org/32207-3/">32207-3</a></td><td>PDW Bld Auto</td></tr>
+            <tr><td><a href="https://loinc.org/32623-1/">32623-1</a></td><td>PMV Bld Auto</td></tr>
+            <tr><td><a href="https://loinc.org/32693-4/">32693-4</a></td><td>Lactate Bld-sCnc</td></tr>
+            <tr><td><a href="https://loinc.org/33037-3/">33037-3</a></td><td>Anion Gap SerPl Calc-sCnc</td></tr>
+            <tr><td><a href="https://loinc.org/33762-6/">33762-6</a></td><td>NT-proBNP SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/33959-8/">33959-8</a></td><td>Procalcitonin SerPl-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/38483-4/">38483-4</a></td><td>Creat Bld-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/42719-5/">42719-5</a></td><td>Bilirub Bld-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/48065-7/">48065-7</a></td><td>D Dimer PPP FEU-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/49765-1/">49765-1</a></td><td>Calcium Bld-mCnc</td></tr>
+            <tr><td><a href="https://loinc.org/57905-2/">57905-2</a></td><td>Hgb sp1 Stl gastro lower Ql IA</td></tr>
+            <tr><td><a href="https://loinc.org/77147-7/">77147-7</a></td><td>GFRSerPlBld MDRD-ArVRat</td></tr>
+            <tr><td><a href="https://loinc.org/89579-7/">89579-7</a></td><td>Troponin I SerPl HS-mCnc</td></tr>
+          </tbody>
+        </table>
+      </details>
+      <p class="credit">This material contains content from LOINC (<a href="https://loinc.org/">http://loinc.org</a>). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at <a href="https://loinc.org/license/">http://loinc.org/license</a>. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.</p>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap"><span>SEEK · Synthetic EHR Event Kit</span><a href="../tutorial.html">Trajectory lab</a></div></footer>
+</body>
+</html>

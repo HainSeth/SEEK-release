@@ -12,6 +12,7 @@
     <link rel="icon" href="./assets/seek-mark.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./site.css" />
     <link rel="stylesheet" href="./tutorial.css" />
+    <link rel="stylesheet" href="./trajectory-map.css" />
     <script type="module" src="./tutorial.js"></script>
   </head>
   <body>
@@ -34,8 +35,8 @@
           <p class="lab-kicker">Interactive tutorial</p>
           <h1 id="lab-title">Trajectory lab<span>.</span></h1>
           <p class="lab-deck">
-            What might appear next in a patient’s record? Follow a sampled trajectory one token at a
-            time, compare it with the observed record, or
+            Follow one patient’s history into several possible futures. Select a point to read the
+            clinical event, compare paths, or
             <a href="#generator-heading">generate a new trajectory with SEEK-T</a>.
           </p>
         </div>
@@ -67,6 +68,14 @@
         Loading synthetic histories and recorded model runs…
       </p>
       <div id="workspace" hidden>
+        <div class="lab-case-switch">
+          <div>
+            <label for="patient">Synthetic patient history</label
+            ><select id="patient" aria-describedby="case-description"></select>
+          </div>
+          <p id="case-description" class="lab-note"></p>
+        </div>
+        <div id="trajectory-map"></div>
         <div class="lab-grid">
           <section class="lab-history lab-card" aria-labelledby="history-heading">
             <div class="lab-card-heading">
@@ -74,11 +83,6 @@
                 <span class="lab-node history-node" aria-hidden="true"></span>Model input
               </p>
               <h2 id="history-heading">Patient history</h2>
-            </div>
-            <div class="lab-history-controls">
-              <label for="patient">Synthetic case</label
-              ><select id="patient"></select>
-              <p id="case-description" class="lab-note"></p>
             </div>
             <div class="lab-stream-header">
               <h3>End of the prompt</h3>
@@ -89,7 +93,8 @@
               <summary>Inspect input tokens</summary>
               <div class="lab-detail-body">
                 <p class="lab-note">
-                  The numbers are vocabulary IDs. SEEK-T receives these IDs in order.
+                  Each row pairs an event name with the token and vocabulary ID that SEEK-T receives. A
+                  diagnosis or medication can span several rows.
                 </p>
                 <div id="history-tokens"></div>
               </div>
@@ -256,9 +261,9 @@
             <h3>Start with a prefix</h3>
             <p>
               The fitted tokenizer represents encounter boundaries, time gaps, diagnoses, medications and
-              laboratory results as a sequence of IDs. A laboratory value such as Q7 denotes a quantile
-              bin. The tutorial takes the start of each history from the release’s 32-patient synthetic
-              training sample.
+              laboratory results as a sequence of IDs. The tokenizer groups measured values for each test
+              from lower to higher. For example, Q7 means the seventh result bin. The tutorial takes the
+              start of each history from the release’s 32-patient synthetic training sample.
             </p>
           </div>
           <div>
@@ -291,6 +296,7 @@
           href="https://huggingface.co/datasets/eotles/SEEK-sample/tree/4f34eed95a209ff69e13813a205e4fb46c98c21e"
           >Patient sample</a
         >
+        <a href="./lab/terminology.html">Clinical code names and sources</a>
       </div>
       <p class="lab-credit">
         Patient excerpts adapted from SEEK v0.0.0 by Erkin Ötleş and the SEEK contributors (<a
