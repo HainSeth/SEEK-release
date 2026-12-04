@@ -1,4 +1,4 @@
-import { decodeEvents } from './decode.js';
+import { decodeEvents, describeToken } from './decode.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const HISTORY = 'history';
@@ -83,26 +83,288 @@ function tokensLabel(start, end) {
   return start + 1 === end ? `Token ${end}` : `Tokens ${start + 1}–${end}`;
 }
 
+// PC1 is fitted once on every vocabulary item. Only annotation labels move to
+// avoid collisions; points and their straight connectors use the measured score.
+function drawEmbeddingPlot({
+  plot,
+  width,
+  history,
+  prompt,
+  drawn,
+  selectedKey,
+  selectedPosition,
+  geometry,
+  pick,
+  nameFor,
+}) {
+  const w = Math.max(260, Math.round(width || plot.clientWidth || 700));
+  const h = w < 520 ? 258 : 298;
+  const left = 45,
+    right = w - 34,
+    top = 37,
+    bottom = h - 49;
+  const boundary = prompt.length;
+  const maxPosition = boundary + Math.max(1, ...drawn.map((path) => path.ids.length));
+  const { scores, min, max } = geometry;
+  const x = (pos) => left + ((right - left) * pos) / maxPosition;
+  const y = (score) => bottom - ((bottom - top) * (score - min)) / (max - min);
+  const chart = svg('svg', {
+    viewBox: `0 0 ${w} ${h}`,
+    width: w,
+    height: h,
+    focusable: 'false',
+    'data-layout': 'embedding',
+  });
+  const add = (tag, attributes, text) => {
+    const node = svg(tag, attributes, text);
+    chart.append(node);
+    return node;
+  };
+  const textAt = (px, py, text, extra = {}) =>
+    add('text', { x: px, y: py, class: 'traj-svg-label', ...extra }, text);
+
+  textAt(left, 14, x(boundary) - left < 44 ? 'INPUT' : w < 440 ? 'HISTORY' : 'SHARED HISTORY');
+  textAt(x(boundary) + 9, 14, w < 440 ? 'FUTURES' : 'POSSIBLE FUTURES');
+  textAt(1, 14, 'PC1');
+  // Use the fixed vocabulary-wide extrema plus readable interior ticks. Zero is
+  // a centered coordinate in this projection and merits an explicit gridline.
+  const approximate = (max - min) / 5;
+  const magnitude = 10 ** Math.floor(Math.log10(approximate));
+  const steps = [1, 2, 2.5, 5, 10].map((value) => magnitude * value);
+  const step = steps.reduce((best, value) =>
+    Math.abs(value - approximate) < Math.abs(best - approximate) ? value : best,
+  );
+  const yTicks = [min, max];
+  for (let i = Math.ceil(min / step); i <= Math.floor(max / step); i++) {
+    const tick = i * step;
+    if (tick === 0 || (y(min) - y(tick) > 14 && y(tick) - y(max) > 14)) yTicks.push(tick);
+  }
+  for (const score of new Set(yTicks)) {
+    const py = y(score);
+    add('path', {
+      d: `M${left} ${py}H${right}`,
+      stroke: '#99b9b4',
+      opacity: score === 0 ? 0.63 : 0.23,
+      fill: 'none',
+      'stroke-width': score === 0 ? 1.1 : 0.8,
+    });
+    textAt(left - 6, py + 4, Number(score.toFixed(3)).toString(), { 'text-anchor': 'end' });
+  }
+  add('path', { d: `M${x(boundary)} 22V${bottom + 5}`, class: 'traj-boundary' });
+  if (
+    Number.isInteger(selectedPosition) &&
+    selectedPosition >= 1 &&
+    selectedPosition <= maxPosition &&
+    selectedPosition !== boundary
+  ) {
+    add('path', {
+      d: `M${x(selectedPosition)} ${top}V${bottom}`,
+      stroke: '#e9f4ec',
+      'stroke-opacity': 0.27,
+      'stroke-dasharray': '2 4',
+    });
+  }
+  const ticks = new Set([1, boundary, maxPosition]);
+  const tokenStep = w < 500 ? 16 : 8;
+  for (let pos = boundary + tokenStep; pos < maxPosition; pos += tokenStep) {
+    if (x(maxPosition) - x(pos) > 25) ticks.add(pos);
+  }
+  for (const pos of ticks) {
+    add('path', { d: `M${x(pos)} ${bottom + 3}v4`, class: 'traj-tick' });
+    textAt(x(pos), bottom + 21, String(pos), { 'text-anchor': 'middle' });
+  }
+  textAt((left + right) / 2, h - 5, 'Token position', { 'text-anchor': 'middle' });
+
+  const points = new Map(),
+    endpoints = new Map();
+  function drawSeries(path, ids, offset) {
+    if (!ids.length) return;
+    const input = path.key === history.key;
+    const active = path.key === selectedKey;
+    let d = input ? '' : `M${x(boundary)},${y(scores[prompt[boundary - 1]])}`;
+    for (let i = 0; i < ids.length; i++) {
+      const token = ids[i],
+        pos = offset + i + 1,
+        score = scores[token];
+      const px = x(pos),
+        py = y(score);
+      d += `${d ? 'L' : 'M'}${px},${py}`;
+      // Group exact projected coordinates. Distinct token IDs can coincide too.
+      const key = `${pos}:${score}`;
+      if (!points.has(key)) points.set(key, { x: px, y: py, pos, members: [] });
+      points.get(key).members.push({ path, token });
+      if (!input && i === ids.length - 1) {
+        if (!endpoints.has(key)) endpoints.set(key, { x: px, y: py, pos, members: [] });
+        endpoints.get(key).members.push(path);
+      }
+    }
+    const attrs = {
+      d,
+      fill: 'none',
+      stroke: path.color,
+      'stroke-width': active ? 2.9 : 1.65,
+      'stroke-opacity': active || input ? 1 : 0.64,
+      'stroke-linejoin': 'round',
+      'data-line': path.key,
+    };
+    if (path.source === 'observed') attrs['stroke-dasharray'] = '5 4';
+    add('path', attrs);
+    add('path', {
+      d,
+      fill: 'none',
+      stroke: 'transparent',
+      'stroke-width': 7,
+      'data-pick': path.key,
+      class: 'traj-click-target',
+    });
+  }
+  drawSeries(history, prompt, 0);
+  const byEmphasis = [
+    ...drawn.filter((path) => path.key !== selectedKey),
+    ...drawn.filter((path) => path.key === selectedKey),
+  ];
+  for (const path of byEmphasis) drawSeries(path, path.visible, boundary);
+
+  // Render the active point last so its ring stays legible where other tokens
+  // have nearby scores. Keyboard users can inspect even an exactly covered token.
+  const selectedPoints = [],
+    ordinaryPoints = [];
+  for (const point of points.values()) {
+    (point.members.some((m) => m.path.key === selectedKey) ? selectedPoints : ordinaryPoints).push(point);
+  }
+  for (const point of [...ordinaryPoints, ...selectedPoints]) {
+    const member = point.members.find((m) => m.path.key === selectedKey) || point.members[0];
+    const isPath = member.path.key === selectedKey;
+    const isSelected = isPath && point.pos === selectedPosition;
+    const color = member.path.color;
+    const attrs = { cx: point.x, cy: point.y, 'pointer-events': 'none' };
+    if (isSelected)
+      add('circle', { ...attrs, r: 7.1, fill: '#12313d', stroke: '#fff7cf', 'stroke-width': 1.6 });
+    add('circle', {
+      ...attrs,
+      r: isSelected ? 3.8 : isPath ? 2.25 : 1.65,
+      fill: color,
+      'fill-opacity': isPath ? 1 : 0.83,
+      'data-token-id': member.token,
+      'data-position': point.pos,
+    });
+    const target = add('circle', {
+      cx: point.x,
+      cy: point.y,
+      r: 5.4,
+      fill: 'transparent',
+      class: 'traj-click-target',
+      'data-pick': member.path.key,
+      'data-pos': point.pos,
+    });
+    const description = point.members
+      .map((m) => `${m.path.short}: ${nameFor(m.token)} (ID ${m.token})`)
+      .join(' · ');
+    target.append(svg('title', {}, `Token ${point.pos} · ${description}`));
+  }
+
+  // Endpoint glyphs remain on the measured coordinate. Only their text is
+  // displaced when necessary, with a leader back to the measured endpoint.
+  const placed = [];
+  for (const endpoint of [...endpoints.values()].sort((a, b) => a.y - b.y)) {
+    const label = endpoint.members
+      .map((path) => path.short)
+      .sort()
+      .join('/');
+    const labelWidth = label.length * 7.5;
+    const lx = Math.max(left, Math.min(endpoint.x + 7, w - labelWidth - 3));
+    const base = Math.max(top + 4, Math.min(bottom + 3, endpoint.y + 4));
+    const displacements = [0];
+    for (let i = 1; i <= endpoints.size + 1; i++) displacements.push(14 * i, -14 * i);
+    const ly =
+      displacements
+        .map((dy) => base + dy)
+        .find(
+          (candidate) =>
+            candidate >= top - 4 &&
+            candidate <= bottom + 4 &&
+            placed.every(
+              (other) =>
+                lx >= other.right + 3 ||
+                lx + labelWidth <= other.left - 3 ||
+                Math.abs(candidate - other.y) >= 13,
+            ),
+        ) ?? base;
+    placed.push({ left: lx, right: lx + labelWidth, y: ly });
+    const color = endpoint.members.length > 1 ? '#eff7ec' : endpoint.members[0].color;
+    if (Math.abs(ly - base) > 5 || lx < endpoint.x)
+      add('path', {
+        d: `M${endpoint.x},${endpoint.y}L${lx + 1},${ly - 4}`,
+        'stroke-width': 0.8,
+        stroke: color,
+        opacity: 0.8,
+        fill: 'none',
+        'pointer-events': 'none',
+      });
+    const target = endpoint.members.find((path) => path.key === selectedKey) || endpoint.members[0];
+    textAt(lx, ly, label, {
+      class: 'traj-path-letter traj-click-target',
+      fill: color,
+      'data-pick': target.key,
+      'data-pos': endpoint.pos,
+    });
+  }
+  chart.addEventListener('click', (event) => {
+    const hit = event.target.closest('[data-pick]');
+    if (!hit) return;
+    const key = hit.dataset.pick;
+    const isHistory = key === history.key;
+    const path = isHistory ? history : drawn.find((p) => p.key === key);
+    if (!path) return;
+    if (hit.dataset.pos) {
+      pick(key, Number(hit.dataset.pos));
+      return;
+    }
+    const rect = chart.getBoundingClientRect();
+    if (rect.width === 0) return;
+    const px = ((event.clientX - rect.left) * w) / rect.width;
+    const nearest = Math.round(((px - left) * maxPosition) / (right - left));
+    const start = isHistory ? 1 : boundary + 1,
+      end = isHistory ? boundary : boundary + path.visible.length;
+    pick(key, Math.max(start, Math.min(end, nearest)));
+  });
+  plot.replaceChildren(chart);
+}
+
 /** Mount a timeline for one synthetic patient's prompt, replays and live output. */
-export function createTrajectoryMap(host, { onSelectPath } = {}) {
+export function createTrajectoryMap(host, { onSelectPath, geometry = null, lookup = null } = {}) {
   const id = `seek-map-${++instance}`;
   const panel = document.createElement('section');
   panel.className = 'traj-map';
   panel.setAttribute('aria-labelledby', `${id}-heading`);
   panel.innerHTML = `
-    <div class="traj-map-head"><div><h2 id="${id}-heading">Trajectory map</h2><p>Follow the shared history, then select a path or an event to inspect it.</p></div>
+    <div class="traj-map-head"><div><h2 id="${id}-heading">Trajectory map</h2><p>Select a path and inspect what appears at each token position.</p></div>
       <label class="traj-observed"><input type="checkbox"> Show observed continuation</label></div>
-    <div class="traj-plot" aria-hidden="true"></div>
+    <div class="traj-view-tools"><div class="traj-views" role="group" aria-label="Map layout"><button type="button" data-view="embedding">Token embeddings</button><button type="button" data-view="branches">Branch layout</button></div><span class="traj-view-meta"></span></div>
+    <div class="traj-plot" aria-hidden="true"></div><p class="traj-caption"></p>
     <div class="traj-legend" role="group" aria-label="Select a path to inspect"></div>
     <div class="traj-inspector"><div class="traj-readout" aria-live="polite" aria-atomic="true"><span class="traj-location"></span><strong class="traj-event-name"></strong><span class="traj-event-detail"></span></div>
       <div class="traj-event-controls"><button type="button" data-dir="-1" aria-label="Previous event">‹</button><label><span class="traj-sr">Event to inspect</span><select></select></label><button type="button" data-dir="1" aria-label="Next event">›</button></div></div>
-    <p class="traj-caption">Horizontal position counts tokens. Rings mark decoded events. Vertical spacing separates paths.</p>`;
+    <div class="traj-token-panel">
+      <div class="traj-token-head"><div><h3>Token at this position</h3><p class="traj-token-context"></p></div>
+        <div class="traj-event-controls traj-token-controls"><button type="button" data-token-dir="-1" aria-label="Previous token">‹</button><label><span class="traj-sr">Token position to inspect</span><select class="traj-token-select"></select></label><button type="button" data-token-dir="1" aria-label="Next token">›</button></div></div>
+      <div class="traj-token-details" aria-live="polite" aria-atomic="true"><strong class="traj-token-name"></strong><code class="traj-token-raw"></code><a class="traj-token-link">Dictionary entry</a></div>
+      <table class="traj-cosines"><caption>Other paths at this position</caption><thead><tr><th scope="col">Path</th><th scope="col">Token</th><th scope="col">Cosine</th></tr></thead><tbody></tbody></table>
+      <p class="traj-metric-note"></p>
+    </div>`;
   host.replaceChildren(panel);
   const find = (selector) => panel.querySelector(selector);
   const plot = find('.traj-plot');
   const legend = find('.traj-legend');
   const observedBox = find('input');
-  const eventSelect = find('select');
+  const eventSelect = find('.traj-event-controls select');
+  const tokenSelect = find('.traj-token-select');
+  const embedButton = find('[data-view=embedding]');
+  const branchButton = find('[data-view=branches]');
+  let preferredView = 'embedding';
+  let selectedPosition = null;
+  let lastTokenMenu = '';
+  let lastComparison = '';
   const previous = find('[data-dir="-1"]');
   const next = find('[data-dir="1"]');
   let current,
@@ -114,18 +376,62 @@ export function createTrajectoryMap(host, { onSelectPath } = {}) {
     width = 0;
   let decoded = new Map();
 
-  function selectPath(key, index = 0) {
+  function selectPath(key, index) {
+    const oldPosition = selectedPosition;
     selectedKey = key;
-    selectedIndex = index;
+    selectedIndex = index ?? 0;
+    selectedPosition = Number.isInteger(index) ? decoded.get(key)?.[index]?.end : oldPosition;
     draw();
     if (key !== HISTORY) onSelectPath?.(key);
   }
 
   function selectEvent(index) {
-    if (!Number.isInteger(index) || index < 0 || index >= (decoded.get(selectedKey)?.length || 0))
-      return;
+    if (!Number.isInteger(index) || index < 0 || index >= (decoded.get(selectedKey)?.length || 0)) return;
     selectedIndex = index;
+    selectedPosition = decoded.get(selectedKey)[index].end;
     draw();
+  }
+
+  // Positions count the full prompt and continuation starting at one. Preserve
+  // the decoded event when inspecting individual code factors or result bins.
+  function syncPosition() {
+    const history = active.key === HISTORY;
+    const offset = history ? 0 : current.prompt.length;
+    const count = history ? current.prompt.length : active.visible.length;
+    if (!count) {
+      selectedPosition = null;
+      selectedIndex = 0;
+      return;
+    }
+    const events = decoded.get(selectedKey) || [];
+    const initial = events[selectedIndex]?.end ?? offset + 1;
+    selectedPosition = Math.max(offset + 1, Math.min(offset + count, selectedPosition ?? initial));
+    selectedIndex = Math.max(
+      0,
+      events.findIndex((event) => event.start < selectedPosition && selectedPosition <= event.end),
+    );
+  }
+
+  function inspectToken(pathKey, position) {
+    if (!current || !Number.isInteger(position)) return false;
+    const inHistory = position >= 1 && position <= current.prompt.length;
+    const path = all.find((p) => p.key === pathKey);
+    if (pathKey !== HISTORY && !path) return false;
+    if (
+      !inHistory &&
+      (!path || position <= current.prompt.length || position > current.prompt.length + path.visible.length)
+    )
+      return false;
+    if (path?.source === 'observed') observedBox.checked = true;
+    selectedKey = inHistory ? HISTORY : pathKey;
+    selectedPosition = position;
+    draw();
+    return true;
+  }
+
+  function chooseToken(pathKey, position) {
+    const changed = pathKey !== selectedKey;
+    if (inspectToken(pathKey, position) && changed && pathKey !== HISTORY) onSelectPath?.(pathKey);
   }
 
   function drawLegend(history) {
@@ -167,10 +473,13 @@ export function createTrajectoryMap(host, { onSelectPath } = {}) {
       `${active.name}${event ? ` · ${tokensLabel(event.start, event.end)}` : ''}`,
     );
     setReadout('.traj-event-name', event?.label || 'Waiting for the next token');
-    setReadout('.traj-event-detail', event?.detail || '');
-    const labels = events.length
-      ? events.map((item, i) => `${i + 1}. ${item.label}`)
-      : ['No events yet'];
+    const range = event?.measurementRanges?.map((bin) => bin.label).join(' or ');
+    const note = event?.measurementRanges?.length !== 1 ? event?.measurementNote : '';
+    setReadout(
+      '.traj-event-detail',
+      [event?.detail, range && `Fitted range ${range}`, note].filter(Boolean).join(' · '),
+    );
+    const labels = events.length ? events.map((item, i) => `${i + 1}. ${item.label}`) : ['No events yet'];
     if (
       labels.length !== eventMenuLabels.length ||
       labels.some((label, i) => label !== eventMenuLabels[i])
@@ -184,13 +493,138 @@ export function createTrajectoryMap(host, { onSelectPath } = {}) {
     next.disabled = selectedIndex >= events.length - 1;
   }
 
+  function entry(id) {
+    return lookup?.byId(id) || describeToken(id, current.vocabulary);
+  }
+
+  function drawViewControls(embedding) {
+    embedButton.disabled = !geometry;
+    embedButton.setAttribute('aria-pressed', String(embedding));
+    branchButton.setAttribute('aria-pressed', String(!embedding));
+    setReadout(
+      '.traj-view-meta',
+      embedding
+        ? `PC1 · ${(100 * geometry.variance).toFixed(1)}% of embedding variance`
+        : 'Shared token prefixes',
+    );
+    setReadout(
+      '.traj-caption',
+      embedding
+        ? 'Across every case, the horizontal axis counts tokens and the vertical axis shows the first principal component (PC1) of SEEK-T’s normalized input embeddings. Straight lines connect adjacent tokens.'
+        : 'Horizontal position counts tokens. Rings mark decoded events. Vertical spacing separates the paths.',
+    );
+  }
+
+  function tokenAt(path, position) {
+    if (position == null) return undefined;
+    if (position <= current.prompt.length) return current.prompt[position - 1];
+    return path.visible?.[position - current.prompt.length - 1];
+  }
+
+  function comparisonRows(id, others) {
+    const body = find('.traj-cosines tbody');
+    const comparisons = others.map((path) => ({ path, other: tokenAt(path, selectedPosition) }));
+    const signature = [
+      geometry?.vectorState,
+      selectedKey,
+      selectedPosition,
+      id,
+      ...comparisons.map((c) => `${c.path.key}|${c.path.name}|${c.other}`),
+    ].join('/');
+    if (signature === lastComparison) return;
+    lastComparison = signature;
+    const rows = comparisons.map(({ path, other }) => {
+      const row = document.createElement('tr');
+      const pathName = document.createElement('th');
+      pathName.scope = 'row';
+      pathName.textContent = path.name;
+      const token = document.createElement('td');
+      const sim = document.createElement('td');
+      if (other === undefined || id === undefined) {
+        token.textContent = 'No token at this position';
+        sim.textContent = 'N/A';
+      } else {
+        const item = entry(other);
+        const title = document.createElement('span');
+        title.textContent = `${item.label} · ID ${other}`;
+        title.title = item.token;
+        const relation = document.createElement('small');
+        const isClose =
+          geometry &&
+          Math.abs(geometry.scores[id] - geometry.scores[other]) <= 0.01 * (geometry.max - geometry.min);
+        relation.textContent =
+          id === other
+            ? 'Identical token'
+            : geometry && geometry.scores[id] === geometry.scores[other]
+              ? 'Different tokens at the same PC1 height'
+              : isClose
+                ? 'Different tokens within 1% of the PC1 range'
+                : 'Different token';
+        token.append(title, relation);
+        const cosine = geometry?.cosine(id, other);
+        sim.textContent = Number.isFinite(cosine)
+          ? cosine.toFixed(4)
+          : geometry?.vectorState === 'loading'
+            ? 'Loading…'
+            : 'Unavailable';
+        if (Number.isFinite(cosine)) sim.title = String(cosine);
+      }
+      row.append(pathName, token, sim);
+      return row;
+    });
+    body.replaceChildren(...rows);
+    setReadout(
+      '.traj-metric-note',
+      geometry
+        ? `Different tokens can overlap in the PC1 view. Cosine compares the two token embeddings in all ${geometry.dimensions} dimensions at this position, from −1 (opposite directions) to 1 (same direction). Comparing whole trajectories requires a sequence-level measure.`
+        : 'Cosine values require the embedding vectors. Token identities and positions remain available.',
+    );
+  }
+
+  function drawTokenInspector() {
+    const isHistory = active.key === HISTORY;
+    const visible = isHistory ? current.prompt : active.visible;
+    const offset = isHistory ? 0 : current.prompt.length;
+    const signature = `${selectedKey}/${offset}/${visible.join(',')}`;
+    if (lastTokenMenu !== signature) {
+      tokenSelect.replaceChildren(
+        ...visible.map((id, i) => {
+          const position = i + offset + 1;
+          return new Option(`${position}. ${entry(id).label}`, String(position));
+        }),
+      );
+      if (!visible.length) tokenSelect.add(new Option('No tokens yet', ''));
+      lastTokenMenu = signature;
+    }
+    tokenSelect.value = selectedPosition == null ? '' : String(selectedPosition);
+    tokenSelect.disabled = !visible.length;
+    find('[data-token-dir="-1"]').disabled = !visible.length || selectedPosition <= offset + 1;
+    find('[data-token-dir="1"]').disabled = !visible.length || selectedPosition >= offset + visible.length;
+    const id = tokenAt(active, selectedPosition);
+    const selected = id === undefined ? null : entry(id);
+    setReadout('.traj-token-context', `${active.name}${selected ? ` · Position ${selectedPosition}` : ''}`);
+    setReadout('.traj-token-name', selected ? selected.label : 'Waiting for the first token');
+    setReadout(
+      '.traj-token-raw',
+      selected
+        ? `ID ${id} · ${selected.token}${geometry ? ` · PC1 ${geometry.scores[id].toFixed(4)}` : ''}`
+        : '',
+    );
+    const link = find('.traj-token-link');
+    link.hidden = !selected || !lookup;
+    if (selected) link.href = `#token-${id}`;
+    const others = drawn.filter((p) => p.key !== selectedKey);
+    find('.traj-cosines').hidden = !selected || !others.length;
+    comparisonRows(id, others);
+  }
+
   function drawPlot(history) {
     const w = Math.max(260, Math.round(width || plot.clientWidth || 700));
     const rowHeight = w < 500 ? 40 : 54;
     const h = 109 + Math.max(2, drawn.length - 1) * rowHeight;
     const center = (h - 4) / 2;
-    const left = 9,
-      right = w - 26,
+    const left = 45,
+      right = w - 34,
       nPrompt = current.prompt.length;
     const maxPos = nPrompt + Math.max(1, ...drawn.map((p) => p.ids.length));
     const x = (position) => left + ((right - left) * position) / maxPos;
@@ -198,8 +632,8 @@ export function createTrajectoryMap(host, { onSelectPath } = {}) {
     const chart = svg('svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, focusable: 'false' });
     const label = (tx, ty, value, attrs = {}) =>
       chart.append(svg('text', { x: tx, y: ty, class: 'traj-svg-label', ...attrs }, value));
-    label(left, 14, w < 440 ? 'HISTORY' : 'SHARED HISTORY');
-    label(boundary + 9, 14, 'POSSIBLE FUTURES');
+    label(left, 14, boundary - left < 44 ? 'INPUT' : w < 440 ? 'HISTORY' : 'SHARED HISTORY');
+    label(boundary + 9, 14, w < 440 ? 'FUTURES' : 'POSSIBLE FUTURES');
     chart.append(svg('path', { d: `M${boundary} 23V${h - 30}`, class: 'traj-boundary' }));
     chart.append(
       svg('path', { d: `M${x(1)} ${center}H${boundary}`, stroke: history.color, 'stroke-width': 2.6 }),
@@ -352,35 +786,55 @@ export function createTrajectoryMap(host, { onSelectPath } = {}) {
     drawn = all.filter((p) => p.source !== 'observed' || observedBox.checked);
     active = [history, ...drawn].find((path) => path.key === selectedKey) || drawn[0] || history;
     selectedKey = active.key;
+    syncPosition();
     drawLegend(history);
     drawInspector();
-    drawPlot(history);
+    const embedding = preferredView === 'embedding' && Boolean(geometry);
+    drawViewControls(embedding);
+    drawTokenInspector();
+    if (embedding) {
+      drawEmbeddingPlot({
+        plot,
+        width,
+        history,
+        prompt: current.prompt,
+        drawn,
+        selectedKey,
+        selectedPosition,
+        geometry,
+        pick: chooseToken,
+        nameFor: (id) => entry(id).label,
+      });
+    } else drawPlot(history);
   }
 
   function update(state) {
-    const previousLength = decoded.get(selectedKey)?.length ?? 0;
-    const atTail = selectedIndex >= previousLength - 1;
+    const oldPath = all.find((path) => path.key === selectedKey);
+    const atTail =
+      !oldPath?.visible.length || selectedPosition === current?.prompt.length + oldPath.visible.length;
     const changedCase = current?.caseId !== state.caseId;
     const changedPath = current?.activeKey !== state.activeKey;
     if (changedCase || (changedPath && selectedKey !== state.activeKey)) {
       selectedKey = state.activeKey;
       selectedIndex = 0;
+      selectedPosition = null;
     }
     if (state.compareKeys?.includes('observed') && !current?.compareKeys?.includes('observed'))
       observedBox.checked = true;
     current = state;
     all = chartPaths(state.paths, state.activeKey, state.compareKeys);
-    decoded = new Map([[HISTORY, decodeEvents(state.prompt, state.vocabulary)]]);
+    const decode = lookup?.decode ?? ((ids) => decodeEvents(ids, state.vocabulary));
+    decoded = new Map([[HISTORY, decode(state.prompt)]]);
     for (const path of all) {
       path.visible =
-        path.key === state.activeKey && Number.isInteger(state.revealed)
+        path.key === state.activeKey &&
+        !state.compareKeys?.includes(path.key) &&
+        Number.isInteger(state.revealed)
           ? path.ids.slice(0, state.revealed)
           : path.ids;
       decoded.set(
         path.key,
-        decodeEvents([...state.prompt, ...path.visible], state.vocabulary).filter(
-          (event) => event.end > state.prompt.length,
-        ),
+        decode([...state.prompt, ...path.visible]).filter((event) => event.end > state.prompt.length),
       );
     }
     const selectedEvents = decoded.get(selectedKey) || [];
@@ -392,10 +846,25 @@ export function createTrajectoryMap(host, { onSelectPath } = {}) {
       );
     } else if (state.followTail && atTail && selectedKey === state.activeKey) {
       selectedIndex = Math.max(0, selectedEvents.length - 1);
+      selectedPosition = selectedEvents[selectedIndex]?.end ?? null;
     }
     draw();
   }
 
+  embedButton.addEventListener('click', () => {
+    preferredView = 'embedding';
+    draw();
+  });
+  branchButton.addEventListener('click', () => {
+    preferredView = 'branches';
+    draw();
+  });
+  tokenSelect.addEventListener('change', () => inspectToken(selectedKey, Number(tokenSelect.value)));
+  for (const button of panel.querySelectorAll('[data-token-dir]')) {
+    button.addEventListener('click', () =>
+      inspectToken(selectedKey, selectedPosition + Number(button.dataset.tokenDir)),
+    );
+  }
   eventSelect.addEventListener('change', () => selectEvent(Number(eventSelect.value)));
   previous.addEventListener('click', () => selectEvent(selectedIndex - 1));
   next.addEventListener('click', () => selectEvent(selectedIndex + 1));
@@ -416,6 +885,18 @@ export function createTrajectoryMap(host, { onSelectPath } = {}) {
   observer.observe(plot);
   return {
     update,
+    inspectToken,
+    setGeometry(value) {
+      geometry = value;
+      lastComparison = '';
+      draw();
+    },
+    setLookup(value) {
+      lookup = value;
+      lastTokenMenu = '';
+      lastComparison = '';
+      if (current) update({ ...current, followTail: false });
+    },
     destroy() {
       observer.disconnect();
       panel.remove();

@@ -3,6 +3,8 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
+import {createTokenLookup} from '../../docs/lab/token-lookup.js';
+import {compareAlignedTokens} from '../../docs/lab/embedding-space.js';
 import {decodeEvents} from '../../docs/lab/decode.js';
 import {createDecoder, generate, MODEL, readCheckpoint} from '../../docs/lab/inference.mjs';
 
@@ -28,6 +30,40 @@ assert.equal(partialDrug.label, 'Partial medication code');
 assert.equal(orphanDiagnosis.label, 'Diagnosis code fragment');
 const [hematocrit] = decode('LOINC//4544-3', 'Q7');
 assert.match(hematocrit.label, /hematocrit.*bin 7/i);
+
+const asset = name => readFile(new URL('../../docs/lab/' + name, import.meta.url));
+const fitted = createTokenLookup(data.vocabulary, JSON.parse(await asset('tokenizer-lookup.json')));
+for (const [id, {token}] of data.vocabulary.entries()) {
+  assert.equal(fitted.byId(id).token, token);
+  assert.equal(fitted.byToken(token).id, id);
+}
+const diabetes = fitted.findCodes('E11.9').find(code => code.code === 'E11.9');
+assert.deepEqual(diabetes.ids.map(id => fitted.byId(id).token), ['ICD10CM//1-3//E11', 'ICD10CM//4-5//9']);
+const hctBin = fitted.measurementBins('4544-3')[0].bins.find(bin => bin.token === 'Q7');
+assert.equal(fitted.binForValue('4544-3', '%', hctBin.upper).token, 'Q7');
+assert.notEqual(fitted.binForValue('4544-3', '%', hctBin.lower).token, 'Q7');
+
+const atlas = JSON.parse(await asset('token-embeddings.json'));
+const vectors = await asset(atlas.vectors.file);
+assert.equal(atlas.model.sha256, MODEL.sha256);
+assert.equal(createHash('sha256').update(vectors).digest('hex'), atlas.vectors.sha256);
+assert.equal(vectors.length, data.vocabulary.length * atlas.dimensions * 4);
+assert.equal(atlas.pc1.scores.length, data.vocabulary.length);
+assert.equal(Math.min(...atlas.pc1.scores), atlas.pc1.min);
+assert.equal(Math.max(...atlas.pc1.scores), atlas.pc1.max);
+for (let id = 0; id < data.vocabulary.length; id++) {
+  const offset = id * atlas.dimensions;
+  const row = model.embedding.subarray(offset, offset + atlas.dimensions);
+  const norm = Math.hypot(...row);
+  for (let i = 0; i < row.length; i++) {
+    assert.equal(vectors.readFloatLE(4 * (offset + i)), Math.fround(row[i] / norm));
+  }
+}
+const mockGeometry = {vectorState:'ready', cosine:(a, b) => a === b ? 1 : (a + b) / 20};
+assert.deepEqual(compareAlignedTokens([0, 1, 2, 3], [0, 5, 2, 8], mockGeometry),
+  {firstMatch:2, nearest:{index:3, score:0.55}});
+assert.deepEqual(compareAlignedTokens([1, 2], [1, 2, 7], mockGeometry), {firstMatch:null, nearest:null});
+console.log('Verified every vocabulary ID and each normalized checkpoint embedding, fitted measurement boundaries and aligned token comparisons.');
 
 let paths = 0;
 let tokens = 0;

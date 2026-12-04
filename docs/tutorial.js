@@ -1,4 +1,8 @@
 import {createTrajectoryMap} from './lab/trajectory-map.js';
+import {loadEmbeddingSpace, compareAlignedTokens} from './lab/embedding-space.js';
+import {createTokenLookup} from './lab/token-lookup.js';
+import {mountDictionary} from './lab/dictionary-view.js';
+import * as decoder from './lab/decode.js';
 
 const byId = id => document.getElementById(id);
 const textNode = (tag, text, className) => {
@@ -14,6 +18,7 @@ let describeToken;
 let patient;
 let selectedRun;
 let trajectoryMap;
+let geometry;
 let revealed = 0;
 let playbackTimer;
 let worker;
@@ -70,7 +75,11 @@ function renderTokens(element, ids, prefix = []) {
   for (const token of tokenDescriptions(ids, prefix)) {
     const row = document.createElement('li');
     row.className = 'lab-token';
-    row.append(textNode('span', token.label), textNode('code', `ID ${token.id} · ${token.token}`));
+    const link = textNode('a', `ID ${token.id} · ${token.token}`);
+    link.href = '#token-' + token.id;
+    const code = textNode('code');
+    code.replaceChildren(link);
+    row.append(textNode('span', token.label), code);
     stream.append(row);
   }
   element.replaceChildren(stream);
@@ -87,6 +96,12 @@ function renderEvents(element, events, emptyMessage) {
     if (categoryColors[event.category]) row.style.setProperty('--event-color', categoryColors[event.category]);
     const body = textNode('span', event.label);
     if (event.detail) body.append(textNode('small', event.detail, 'event-code'));
+    if (event.measurementRanges?.length) {
+      const ranges = event.measurementRanges.map(range => range.label).join(' or ');
+      body.append(textNode('small', 'Fitted range · ' + ranges, 'event-code'));
+    }
+    if (event.measurementNote && (!event.measurementRanges?.length || event.measurementNote.includes('omits the unit')))
+      body.append(textNode('small', event.measurementNote, 'event-code'));
     row.append(body);
     return row;
   }));
@@ -223,6 +238,23 @@ function compare() {
   else if (first.ids.length === second.ids.length) difference = `Both paths contain the same ${common} tokens.`;
   else difference = `The first ${common} tokens match. One path continues beyond this point.`;
   byId('divergence').textContent = difference;
+  const landmarks = byId('aligned-matches');
+  landmarks.replaceChildren();
+  const {firstMatch, nearest} = compareAlignedTokens(first.ids, second.ids, geometry);
+  function mapLink(index, label) {
+    const button = textNode('button', label);
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      if (trajectoryMap.inspectToken(first.key, patient.prompt.length + index + 1)) {
+        const host = byId('trajectory-map');
+        host.focus({preventScroll: true});
+        host.scrollIntoView({block: 'start'});
+      }
+    });
+    landmarks.append(button);
+  }
+  if (firstMatch !== null) mapLink(firstMatch, `First shared token after the split · ${firstMatch + 1}`);
+  if (nearest) mapLink(nearest.index, `Closest different tokens · ${nearest.index + 1} (cosine ${nearest.score.toFixed(3)})`);
   for (const [side, path] of [['a', first], ['b', second]]) {
     byId(`lane-label-${side}`).textContent = path.source === 'observed' ? 'Simulated record' : `Model · seed ${path.seed}`;
     renderEvents(byId(`lane-${side}`), continuationEvents(path.ids), 'No continuation yet.');
@@ -421,17 +453,44 @@ function attachControls() {
 async function boot() {
   const state = byId('boot-state');
   try {
-    const [response, decoder] = await Promise.all([fetch(new URL('./lab/cases.json', import.meta.url)), import('./lab/decode.js')]);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    release = await response.json();
-    decodeEvents = decoder.decodeEvents;
-    describeToken = decoder.describeToken;
-    trajectoryMap = createTrajectoryMap(byId('trajectory-map'), {onSelectPath: chooseMapPath});
+    async function jsonAsset(file) {
+      const response = await fetch(new URL('./lab/' + file, import.meta.url));
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    }
+    const [cases, fitted] = await Promise.allSettled([jsonAsset('cases.json'), jsonAsset('tokenizer-lookup.json')]);
+    if (cases.status === 'rejected') throw cases.reason;
+    release = cases.value;
+    let lookup;
+    try {
+      if (fitted.status === 'rejected') throw fitted.reason;
+      lookup = createTokenLookup(release.vocabulary, fitted.value);
+    } catch {
+      byId('dict-status').textContent = 'The fitted token dictionary could not be loaded. Reload the page to try again.';
+    }
+    decodeEvents = lookup ? lookup.decode : decoder.decodeEvents;
+    describeToken = lookup ? lookup.byId : decoder.describeToken;
+    trajectoryMap = createTrajectoryMap(byId('trajectory-map'), {onSelectPath: chooseMapPath, lookup});
     fillSelect(byId('patient'), release.cases.map(c => ({ value: c.id, label: c.title })));
-    showPatient(release.cases[0].id);
+    const params = new URLSearchParams(window.location.search);
+    const startCase = release.cases.find(example => example.id === params.get('case')) || release.cases[0];
+    byId('patient').value = startCase.id;
+    showPatient(startCase.id);
     attachControls();
     state.hidden = true;
     byId('workspace').hidden = false;
+    if (params.get('compare') === 'rejoin') {
+      showView(true);
+      const {firstMatch} = compareAlignedTokens(startCase.replays[0].ids, startCase.replays[1].ids);
+      if (firstMatch !== null) trajectoryMap.inspectToken('recorded-0', startCase.prompt.length + firstMatch + 1);
+      if (window.location.hash === '#trajectory-map') byId('trajectory-map').scrollIntoView();
+    }
+    if (lookup) mountDictionary(lookup, lookup.byToken('LOINC//4544-3')?.id);
+    loadEmbeddingSpace(release, space => {
+      geometry = space;
+      trajectoryMap.setGeometry(space);
+      if (!byId('compare-view').hidden) compare();
+    }).catch(() => trajectoryMap.setGeometry(null));
   } catch (error) {
     const retry = textNode('button', 'Retry');
     retry.type = 'button';

@@ -36,7 +36,7 @@
           <h1 id="lab-title">Trajectory lab<span>.</span></h1>
           <p class="lab-deck">
             Follow one patient’s history into several possible futures. Select a point to read the
-            clinical event, compare paths, or
+            clinical event, <a href="#token-dictionary">look up a token</a>, or
             <a href="#generator-heading">generate a new trajectory with SEEK-T</a>.
           </p>
         </div>
@@ -75,7 +75,7 @@
           </div>
           <p id="case-description" class="lab-note"></p>
         </div>
-        <div id="trajectory-map"></div>
+        <div id="trajectory-map" tabindex="-1"></div>
         <div class="lab-grid">
           <section class="lab-history lab-card" aria-labelledby="history-heading">
             <div class="lab-card-heading">
@@ -202,6 +202,7 @@
                 </div>
               </figure>
               <p id="divergence" class="lab-divergence"></p>
+              <div id="aligned-matches" class="lab-aligned-matches" aria-label="Inspect these continuations on the map"></div>
               <div class="lab-compare-grid lab-compare-lanes">
                 <div>
                   <h3 id="lane-label-a"></h3>
@@ -251,6 +252,30 @@
           </form>
         </section>
       </div>
+      <section id="token-dictionary" class="token-dictionary" aria-labelledby="dict-heading">
+        <div class="dict-title">
+          <div><p class="lab-kicker">Fitted tokenizer · v0.0.0</p><h2 id="dict-heading">Token dictionary</h2></div>
+          <p>Look up the exact ID SEEK-T reads. Search by name, clinical code, or token spelling to see how an event is encoded.</p>
+        </div>
+        <p id="dict-status" class="lab-note" role="status">Loading the fitted vocabulary…</p>
+        <div id="dict-workbench" hidden>
+          <div class="dict-filters">
+            <label>Search tokens<input type="search" id="dict-query" autocomplete="off" placeholder="Try hematocrit, G43.719, or ID 311" /></label>
+            <label>Token category<select id="dict-category"><option value="all">All categories</option></select></label>
+          </div>
+          <div id="dict-code-hits"></div>
+          <div class="dict-layout">
+            <div class="dict-browser">
+              <p id="dict-count" class="lab-mini" role="status"></p>
+              <ul id="dict-rows" aria-label="Matching tokens"></ul>
+              <div class="dict-pagination">
+                <button type="button" id="dict-prev">Previous</button><span id="dict-page"></span><button type="button" id="dict-next">Next</button>
+              </div>
+            </div>
+            <article id="dict-entry" class="dict-entry" tabindex="-1" aria-label="Selected token"></article>
+          </div>
+        </div>
+      </section>
       <section class="lab-reading" aria-labelledby="reading-heading">
         <div>
           <p class="lab-kicker">Reading the experiment</p>
@@ -262,7 +287,8 @@
             <p>
               The fitted tokenizer represents encounter boundaries, time gaps, diagnoses, medications and
               laboratory results as a sequence of IDs. The tokenizer groups measured values for each test
-              from lower to higher. For example, Q7 means the seventh result bin. The tutorial takes the
+              from lower to higher. A bin such as Q7 has a range specific to the measurement and unit.
+              The token dictionary shows the fitted boundaries. The tutorial takes the
               start of each history from the release’s 32-patient synthetic training sample.
             </p>
           </div>
@@ -278,7 +304,7 @@
             <p>
               Changing the seed can lead the same history toward different events. The recorded paths and
               browser runs are samples from the model. The observed continuation comes from the original
-              simulated record.
+              simulated record. <a href="./tutorial.html?case=wellness&amp;compare=rejoin#trajectory-map">See where two wellness trajectories meet again.</a>
             </p>
           </div>
         </div>

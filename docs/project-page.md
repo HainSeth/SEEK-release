@@ -29,7 +29,23 @@ The interactive lab limits each continuation to 32 new tokens. Its first-token p
 
 ## Clinical labels and the trajectory map
 
-The map gives paths a common segment for every matching prefix. A ring represents a decoded event, which can span multiple tokens. Visitors can inspect the same event by selecting its ring or stepping through the event menu. Enabling the observed continuation shows the rest of the original simulated record.
+The default map plots the position of each token in the sequence against its score on the first principal component (PC1) of SEEK-T’s input embeddings. The build normalizes each embedding to unit length and fits the projection on all 1,207 vocabulary rows, checking their IDs against the release. All histories and continuations use the same scale. PC1 explains 16.45% of the variance. Identical IDs occupy the same height, and different IDs can project to similar heights. The inspector reports the full 256-dimensional cosine similarity between tokens at the same sequence position. These are input-token representations. They do not incorporate the preceding patient history.
+
+In **Compare futures**, select two paths to jump to their first matching token after the split or their highest-cosine pair of different tokens at aligned positions. In **Branch layout**, paths separate at their first different token. A ring represents a decoded event, which can span several tokens. Both layouts also support live runs and the observed continuation from the simulated record.
+
+The **Token dictionary** uses the released vocabulary, fitted measurement boundaries, and the cohort’s index of clinical codes. It supports lookup in both directions, links each observed clinical code to its token pieces, and shows ranges for each fitted test and unit. Bare result bins and shared code fragments need neighboring tokens for clinical interpretation.
+
+Rebuild the site assets with the quickstart Python dependencies. The export scripts verify the input manifests and check the fitted token IDs against the tutorial vocabulary.
+
+```sh
+hf download eotles/SEEK-dataset --repo-type dataset \
+  --revision e70707c4d36dce21dd1c780c650ff627972010de \
+  --include 'tokenizer/*' metadata/codes.parquet seek-release-manifest.json --local-dir downloads/fitted
+python scripts/pages/build_token_lookup.py --dataset downloads/fitted
+python scripts/pages/build_token_atlas.py --model downloads/SEEK-T
+```
+
+The projection and normalized float32 vectors are static assets. The browser verifies the vector file’s SHA-256 digest before computing cosine similarities.
 
 Display names are local, so browsing a history does not send its codes to a terminology service. [Clinical terminology](lab/terminology.html) identifies the sources for diagnoses, medications, procedures, reasons for visits and measurements. [Diagnosis and medication sources](lab/clinical-code-sources.md) includes the dictionary rebuild commands. Complete codes and isolated fragments have separate display rules.
 
