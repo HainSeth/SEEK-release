@@ -1,4 +1,4 @@
-# SEEK · Synthetic EHR Event Kit
+# <img src="docs/assets/seek-mark.svg" width="36" height="36" alt=""> SEEK · Synthetic EHR Event Kit
 
 **An open lab for medical event foundation models.** These models learn from sequences of events in electronic health records (EHRs). Given a patient's history, they can generate possible continuations of that record. SEEK brings together the synthetic patient histories, fitted tokenizer, training code, model weights, benchmarks, and results so researchers can reproduce a published experiment and test an idea of their own.
 
@@ -6,7 +6,7 @@ For example, does changing how a model samples future events improve its estimat
 
 SEEK takes inspiration from [Epic's Curiosity model](https://www.epic.com/epic/post/curiosity-a-new-medical-intelligence-for-clinical-and-operational-insights/), trained on longitudinal health records contributed by organizations participating in [Cosmos](https://cosmos.epic.com). Access to Curiosity and its underlying clinical records is limited. With SEEK, independent teams can develop methods on a common synthetic cohort, then take the code and evaluation protocol back to their own health systems to test whether a finding carries over to clinical data.
 
-[Run SEEK-T on a CPU](#run-seek-t-on-a-synthetic-patient) · [Explore the release](#v000-release-components) · [Read the study](#cite-the-v000-study)
+[Project page and interactive tutorial](https://eotles.github.io/SEEK-release/) · [Run SEEK-T on a CPU](#run-seek-t-on-a-synthetic-patient) · [Explore the release](#v000-release-components) · [Read the study](#cite-the-v000-study)
 
 ## Run SEEK-T on a synthetic patient
 
