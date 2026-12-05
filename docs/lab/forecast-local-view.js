@@ -76,7 +76,7 @@ export function mountForecastFallback(host, {patient, language, onResult, onRetr
 
   const options = el('details');
   options.append(el('summary', 'Local sampling details'));
-  options.append(el('p', 'Sampling downloads the public benchmark case and the verified SEEK-T weights (26 MB). Computation runs on your device with a new random seed. The patient table then uses these same 32 new draws.'));
+  options.append(el('p', 'Sampling reads the public benchmark case and uses a verified SEEK-T checkpoint (26 MB). Choose your own copy below or download it when sampling starts. A new random seed generates the 32 draws shown in the heatmap and patient table.'));
   const fileLabel = el('label', 'Use a downloaded SEEK-T checkpoint (optional) ');
   const checkpoint = el('input'); checkpoint.type = 'file'; checkpoint.accept = '.safetensors';
   fileLabel.append(checkpoint); options.append(fileLabel);
