@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#faf9f5" />
+    <meta
+      name="description"
+      content="Follow a synthetic patient history through SEEK-T. Inspect recorded trajectories token by token or generate a new continuation in your browser."
+    />
+    <title>Trajectory lab · SEEK</title>
+    <link rel="icon" href="./assets/seek-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./tutorial.css" />
+    <link rel="stylesheet" href="./trajectory-map.css" />
+    <script type="module" src="./tutorial.js"></script>
+    <script src="./navigation.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap nav-row">
+        <a class="brand" href="./" aria-label="SEEK home"
+          ><img src="./assets/seek-mark.svg" width="36" height="36" alt="" /><span>SEEK</span></a
+        >
+        <nav aria-label="Main navigation">
+          <a href="./overview.html">Overview</a>
+          <a href="./tutorial.html" aria-current="page">Trajectory lab</a>
+          <a href="./experiments.html">Forecast experiments</a>
+          <a href="./#guides">Guides</a>
+          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#release">Release catalog</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Use &amp; contribute</a><a href="./#references">Citation &amp; credits</a></div></details>
+        </nav>
+        <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
+      </div>
+    </header>
+    <main class="wrap lab-main" id="main">
+      <section class="lab-intro" aria-labelledby="lab-title">
+        <div>
+          <p class="lab-kicker">Interactive tutorial</p>
+          <h1 id="lab-title">Trajectory lab<span>.</span></h1>
+          <p class="lab-deck">
+            Follow one patient’s history into several possible futures. Select a point to read the
+            clinical event, <a href="#token-dictionary">look up a token</a>, <a href="./generation.html">choose the next token yourself</a>, or
+            <a href="#generator-heading">generate a new trajectory with SEEK-T</a>.
+          </p>
+        </div>
+        <dl class="lab-spec">
+          <div>
+            <dt>Checkpoint</dt>
+            <dd>SEEK-T</dd>
+          </div>
+          <div>
+            <dt>Parameters</dt>
+            <dd>6.6 million</dd>
+          </div>
+          <div>
+            <dt>Release</dt>
+            <dd>v0.0.0</dd>
+          </div>
+        </dl>
+      </section>
+      <noscript
+        ><p class="lab-notice">
+          Enable JavaScript to use the interactive tutorial. The
+          <a href="https://github.com/eotles/SEEK-release#run-seek-t-on-a-synthetic-patient"
+            >CPU quickstart</a
+          >
+          runs the same checkpoint locally.
+        </p></noscript
+      >
+      <p class="lab-notice" id="boot-state" role="status">
+        Loading synthetic histories and recorded model runs…
+      </p>
+      <div id="workspace" hidden>
+        <div class="lab-case-switch">
+          <div>
+            <label for="patient">Synthetic patient history</label
+            ><select id="patient" aria-describedby="case-description"></select>
+          </div>
+          <p id="case-description" class="lab-note"></p>
+        </div>
+        <section class="lab-generator" aria-labelledby="generator-heading">
+          <div class="lab-generator-copy">
+            <p class="lab-kicker">Live inference</p>
+            <h2 id="generator-heading">Generate a trajectory</h2>
+            <p>
+              Runs stay with this case for the current browser tab. The seed advances after each completed run. Reuse a seed to reproduce a path.
+            </p>
+          </div>
+          <form class="lab-form" id="generate-form">
+            <div class="lab-form-grid">
+              <div>
+                <label for="seed">Random seed</label
+                ><input id="seed" type="number" min="0" max="4294967295" step="1" value="45" required />
+              </div>
+              <div>
+                <label for="length">Token limit</label
+                ><select id="length">
+                  <option>8</option>
+                  <option>16</option>
+                  <option selected>32</option>
+                </select>
+              </div>
+            </div>
+            <div class="lab-action-row">
+              <button class="lab-primary" id="generate" type="submit">Load SEEK-T and generate</button
+              ><button type="button" id="cancel" class="lab-cancel" hidden>Stop</button>
+            </div>
+            <p class="lab-note" id="download-note">
+              First run downloads about 26.4 MB of model weights.
+            </p>
+            <progress id="load-progress" aria-label="Model download progress" hidden></progress>
+            <p id="run-status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+        <div id="trajectory-map" tabindex="-1"></div>
+        <details class="lab-io" id="model-io">
+          <summary>Model input and output <span>Patient history, playback and pairwise comparison</span></summary>
+        <div class="lab-grid">
+          <section class="lab-history lab-card" aria-labelledby="history-heading">
+            <div class="lab-card-heading">
+              <p class="lab-kicker">
+                <span class="lab-node history-node" aria-hidden="true"></span>Model input
+              </p>
+              <h2 id="history-heading">Patient history</h2>
+            </div>
+            <div class="lab-stream-header">
+              <h3>End of the prompt</h3>
+              <span class="lab-mini" id="prompt-length"></span>
+            </div>
+            <ol class="lab-events lab-history-events" id="history-events"></ol>
+            <details class="lab-details">
+              <summary>Inspect input tokens</summary>
+              <div class="lab-detail-body">
+                <p class="lab-note">
+                  Each row pairs an event name with the token and vocabulary ID that SEEK-T receives. A
+                  diagnosis or medication can span several rows.
+                </p>
+                <div id="history-tokens"></div>
+              </div>
+            </details>
+            <section class="lab-probabilities" id="next-draw" aria-labelledby="draw-heading" hidden>
+              <h3 id="draw-heading">What could come next?</h3>
+              <p class="lab-note" id="draw-note"></p>
+              <ul id="probabilities" aria-label="Next-token probabilities"></ul>
+            </section>
+          </section>
+          <section class="lab-card lab-output" aria-labelledby="output-heading">
+            <div class="lab-output-head">
+              <div>
+                <p class="lab-kicker">
+                  <span class="lab-node model-node" aria-hidden="true"></span>Model output
+                </p>
+                <h2 id="output-heading" tabindex="-1">Possible futures</h2>
+              </div>
+              <span class="lab-output-stamp">SEEK-T</span>
+            </div>
+            <div class="lab-view-controls" role="group" aria-label="Trajectory view">
+              <button id="view-one" type="button" aria-pressed="true">Explore a trajectory</button
+              ><button id="view-compare" type="button" aria-pressed="false">Compare futures</button>
+            </div>
+            <div class="lab-view" id="single-view">
+              <p class="lab-path-note" id="path-note"></p>
+              <div class="lab-select-row">
+                <div>
+                  <label for="trajectory">Trajectory</label
+                  ><select id="trajectory"></select>
+                </div>
+                <p id="trajectory-meta" class="lab-mini"></p>
+              </div>
+              <div class="lab-player">
+                <div class="lab-player-label">
+                  <label for="playhead">Generated tokens</label
+                  ><output id="counter" for="playhead"></output>
+                </div>
+                <div class="lab-scrub">
+                  <button
+                    type="button"
+                    id="playback"
+                    aria-label="Replay trajectory"
+                    title="Replay trajectory"
+                  >
+                    <span aria-hidden="true" class="play-icon"></span></button
+                  ><input
+                    id="playhead"
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="1"
+                    value="0"
+                    aria-label="Number of generated tokens to reveal"
+                  />
+                </div>
+              </div>
+              <div class="lab-stream-header">
+                <h3>Decoded sequence</h3>
+                <span class="lab-mini" id="event-count"></span>
+              </div>
+              <ol
+                class="lab-events lab-output-events"
+                id="output-events"
+                aria-label="Decoded continuation in sequence order"
+              ></ol>
+              <details class="lab-details" id="output-inspector">
+                <summary>Inspect output tokens</summary>
+                <div class="lab-detail-body">
+                  <p class="lab-note">
+                    One event can use several tokens. Moving the slider shows how the event takes shape.
+                  </p>
+                  <div id="output-tokens"></div>
+                </div>
+              </details>
+            </div>
+            <div class="lab-view" id="compare-view" hidden>
+              <p class="lab-compare-intro">
+                Both paths start at the same point in the selected history. Compare their first tokens
+                and follow where the records diverge.
+              </p>
+              <div class="lab-compare-grid">
+                <div>
+                  <label for="compare-a">First path</label
+                  ><select id="compare-a"></select>
+                </div>
+                <div>
+                  <label for="compare-b">Second path</label
+                  ><select id="compare-b"></select>
+                </div>
+              </div>
+              <figure class="lab-sequences" aria-labelledby="sequence-caption">
+                <figcaption id="sequence-caption">Token sequences</figcaption>
+                <div class="lab-sequence-row">
+                  <span>First</span>
+                  <div id="strip-a" class="lab-strip" aria-hidden="true"></div>
+                </div>
+                <div class="lab-sequence-row">
+                  <span>Second</span>
+                  <div id="strip-b" class="lab-strip" aria-hidden="true"></div>
+                </div>
+                <div class="lab-legend">
+                  <span data-group="time">Time</span><span data-group="visit">Encounter</span
+                  ><span data-group="clinical">Clinical</span><span data-group="context">Other</span>
+                </div>
+              </figure>
+              <p id="divergence" class="lab-divergence"></p>
+              <div id="aligned-matches" class="lab-aligned-matches" aria-label="Inspect these continuations on the map"></div>
+              <div class="lab-compare-grid lab-compare-lanes">
+                <div>
+                  <h3 id="lane-label-a"></h3>
+                  <ol class="lab-events" id="lane-a"></ol>
+                </div>
+                <div>
+                  <h3 id="lane-label-b"></h3>
+                  <ol class="lab-events" id="lane-b"></ol>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+        </details>
+      </div>
+      <section id="token-dictionary" class="token-dictionary" aria-labelledby="dict-heading">
+        <div class="dict-title">
+          <div><p class="lab-kicker">Fitted tokenizer · v0.0.0</p><h2 id="dict-heading">Token dictionary</h2></div>
+          <p>Look up the exact ID SEEK-T reads. Search by name, clinical code, or token spelling to see how an event is encoded.</p>
+        </div>
+        <p id="dict-status" class="lab-note" role="status">Loading the fitted vocabulary…</p>
+        <div id="dict-workbench" hidden>
+          <div class="dict-filters">
+            <label>Search tokens<input type="search" id="dict-query" autocomplete="off" placeholder="Try hematocrit, G43.719, or ID 311" /></label>
+            <label>Token category<select id="dict-category"><option value="all">All categories</option></select></label>
+          </div>
+          <div id="dict-code-hits"></div>
+          <div class="dict-layout">
+            <div class="dict-browser">
+              <p id="dict-count" class="lab-mini" role="status"></p>
+              <ul id="dict-rows" aria-label="Matching tokens"></ul>
+              <div class="dict-pagination">
+                <button type="button" id="dict-prev">Previous</button><span id="dict-page"></span><button type="button" id="dict-next">Next</button>
+              </div>
+            </div>
+            <article id="dict-entry" class="dict-entry" tabindex="-1" aria-label="Selected token"></article>
+          </div>
+        </div>
+      </section>
+      <section class="lab-reading" aria-labelledby="reading-heading">
+        <div>
+          <p class="lab-kicker">Reading the experiment</p>
+          <h2 id="reading-heading">How a trajectory forms</h2>
+        </div>
+        <div class="lab-reading-sections">
+          <div>
+            <h3>Start with a prefix</h3>
+            <p>
+              The fitted tokenizer represents encounter boundaries, time gaps, diagnoses, medications and
+              laboratory results as a sequence of IDs. The tokenizer groups measured values for each test
+              from lower to higher. A bin such as Q7 has a range specific to the measurement and unit.
+              The token dictionary shows the fitted boundaries. The tutorial takes the
+              start of each history from the release’s 32-patient synthetic training sample.
+            </p>
+          </div>
+          <div>
+            <h3>Sample the next token</h3>
+            <p>
+              SEEK-T assigns probabilities to possible next tokens. A draw from those probabilities
+              extends the record by one token. The model then uses that longer record to predict again.
+            </p>
+          </div>
+          <div>
+            <h3>Read the alternatives</h3>
+            <p>
+              Changing the seed can lead the same history toward different events. The recorded paths and
+              browser runs are samples from the model. The observed continuation comes from the original
+              simulated record. <a href="./tutorial.html?case=wellness&amp;compare=rejoin#trajectory-map">See where two wellness trajectories meet again.</a>
+            </p>
+          </div>
+        </div>
+      </section>
+      <div class="lab-sources">
+        <span>Reproduce this tutorial</span
+        ><a href="https://github.com/eotles/SEEK-release#run-seek-t-on-a-synthetic-patient"
+          >CPU quickstart</a
+        ><a
+          id="model-source"
+          href="https://huggingface.co/eotles/SEEK-T/tree/d5e67b579b183d9dfe422e2ab265de6890014d84"
+          >Model checkpoint</a
+        ><a
+          id="sample-source"
+          href="https://huggingface.co/datasets/eotles/SEEK-sample/tree/4f34eed95a209ff69e13813a205e4fb46c98c21e"
+          >Patient sample</a
+        >
+        <a href="./lab/terminology.html">Clinical code names and sources</a>
+      </div>
+      <p class="lab-credit">
+        The <a href="./pipeline.html">SEEK pipeline</a> is public, from synthetic patient histories to held-out evaluation.
+        The pipeline code, model weights and fitted tokenizer are available under
+        <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>.
+        The synthetic dataset and benchmark data are available under
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+        Patient excerpts are adapted from SEEK v0.0.0 by Erkin Ötleş and the SEEK contributors.
+      </p>
+    </main>
+    <footer class="site-footer"><div class="wrap">
+        <span>SEEK · Synthetic EHR Event Kit</span>
+        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">Overview</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
+      </div></footer>
+  </body>
+</html>

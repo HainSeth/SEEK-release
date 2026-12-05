@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <meta name="description" content="Use the same SEEK-T trajectories to explore demand for visits across a cohort and estimate several outcomes for one synthetic patient.">
+  <title>Forecast experiments · SEEK</title>
+  <link rel="icon" href="./assets/seek-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./experiments.css">
+  <link rel="stylesheet" href="./population.css">
+  <link rel="stylesheet" href="./multitask.css">
+  <script type="module" src="./experiments.js"></script>
+  <script src="./navigation.js" defer></script>
+  </head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><div class="wrap nav-row">
+    <a class="brand" href="./" aria-label="SEEK home"><img src="./assets/seek-mark.svg" width="36" height="36" alt=""><span>SEEK</span></a>
+    <nav aria-label="Main navigation">
+          <a href="./overview.html">Overview</a>
+          <a href="./tutorial.html">Trajectory lab</a>
+          <a href="./experiments.html" aria-current="page">Forecast experiments</a>
+          <a href="./#guides">Guides</a>
+          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#release">Release catalog</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Use &amp; contribute</a><a href="./#references">Citation &amp; credits</a></div></details>
+        </nav>
+    <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
+  </div></header>
+  <main id="main" class="wrap forecast-main">
+    <div class="forecast-heading">
+      <div>
+        <h1>Forecast experiments<span>.</span></h1>
+        <p>Each history ends at an emergency department discharge. SEEK-T samples what happens next. Explore the same futures at the scale of a patient or a population.</p>
+      </div>
+      <div class="forecast-facts"><strong id="forecast-sample-count">1,024</strong><span>sampled trajectories</span><small id="forecast-cohort-count">32 held-out synthetic patients × 32 futures</small></div>
+    </div>
+    <nav class="forecast-switch" aria-label="Choose a forecast experiment">
+      <a href="#population" data-panel="population">Population workload</a>
+      <a href="#patient" data-panel="patient">Patient outcomes</a>
+    </nav>
+    <noscript><p>Enable JavaScript to choose a patient, encounter type, and follow-up window. The <a href="#methods">experiment methods and sources</a> are available below.</p></noscript>
+    <p id="forecast-status" role="status">Loading the sampled futures…</p>
+    <section id="population" class="forecast-panel" aria-label="Population workload"></section>
+    <section id="patient" class="forecast-panel" aria-label="Patient outcomes" hidden></section>
+    <section id="benchmark" class="benchmark-block" aria-labelledby="benchmark-title">
+      <div class="benchmark-heading">
+        <div><p class="forecast-kicker">Held-out benchmark</p><h2 id="benchmark-title">How does SEEK-T compare with a task-specific model?</h2></div>
+        <p>In the release study, each XGBoost model was trained for a particular outcome and horizon. The same SEEK-T checkpoint answered all of the questions below. Compare their results on the same held-out synthetic cases for each task.</p>
+      </div>
+      <p id="benchmark-status" role="status">Loading published comparisons…</p>
+      <div id="benchmark-view" hidden>
+        <div class="benchmark-filters">
+          <label>Prediction window<select id="benchmark-window"></select></label>
+          <label>Performance measure<select id="benchmark-measure"><option value="auroc">AUROC</option><option value="auprc">AUPRC</option></select></label>
+        </div>
+        <p id="benchmark-description"></p>
+        <div class="benchmark-scroll" tabindex="0" role="region" aria-label="Scrollable comparison table">
+          <table><caption id="benchmark-caption"></caption><thead><tr><th scope="col">Prediction task</th><th scope="col">Cases</th><th scope="col">SEEK-T</th><th scope="col">XGBoost</th><th scope="col">Difference <small>(95% CI)</small></th></tr></thead><tbody id="benchmark-rows"></tbody></table>
+        </div>
+        <p class="benchmark-foot">Difference is SEEK-T minus XGBoost. Intervals come from paired bootstrap resampling. <a href="https://huggingface.co/datasets/eotles/SEEK-figure-results/blob/f15a003f47eba1876dea7c1d9d8aa6e159541eae/figure-09-paired-comparisons.csv">Published comparison data</a></p>
+      </div>
+    </section>
+    <section id="methods" class="forecast-methods">
+      <h2>Where the futures come from</h2>
+      <div>
+        <p>The interactive experiments use the first 32 patients from the release’s held-out emergency discharge panel. For each patient, SEEK-T receives up to the last 1,024 tokens through discharge and samples 32 independent continuations. Observed events come from the subsequent synthetic records. The workload experiment aligns discharges to day zero and counts follow-up visits over a common window. A service can change its planning threshold to see how often those visits would exceed the slots available.</p>
+        <p>The tokenizer stores elapsed time in intervals. Generated event times use the release’s representative duration for each interval. Sampling stops at 90 model days, a terminal token, or 512 new tokens. Death closes a patient’s record. A path that otherwise stops early has incomplete follow-up. Each experiment shows which paths contribute to its estimate.</p>
+        <p class="forecast-links"><a id="cohort-source" href="https://huggingface.co/datasets/eotles/SEEK-benchmark/tree/c35602bae8b157ebc80a72067b80d502ff0927be">Held-out cases</a><a href="https://huggingface.co/eotles/SEEK-T/tree/d5e67b579b183d9dfe422e2ab265de6890014d84">SEEK-T checkpoint</a><a href="./lab/forecast-samples.json" download>Download sampled events</a><a href="./project-page.md">Reproduce the experiments</a></p>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap">
+        <span>SEEK · Synthetic EHR Event Kit</span>
+        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">Overview</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
+      </div></footer>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#14353f">
+  <meta name="description" content="Build a synthetic patient trajectory one token at a time. Inspect SEEK-T’s next-token probabilities and choose which future to follow.">
+  <title>Generate a trajectory · SEEK</title>
+  <link rel="icon" href="./assets/seek-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./generation.css">
+  <script type="module" src="./lab/generation-view.js"></script>
+  <script src="./navigation.js" defer></script>
+  </head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><div class="wrap nav-row">
+    <a class="brand" href="./" aria-label="SEEK home"><img src="./assets/seek-mark.svg" width="36" height="36" alt=""><span>SEEK</span></a>
+    <nav aria-label="Main navigation">
+          <a href="./overview.html">Overview</a>
+          <a href="./tutorial.html">Trajectory lab</a>
+          <a href="./experiments.html">Forecast experiments</a>
+          <a href="./#guides" aria-current="location">Guides</a>
+          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#release">Release catalog</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Use &amp; contribute</a><a href="./#references">Citation &amp; credits</a></div></details>
+        </nav>
+    <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
+  </div></header>
+  <main id="main" class="wrap">
+    <header class="gen-intro">
+      <h1>Generate a trajectory<span>.</span></h1>
+      <p>SEEK-T reads a patient’s history and scores what could come next. Choose one token, add it to the history, and see how that choice changes the next prediction.</p>
+    </header>
+    <p id="generation-loading" role="status">Loading the checkpoint’s next-token probabilities…</p>
+    <noscript><p>Enable JavaScript to explore and change the sampled tokens.</p></noscript>
+    <div id="generation-lab" hidden>
+      <div class="gen-controls">
+        <label for="generation-case">Starting history</label>
+        <select id="generation-case"></select>
+      </div>
+      <div class="gen-workbench">
+        <section class="gen-context" aria-labelledby="context-heading">
+          <div class="gen-panel-heading"><h2 id="context-heading">Trajectory so far</h2><span id="context-length"></span></div>
+          <p class="gen-section-label">Recorded history</p>
+          <p id="history-summary"></p>
+          <details class="gen-history"><summary id="history-toggle"></summary><ol id="history-tokens"></ol></details>
+          <figure class="gen-trace">
+            <figcaption><h3>Decision history</h3><p>Filled nodes follow the appended tokens. Select any branch to inspect its original choices.</p></figcaption>
+            <div class="gen-scroll" tabindex="0" role="region" aria-label="Scrollable decision diagram">
+              <svg id="generation-branches" role="group" aria-label="Explore the alternatives for each step"></svg>
+            </div>
+            <p id="trace-focus"></p>
+            <details class="gen-history" id="trace-sequence" hidden><summary>Read the decisions as text</summary><ol id="trace-labels"></ol></details>
+            <div id="trace-nav" class="gen-trace-nav" hidden>
+              <button id="trace-earlier" type="button" aria-label="Earlier decisions">‹</button>
+              <span id="trace-range"></span>
+              <button id="trace-later" type="button" aria-label="Later decisions">›</button>
+              <label class="gen-jump">Go to step <input id="trace-jump" type="number" min="1" step="1"></label>
+            </div>
+          </figure>
+          <div class="gen-history-actions"><button type="button" id="generation-undo">Undo last token</button><button type="button" id="generation-reset">Start over</button></div>
+        </section>
+        <section class="gen-next" aria-labelledby="generation-step">
+          <div class="gen-step-line"><span id="step-position"></span><span id="step-source"></span></div>
+          <button type="button" id="return-latest" hidden>Back to latest step</button>
+          <h2 id="generation-step" tabindex="-1">Choose the next token</h2>
+          <div id="generation-choices">
+            <p class="gen-next-copy">Select a token yourself or let SEEK-T’s probabilities guide a draw.</p>
+            <fieldset id="candidate-list"><legend class="sr-only">Next-token choices ranked by probability</legend></fieldset>
+            <p id="generation-coverage"></p>
+            <div class="gen-choose-actions">
+              <button type="button" id="generation-draw">Sample from these three</button>
+              <button type="button" class="gen-primary" id="generation-append" disabled>Append token</button>
+            </div>
+            <p id="draw-description">A draw weights these three choices in proportion to their displayed probabilities.</p>
+          </div>
+          <div id="generation-live" hidden>
+            <p id="generation-live-copy"></p>
+            <p id="generation-live-state" role="status"></p>
+            <div class="gen-live-actions"><button type="button" class="gen-primary" id="generation-connect">Load SEEK-T and continue</button>
+              <button type="button" id="generation-cancel" hidden>Cancel</button>
+            </div>
+            <details id="generation-file-options"><summary>Use a downloaded checkpoint</summary>
+              <p>Choose the released SEEK-T <code>model.safetensors</code> file. Your browser verifies its checksum before scoring.</p>
+              <input type="file" id="generation-file" aria-label="SEEK-T model.safetensors checkpoint">
+            </details>
+          </div>
+          <div id="generation-finished" hidden>
+            <p id="generation-conclusion"></p>
+            <p class="gen-section-label">Decoded continuation</p>
+            <ul id="decoded-result"></ul>
+            <a href="./tutorial.html">Compare trajectories in the lab</a>
+          </div>
+        </section>
+      </div>
+      <p id="generation-status" class="sr-only" role="status"></p>
+    </div>
+    <section class="gen-method" aria-labelledby="generation-method">
+      <h2 id="generation-method">Behind each choice</h2>
+      <div><p>The checkpoint assigns a score to each of its 1,207 tokens. A softmax at temperature 0.8 converts those scores into probabilities. The guide shows the three highest probabilities across the full vocabulary. Each decision keeps its original alternatives so you can revisit it and start a different continuation.</p>
+      <p>The first five decisions use probabilities saved from the released checkpoint. Load the same 26.4 MB checkpoint to continue computing probabilities on your device. Generation ends at a timeline end, patient boundary, death token, or the model’s 8,192-token context limit, including the starting history. The input histories are excerpts from the <a href="https://huggingface.co/datasets/eotles/SEEK-sample/tree/4f34eed95a209ff69e13813a205e4fb46c98c21e">SEEK v0.0.0 sample</a> by Erkin Ötleş and the SEEK contributors (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
+      <div class="gen-source-links"><a href="./model.html">Inside the transformer</a><a href="./pipeline.html">Explore the pipeline</a><a href="./lab/generation-paths.json" download>Download the probability tree</a></div></div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap">
+        <span>SEEK · Synthetic EHR Event Kit</span>
+        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">Overview</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
+      </div></footer>
+</body>
+</html>

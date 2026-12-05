@@ -1,40 +1,460 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="SEEK is an open lab for medical event foundation models. Public synthetic histories, checkpoints, and benchmarks let researchers compare how models are trained, evaluated, and used.">
-  <title>SEEK · Synthetic EHR Event Kit</title>
-  <style>
-    :root { color-scheme:light; --paper:#f5f4ef; --ink:#17302e; --muted:#465955; --rule:#c6cdc1; --accent:#a63e26; --green:#1b4941; }
-    *{box-sizing:border-box} html{scroll-behavior:smooth;scroll-padding-top:1.4rem} body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 "Source Sans 3",system-ui,sans-serif}
-    main,header,footer{max-width:69rem;margin:auto;padding-inline:clamp(1.1rem,5vw,4rem)} header{display:flex;justify-content:space-between;align-items:center;padding-block:1.15rem;border-bottom:1px solid var(--rule);gap:1rem}
-    .wordmark{font-size:1.25rem;font-weight:800;letter-spacing:.03em} nav{display:flex;gap:clamp(.65rem,2vw,1.6rem)} a{color:var(--green);text-underline-offset:.22em} nav a,.wordmark{text-decoration:none} a:hover{text-decoration:underline}
-    .intro{padding-block:clamp(3rem,6vw,5rem) 2.5rem;display:grid;grid-template-columns:1.45fr 1fr;gap:3rem;align-items:end}
-    h1,h2{font-family:"Spectral",Georgia,serif;font-weight:500;line-height:1.08;margin:0} h1{font-size:clamp(2.9rem,6vw,5.25rem);letter-spacing:-.052em;max-width:12ch} h2{font-size:clamp(1.8rem,3vw,2.6rem);letter-spacing:-.035em} .intro p{color:var(--muted);font-size:1.12rem;margin:0}
-    .band{background:var(--green);color:white;padding:1.4rem 1.65rem;display:grid;grid-template-columns:1fr auto;align-items:center;gap:1rem;border-radius:.15rem}.band strong{display:block;font-size:1.07rem}.band span{color:#d1e1d9}.band a{color:white;font-weight:600;white-space:nowrap}
-    section{padding-block:2.6rem;border-bottom:1px solid var(--rule)} .head{margin-bottom:1.6rem}.release{display:grid;grid-template-columns:7rem 1fr 9.5rem;align-items:baseline;gap:1.3rem;padding:1.1rem 0;border-top:1px solid var(--rule)}
-    .release code{color:var(--accent);font:600 1.05rem ui-monospace,monospace}.release h3{font-size:1.1rem;margin:0 0 .2rem}.release p{color:var(--muted);margin:0}.status{text-align:right;font-size:.87rem;color:var(--green);font-weight:600}
-    .grid{display:grid;grid-template-columns:1fr 1.35fr;gap:2.25rem} .grid p{margin:0 0 .8rem;color:var(--muted)} ul{padding-left:1.2rem;margin:.6rem 0}
-    footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;color:var(--muted);font-size:.87rem;padding-block:1.6rem 3rem}.skip{position:absolute;left:-200vw}.skip:focus{left:1rem;top:.4rem;background:white;padding:.5rem} :focus-visible{outline:3px solid var(--accent);outline-offset:4px}
-    @media(max-width:42rem){.intro,.grid{grid-template-columns:1fr;gap:1rem}.intro{padding-top:2.5rem}.release{grid-template-columns:5rem 1fr;gap:.5rem}.status{grid-column:2;text-align:left}.band{grid-template-columns:1fr}.head{margin-bottom:1rem}nav{font-size:.86rem}}
-    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-  </style>
-</head>
-<body>
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a class="wordmark" href="#main">SEEK</a><nav aria-label="Page sections"><a href="#releases">Releases</a><a href="#model">Models</a><a href="#references">References</a></nav></header>
-  <main id="main">
-    <div class="intro"><h1>Synthetic EHR Event Kit</h1><p>SEEK is an open lab for medical event foundation models. Researchers can work with the same synthetic patient histories, trained checkpoints, and benchmarks to test how models learn from the past and forecast future medical events.</p></div>
-    <div class="band"><div><strong>Seven SEEK models verified on eFabric</strong><span>Seven checkpoints passed the packaged CPU quickstart on synthetic patient histories.</span></div><a href="#releases">Release details ↓</a></div>
-    <section id="releases"><div class="head"><h2>Releases</h2></div>
-      <div class="release"><code>v0.0.0</code><div><h3>Feasibility cohort</h3><p>Inspired by <a href="https://arxiv.org/abs/2508.12104v3">Curiosity (November 2025 revision)</a>, this study examines model size and repeat training on 114,775 synthetic patients. The 14 release components include seven checkpoints and results covering 11,757 evaluation metric rows.</p></div><a class="status" href="https://github.com/eotles/SEEK-release/releases/tag/v0.0.0">Release files ↗</a></div>
-      <div class="release"><code>v0.1.0</code><div><h3>Population-scale study</h3><p>The same <a href="https://arxiv.org/abs/2508.12104v3">November 2025 Curiosity study</a> motivates a population-scale experiment targeting 118 million eligible synthetic adults. The plan assigns 90% to training and 10% to held-out evaluation, fits a new tokenizer, and trains each of the four model sizes for at least one full pass.</p></div><span class="status">Planned</span></div>
-      <div class="release"><code>v1.0.0</code><div><h3>Expanded event representation</h3><p>Planned after the first two releases are public. This study will examine a richer clinical event representation inspired by <a href="https://arxiv.org/abs/2611.15710">Curiosity-0826-4B (November 2026)</a>.</p></div><span class="status">Planned</span></div>
-    </section>
-    <section class="grid" id="open-research"><h2>Why study these models in the open?</h2><div><p>Clinical records and model weights can be difficult to share. A shared synthetic cohort makes it possible for independent teams to reproduce a baseline and change one part of the experiment. For example, teams can compare two ways of sampling future events from the same checkpoint and measure how well each estimates disease risk at the same computational cost.</p><p>Publishing the data, models, code, and benchmarks lets others examine where a method succeeds or fails. Teams with access to clinical systems can then test the same method on their own patient populations.</p></div></section>
-    <section class="grid" id="model"><h2>The model family</h2><div><p>SEEK-T, S, M and L use an 8,192-token context in the first two studies. The initial models range from approximately 6.6 million to 976 million parameters. Medical events include diagnoses, procedures, medications, encounters and numeric laboratory results.</p><p>Evaluation asks how well each model uses a patient's history, predicts encounter content and estimates endpoint-specific risks. These studies characterize performance on simulated patients. Clinical use requires validation in the intended setting.</p></div></section>
-    <section class="grid" id="references"><h2>Scientific references</h2><div><p>Erkin Ötleş reports the v0.0.0 feasibility study in the <a href="https://github.com/eotles/SEEK-release/blob/be8568eec25955a95c06384465218880280324ad/manuscript/v0.0.0/SEEK-manuscript.pdf">SEEK manuscript</a> and its <a href="https://github.com/eotles/SEEK-release/blob/4f029b199c9fee1426a1f12407962459010ea429/manuscript/v0.0.0/SEEK-supplement.pdf">supplementary appendix</a>.</p><p>SEEK was developed independently using Synthea and published medical event modeling methods.</p><ul><li><a href="https://github.com/synthetichealth/synthea">Synthea patient simulator</a></li><li><a href="https://arxiv.org/abs/2508.12104v3">Generative Medical Event Models Improve with Scale (November 2025 revision)</a></li><li><a href="https://arxiv.org/abs/2611.15710">Curiosity-0826-4B (November 2026)</a></li><li><a href="https://events.nvidia.com/medtech-days-2026">NVIDIA research program on longitudinal patient world models</a></li></ul></div></section>
-  </main>
-  <footer><span>Erkin Ötleş and the SEEK contributors</span><a href="https://creativecommons.org/licenses/by/4.0/">Page licensed under CC BY 4.0</a></footer>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#122d3d" />
+    <meta
+      name="description"
+      content="SEEK is an open lab for understanding medical event foundation models. Generate synthetic patient trajectories, explore clinical and operational forecasts, and develop new methods."
+    />
+    <meta property="og:title" content="SEEK · Synthetic EHR Event Kit" />
+    <meta
+      property="og:description"
+      content="An open lab for understanding medical event foundation models. Explore how to build them and use them to study patient care and health systems."
+    />
+    <meta property="og:type" content="website" />
+    <title>SEEK · Synthetic EHR Event Kit</title>
+    <link rel="icon" href="./assets/seek-mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./site.css" />
+    <link rel="stylesheet" href="./home.css" />
+    <script type="module" src="./catalog.js"></script>
+    <script src="./navigation.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap nav-row">
+        <a class="brand" href="./" aria-label="SEEK home"
+          ><img src="./assets/seek-mark.svg" width="36" height="36" alt="" /><span>SEEK</span></a
+        >
+        <nav aria-label="Main navigation">
+          <a href="./overview.html">Overview</a>
+          <a href="./tutorial.html">Trajectory lab</a>
+          <a href="./experiments.html">Forecast experiments</a>
+          <a href="./#guides">Guides</a>
+          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#release">Release catalog</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Use &amp; contribute</a><a href="./#references">Citation &amp; credits</a></div></details>
+        </nav>
+        <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
+      </div>
+    </header>
+    <main id="main">
+      <section class="masthead" aria-labelledby="hero-title">
+        <div class="wrap hero-inner">
+          <div class="hero-copy">
+            <p class="eyebrow">Synthetic EHR Event Kit</p>
+            <h1 id="hero-title" class="hero-title">
+              <span>One patient history.</span><em>Many futures.</em>
+            </h1>
+            <p class="hero-purpose">SEEK is an open lab for understanding medical event foundation models.</p>
+            <p class="hero-deck">
+              After a patient leaves the emergency department, their next visit might be a routine checkup
+              or another trip to the hospital. A medical event foundation model learns patterns in the order
+              and timing of visits, tests, and treatments. With SEEK, you can give the model a simulated
+              patient’s history, generate many possible futures, and count how often an outcome occurs.
+            </p>
+            <div class="hero-actions">
+              <a class="action action-primary" href="./tutorial.html"
+                ><svg aria-hidden="true" width="14" height="16" viewBox="0 0 14 16">
+                  <path
+                    d="M2 1.8 12 8 2 14.2Z"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    fill="none"
+                    stroke-linejoin="round"
+                  /></svg
+                >Open trajectory lab</a
+              >
+              <a class="action action-subtle" href="./overview.html">How do these models work?</a
+              >
+            </div>
+          </div>
+          <figure class="lab-figure">
+            <div class="fig-title">
+              <strong
+                ><svg
+                  aria-hidden="true"
+                  width="18"
+                  height="18"
+                  viewBox="0 0 20 20"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  fill="none"
+                >
+                  <path d="M2 11h4c4 0 4-7 9-7h3M6 11c4 0 6 0 12 0M6 11c4 0 6 6 12 6" /></svg
+                >Trajectory sampling</strong
+              ><span>Schematic</span>
+            </div>
+            <img
+              class="figure-art"
+              src="./assets/trajectories.svg"
+              width="560"
+              height="265"
+              alt="One line marks the observed history. At the last observed event, three colored paths branch into possible continuations."
+            />
+            <figcaption>
+              Each path starts with the same history. The dots mark events in three possible futures.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+      <div class="stats" aria-label="SEEK v0.0.0 in numbers">
+        <dl class="wrap">
+          <div class="stat">
+            <dt>Synthetic patients</dt>
+            <dd>114,775</dd>
+          </div>
+          <div class="stat">
+            <dt>Released checkpoints</dt>
+            <dd>7</dd>
+          </div>
+          <div class="stat">
+            <dt>Model sizes</dt>
+            <dd>4</dd>
+          </div>
+          <div class="stat">
+            <dt>Context length, tokens</dt>
+            <dd>8,192</dd>
+          </div>
+        </dl>
+      </div>
+      <section class="wrap forecast-intro" aria-labelledby="experiments-title">
+        <div>
+          <h2 class="section-title" id="experiments-title">What can one model forecast?</h2>
+          <p>Start with patients leaving the emergency department. Use the same simulated futures to ask two different questions.</p>
+        </div>
+        <div class="forecast-choices">
+          <a href="./experiments.html#population"><span>Across a population</span><strong>How many visits should we plan for?</strong><small>Explore workload and capacity</small></a>
+          <a href="./experiments.html#patient"><span>For one patient</span><strong>Which events might happen next?</strong><small>Compare several outcome estimates</small></a>
+        </div>
+      </section>
+      <section class="wrap guides-home" id="guides" aria-labelledby="guides-title">
+        <div><p class="eyebrow">Interactive guides</p><h2 class="section-title" id="guides-title">How SEEK works</h2></div>
+        <ul class="guide-list">
+          <li><a href="./pipeline.html">
+            <svg viewBox="0 0 56 48" aria-hidden="true"><path d="M13 8v32m0-24h13m-13 8h23m-23 8h16"/><g><circle cx="13" cy="8" r="3"/><circle cx="13" cy="24" r="3"/><circle cx="13" cy="40" r="3"/></g></svg>
+            <span><strong>Follow the release pipeline</strong><small>Trace a synthetic record from simulation through training and evaluation. Find the code and artifacts at each stage.</small></span>
+          </a></li>
+          <li><a href="./generation.html">
+            <svg viewBox="0 0 56 48" aria-hidden="true"><path d="M5 24h13c9 0 12-14 22-14h10M18 24h32M18 24c9 0 12 14 22 14h10"/><g><circle cx="18" cy="24" r="3"/><circle cx="43" cy="10" r="3"/><circle cx="43" cy="38" r="3"/></g></svg>
+            <span><strong>Choose the next token</strong><small>Step into the sampling loop. Make a choice and see how it changes the probabilities for the rest of the trajectory.</small></span>
+          </a></li>
+          <li><a href="./model.html">
+            <svg viewBox="0 0 56 48" aria-hidden="true"><path d="M8 14l20-8 20 8-20 8zM8 23l20 8 20-8M8 32l20 8 20-8"/></svg>
+            <span><strong>Look inside SEEK-T</strong><small>Inspect a real forward pass through the transformer. Explore how each layer represents a token in its patient history.</small></span>
+          </a></li>
+        </ul>
+      </section>
+      <section class="wrap content-section" id="release" aria-labelledby="catalog-title">
+        <div class="release-heading" id="model">
+          <div>
+            <p class="eyebrow">Release v0.0.0</p>
+            <h2 class="section-title" id="catalog-title">Explore the release</h2>
+            <p>
+              Find the checkpoint, patient histories, and evaluation cases you need to reproduce an
+              experiment.
+            </p>
+          </div>
+          <a class="release-tag" href="https://github.com/eotles/SEEK-release/releases/tag/v0.0.0"
+            >View release notes</a
+          >
+        </div>
+        <div class="catalog-filters" role="group" aria-label="Filter release components" hidden>
+          <button type="button" data-filter="all" aria-controls="catalog-list" aria-pressed="false">
+            All <span>(14)</span>
+          </button>
+          <button type="button" data-filter="models" aria-controls="catalog-list" aria-pressed="false">
+            Models <span>(7)</span>
+          </button>
+          <button type="button" data-filter="data" aria-controls="catalog-list" aria-pressed="false">
+            Data <span>(2)</span>
+          </button>
+          <button
+            type="button"
+            data-filter="evaluation"
+            aria-controls="catalog-list"
+            aria-pressed="false"
+          >
+            Evaluation <span>(3)</span>
+          </button>
+          <button type="button" data-filter="code" aria-controls="catalog-list" aria-pressed="false">
+            Code <span>(2)</span>
+          </button>
+        </div>
+        <span class="sr-only" id="catalog-status" role="status"></span>
+        <ul
+          class="catalog-list"
+          id="catalog-list"
+          role="list"
+          aria-label="SEEK v0.0.0 release components"
+        >
+          <li data-category="models">
+            <a
+              class="catalog-item"
+              href="https://huggingface.co/eotles/SEEK-T/tree/d5e67b579b183d9dfe422e2ab265de6890014d84"
+            >
+              <span class="catalog-type">Tiny</span>
+              <strong class="catalog-label">SEEK-T</strong>
+              <span class="catalog-summary">6.6M parameters · 1 training pass</span>
+              <span class="catalog-open" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li data-category="models">
+            <a
+              class="catalog-item"
+              href="https://huggingface.co/eotles/SEEK-S/tree/a6d56e6433ce4ba42c0934155d92b2ccc93841fd"
+            >
+              <span class="catalog-type">Small</span>
+              <strong class="catalog-label">SEEK-S</strong>
+              <span class="catalog-summary">57.6M parameters · 1 training pass</span>
+              <span class="catalog-open" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li data-category="models">
+            <a
+              class="catalog-item"
+              href="https://huggingface.co/eotles/SEEK-M/tree/3c3b40729f10ce19eef5f8962fe3c19aa137aaf9"
+            >
+              <span class="catalog-type">Medium</span>
+              <strong class="catalog-label">SEEK-M</strong>
+              <span class="catalog-summary">114.2M parameters · 1 training pass</span>
+              <span class="catalog-open" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li data-category="models">
+            <a
+              class="catalog-item"
+              href="https://huggingface.co/eotles/SEEK-M-2x/tree/fc854690a6024b199db552869b816369a0660436"
+            >
+              <span class="catalog-type">Medium</span>
+              <strong class="catalog-label">SEEK-M-2x</strong>
+              <span class="catalog-summary">114.2M parameters · 2 training passes</span>
+              <span class="catalog-open" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li data-category="models">
+            <a
+              class="catalog-item"
+              href="https://huggingface.co/eotles/SEEK-M-4x/tree/57a025d498632107d053f278eff728cd9a712493"
+            >
+              <span class="catalog-type">Medium</span>
+              <strong class="catalog-label">SEEK-M-4x</strong>
+              <span class="catalog-summary">114.2M parameters · 4 training passes</span>
+              <span class="catalog-open" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li data-category="models">
+            <a
+              class="catalog-item"
+              href="https://huggingface.co/eotles/SEEK-L/tree/cbd94b1c2248bb7566939aa96b6027d7d97ee1f2"
+            >
+              <span class="catalog-type">Large</span>
+              <strong class="catalog-label">SEEK-L</strong>
+              <span class="catalog-summary">975.7M parameters · 1 training pass</span>
+              <span class="catalog-open" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li data-category="models">
+            <a
+              class="catalog-item"
+              href="https://huggingface.co/eotles/SEEK-L-2x/tree/55793f3da33d7c95a011f4e9561bad8f14055bb8"
+            >
+              <span class="catalog-type">Large</span>
+              <strong class="catalog-label">SEEK-L-2x</strong>
+              <span class="catalog-summary">975.7M parameters · 2 training passes</span>
+              <span class="catalog-open" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li data-category="data">
+            <a
+              class="catalog-item"
+              href="https://huggingface.co/datasets/eotles/SEEK-dataset/tree/e70707c4d36dce21dd1c780c650ff627972010de"
+            >
+              <span class="catalog-type">Cohort</span>
+              <strong class="catalog-label">Synthetic patient histories</strong>
+              <span class="catalog-summary"
+                >114,775 patients in MEDS format, split assignments and the fitted tokenizer.</span
+              >
+              <span class="catalog-open" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li data-category="data">
+            <a
+              class="catalog-item"
+              href="https://huggingface.co/datasets/eotles/SEEK-sample/tree/4f34eed95a209ff69e13813a205e4fb46c98c21e"
+            >
+              <span class="catalog-type">Sample</span>
+              <strong class="catalog-label">Quickstart sample</strong>
+              <span class="catalog-summary"
+                >Tokenized histories from 32 training patients and their matching tokenizer.</span
+              >
+              <span class="catalog-open" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li data-category="evaluation">
+            <a
+              class="catalog-item"
+              href="https://huggingface.co/datasets/eotles/SEEK-benchmark/tree/c35602bae8b157ebc80a72067b80d502ff0927be"
+            >
+              <span class="catalog-type">Benchmark</span>
+              <strong class="catalog-label">Evaluation protocols and cases</strong>
+              <span class="catalog-summary"
+                >Held-out histories, outcomes and token-loss windows for reproducing the benchmark.</span
+              >
+              <span class="catalog-open" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li data-category="evaluation">
+            <a
+              class="catalog-item"
+              href="https://huggingface.co/datasets/eotles/SEEK-results/tree/b5334e97258e9b9acf3cf4fa5a2781b209c0493d"
+            >
+              <span class="catalog-type">Metrics</span>
+              <strong class="catalog-label">Checkpoint results</strong>
+              <span class="catalog-summary"
+                >11,757 metric rows across training milestones, including 4,137 for the final
+                checkpoints.</span
+              >
+              <span class="catalog-open" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li data-category="evaluation">
+            <a
+              class="catalog-item"
+              href="https://huggingface.co/datasets/eotles/SEEK-figure-results/tree/f15a003f47eba1876dea7c1d9d8aa6e159541eae"
+            >
+              <span class="catalog-type">Figures</span>
+              <strong class="catalog-label">Manuscript figure data</strong>
+              <span class="catalog-summary"
+                >Inputs for comparing rollout counts and task-specific XGBoost models.</span
+              >
+              <span class="catalog-open" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li data-category="code">
+            <a
+              class="catalog-item"
+              href="https://github.com/eotles/SEEK-release/releases/download/v0.0.0/SEEK-v0.0.0-source.zip"
+            >
+              <span class="catalog-type">Source ZIP</span>
+              <strong class="catalog-label">Scientific source</strong>
+              <span class="catalog-summary"
+                >Build the cohort, fit a tokenizer, train checkpoints and reproduce the study
+                analyses.</span
+              >
+              <span class="catalog-open" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li data-category="code">
+            <a
+              class="catalog-item"
+              href="https://github.com/eotles/SEEK-release/releases/download/v0.0.0/SEEK-v0.0.0-consumer-source.zip"
+            >
+              <span class="catalog-type">Source ZIP</span>
+              <strong class="catalog-label">Consumer source</strong>
+              <span class="catalog-summary"
+                >Inspect release files and generate a continuation from a synthetic patient
+                history.</span
+              >
+              <span class="catalog-open" aria-hidden="true"></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+      <section class="study content-section" id="open-research" aria-labelledby="study-title">
+        <div class="wrap study-grid">
+          <div>
+            <p class="eyebrow">Methods development</p>
+            <h2 class="section-title" id="study-title">What changes a forecast?</h2>
+          </div>
+          <div class="study-content">
+            <p>
+              What should a patient world model learn from years of visits, medications, and
+              measurements? SEEK lets researchers change how events and time are encoded, how a
+              model is trained, or how it samples possible futures. The released cohort and
+              benchmarks give those experiments a common point of comparison.
+            </p>
+            <p>
+              The first study varied model size, training exposure, and the number of futures sampled
+              for each patient. With the same histories and held-out outcomes, a team can now test
+              its own method for estimating disease risk, then take the code and evaluation protocol
+              to its health system to see which findings carry over.
+            </p>
+            <div class="resource-links">
+              <a
+                href="https://github.com/eotles/SEEK-release/blob/be8568eec25955a95c06384465218880280324ad/manuscript/v0.0.0/SEEK-manuscript.pdf"
+                >Manuscript</a
+              ><a
+                href="https://github.com/eotles/SEEK-release/blob/4f029b199c9fee1426a1f12407962459010ea429/manuscript/v0.0.0/SEEK-supplement.pdf"
+                >Supplement</a
+              ><a href="https://github.com/eotles/SEEK-release/blob/main/docs/v0.0.0-pipeline.md"
+                >Pipeline guide</a>
+              <a href="https://github.com/eotles/SEEK-release/tree/main/source/src/seek/training">Training code</a>
+              <a href="https://github.com/eotles/SEEK-release/tree/main/source/src/seek/evaluation">Forecast evaluation code</a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="wrap content-section more-grid" aria-label="Project versions and references">
+        <div id="releases">
+          <h2 class="sub-title">Release history</h2>
+          <details open>
+            <summary><strong>v0.0.0</strong> Feasibility study</summary>
+            <p>
+              The December 2026 release includes four model sizes and repeated-training experiments for
+              SEEK-M and SEEK-L. All seven checkpoints passed the packaged CPU quickstart on eFabric.
+              <a href="https://github.com/eotles/SEEK-release#run-seek-t-on-a-synthetic-patient"
+                >Run the CPU quickstart</a
+              >.
+            </p>
+          </details>
+          <details>
+            <summary><strong>v0.1.0</strong> Population scale · planned</summary>
+            <p>
+              The target is 118 million eligible synthetic adults, with 90% allocated to training and
+              10% to held-out evaluation. Plans include a newly fitted tokenizer and at least one full
+              training pass for each model size.
+            </p>
+          </details>
+          <details>
+            <summary><strong>v1.0.0</strong> Event representation · planned</summary>
+            <p>
+              A later study will explore a richer representation of clinical events inspired by
+              <a href="https://arxiv.org/abs/2611.15710">Curiosity-0826-4B</a>.
+            </p>
+          </details>
+        </div>
+        <div id="references">
+          <h2 class="sub-title">Citation &amp; credits</h2>
+          <p>
+            Ötleş E.
+            <cite
+              >SEEK: Open Medical-Event Foundation Models and a Development and Evaluation Platform for
+              Longitudinal Clinical Forecasting.</cite
+            >
+            SEEK v0.0.0, December 3, 2026.
+          </p>
+          <div class="resource-links">
+            <a href="https://github.com/eotles/SEEK-release/blob/main/manuscript/v0.0.0/citation.bib"
+              >BibTeX</a
+            ><a href="https://github.com/eotles/SEEK-release/blob/main/source/docs/release/LICENSING.md"
+              >Licenses and attribution</a
+            ><a href="./contribute.html#contributors">Meet the contributors</a>
+          </div>
+          <p class="credit">
+            Developed independently using
+            <a href="https://github.com/synthetichealth/synthea">Synthea</a>, with methodological inspiration from
+            <a href="https://doi.org/10.1038/s41746-024-01235-0">ETHOS</a> and the
+            <a href="https://arxiv.org/abs/2508.12104v3">Curiosity study</a>. Project page by
+            Erkin Ötleş and the SEEK contributors, licensed under
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer"><div class="wrap">
+        <span>SEEK · Synthetic EHR Event Kit</span>
+        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">Overview</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
+      </div></footer>
+  </body>
 </html>
