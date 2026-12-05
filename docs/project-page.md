@@ -8,7 +8,15 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 
 ## Publish on GitHub Pages
 
-In the repository’s **Settings → Pages**, select **Deploy from a branch**, choose `main` and `/docs`, then save. GitHub publishes changes to `docs/` after they reach `main`. The existing `.nojekyll` file keeps the tutorial assets in their original form. If you maintain a fork, use the project URL shown in its Pages settings.
+The [public SEEK site](https://eotles.com/SEEK-release/) serves the root of `gh-pages`. Edit the site in `docs/` on a feature branch. After those changes reach `main`, publish the merged directory from a checkout with push access.
+
+```sh
+git fetch origin refs/heads/main:refs/remotes/origin/main refs/heads/gh-pages:refs/remotes/origin/gh-pages
+pages_commit=$(git commit-tree 'origin/main:docs' -p origin/gh-pages -m 'Publish the SEEK project website')
+git push origin "$pages_commit:refs/heads/gh-pages"
+```
+
+This publishes the exact files in `main:docs`, including `.nojekyll`. The **pages build and deployment** run in GitHub Actions reports when the update is live. For a new fork, you can instead select **Deploy from a branch**, **main**, and **/docs** in **Settings → Pages**.
 
 After deployment, open the project URL and navigate to the tutorial. Check that the sample loads, the record and continuation appear separately, and live generation works after requesting the model. Verify both pages at the project path, including a direct reload of `tutorial.html`.
 
