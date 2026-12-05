@@ -4,10 +4,20 @@ import {prepareForecasts} from './lab/forecast-analytics.js';
 
 const el = id => document.getElementById(id);
 const panelNames = ['population', 'patient'];
+let pendingPatientData;
+
+function mountPatientWhenVisible() {
+  const panel = el('patient');
+  if (!pendingPatientData || panel.hidden) return;
+  mountMultitask(panel, pendingPatientData);
+  pendingPatientData = null;
+}
+
 function openPanel(name) {
   for (const key of panelNames) el(key).hidden = key !== name;
   for (const link of document.querySelectorAll('.forecast-switch a'))
     link.setAttribute('aria-current', String(link.dataset.panel === name));
+  mountPatientWhenVisible();
 }
 function route() {
   if (window.location.hash === '#patient') openPanel('patient');
@@ -49,7 +59,8 @@ async function loadForecasts() {
     el('forecast-sample-count').textContent = data.patients.reduce((n, p) => n + p.runs.length, 0).toLocaleString('en-US');
     el('forecast-cohort-count').textContent = data.patients.length + ' held-out synthetic patients × ' + raw.drawsPerPatient + ' futures';
     mountPopulation(el('population'), data);
-    mountMultitask(el('patient'), data);
+    pendingPatientData = data;
+    mountPatientWhenVisible();
     status.hidden = true;
   } catch (error) {
     console.error(error);

@@ -958,3 +958,12 @@
 @media(max-width:33rem) {
   .dict-filters { grid-template-columns:minmax(0,1fr); gap:.25rem; }
 }
+
+/* Keep generation and the path map together; expand the detailed sequences on demand. */
+.lab-main .lab-generator { margin: .85rem 0 1rem; }
+.lab-main .lab-generator h2 { font-size: clamp(1.75rem, 3.1vw, 2.65rem); }
+.lab-io { margin: 1rem 0 0; border: 1px solid var(--lab-rule); border-radius: .4rem; }
+.lab-io > summary { cursor: pointer; padding: .85rem 1rem; font-weight: 650; }
+.lab-io > summary span { display: block; margin: .15rem 0 0 1rem; color: var(--lab-muted); font-size: .875rem; font-weight: 400; }
+.lab-io[open] > summary { border-bottom: 1px solid var(--lab-rule); }
+.lab-io .lab-grid { margin: 0; padding: .8rem; }

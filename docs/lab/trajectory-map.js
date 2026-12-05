@@ -57,13 +57,9 @@ function layout(paths, midpoint, rowHeight) {
   return routes;
 }
 
-function chartPaths(paths, activeKey, compareKeys = []) {
+function chartPaths(paths) {
   const recorded = paths.filter((path) => path.source === 'recorded');
   const live = paths.filter((path) => path.source === 'browser');
-  // Show the active and compared browser runs; use the latest otherwise.
-  const relevantKeys = new Set([activeKey, ...compareKeys]);
-  const browser = live.filter((path) => relevantKeys.has(path.key));
-  if (!browser.length && live.length) browser.push(live.at(-1));
   const observed = paths.find((path) => path.source === 'observed');
   return [
     ...recorded.map((path, i) => ({
@@ -71,13 +67,18 @@ function chartPaths(paths, activeKey, compareKeys = []) {
       short: String.fromCharCode(65 + i),
       color: COLORS[i % COLORS.length],
     })),
-    ...browser.map((path, index) => ({
+    ...live.map((path, index) => ({
       ...path,
-      short: browser.length > 1 ? `L${index + 1}` : 'L',
-      color: '#e4b4ff',
+      short: path.short ?? `L${index + 1}`,
+      color: path.color ?? `hsl(${(277 + index * 137.508) % 360} 72% 78%)`,
     })),
     ...(observed ? [{ ...observed, short: 'O', color: '#f1d390' }] : []),
   ];
+}
+
+function endpointLabel(paths) {
+  const names = paths.map(path => path.short).sort();
+  return names.length > 4 ? `${names[0]} +${names.length - 1}` : names.join('/');
 }
 
 function tokensLabel(start, end) {
@@ -155,7 +156,7 @@ function positionCallouts({chart, points, position, x, width, top, bottom, selec
     for (const [j,{path}] of row.members.entries()) {
       const attrs = {cx:x,cy:row.y,r:radius,fill:'none',stroke:path.color,'stroke-width':2.15,'pointer-events':'none','data-ring-path':path.key};
       if (row.members.length > 1) {
-        Object.assign(attrs, {pathLength:100,'stroke-dasharray':`${segment - 1.8} ${100 - segment + 1.8}`,
+        Object.assign(attrs, {pathLength:100,'stroke-dasharray':`${segment * .94} ${100 - segment * .94}`,
           'stroke-dashoffset': -j * segment, transform:`rotate(-90 ${x} ${row.y})`});
       }
       group.append(svg('circle',attrs));
@@ -199,7 +200,7 @@ function drawEmbeddingPlot({
   nameFor,
 }) {
   const w = Math.max(260, Math.round(width || plot.clientWidth || 700));
-  const h = w < 520 ? 258 : 298;
+  const h = Math.max(w < 520 ? 258 : 298, (drawn.length + 1) * 24 + 88);
   const left = 45,
     right = w - 34,
     top = 37,
@@ -356,10 +357,7 @@ function drawEmbeddingPlot({
   // displaced when necessary, with a leader back to the measured endpoint.
   const placed = [];
   for (const endpoint of [...endpoints.values()].sort((a, b) => a.y - b.y)) {
-    const label = endpoint.members
-      .map((path) => path.short)
-      .sort()
-      .join('/');
+    const label = endpointLabel(endpoint.members);
     const labelWidth = label.length * 7.5;
     const lx = Math.max(left, Math.min(endpoint.x + 7, w - labelWidth - 3));
     const base = Math.max(top + 4, Math.min(bottom + 3, endpoint.y + 4));
@@ -428,14 +426,13 @@ function drawEmbeddingPlot({
 }
 
 /** Mount a timeline for one synthetic patient's prompt, replays and live output. */
-export function createTrajectoryMap(host, { onSelectPath, geometry = null, lookup = null } = {}) {
+export function createTrajectoryMap(host, { onSelectPath, onVisibilityChange, geometry = null, lookup = null } = {}) {
   const id = `seek-map-${++instance}`;
   const panel = document.createElement('section');
   panel.className = 'traj-map';
   panel.setAttribute('aria-labelledby', `${id}-heading`);
   panel.innerHTML = `
-    <div class="traj-map-head"><div><h2 id="${id}-heading">Trajectory map</h2><p>Select a path and inspect what appears at each token position.</p></div>
-      <label class="traj-observed"><input type="checkbox"> Show observed continuation</label></div>
+    <div class="traj-map-head"><div><h2 id="${id}-heading">Trajectory map</h2><p>Check the paths to plot. Select a path name to show and inspect it.</p></div></div>
     <div class="traj-view-tools">
       <div class="traj-layout-label"><span id="${id}-layout">Map layout</span><span class="traj-view-meta" role="status"></span></div>
       <div class="traj-views" role="group" aria-labelledby="${id}-layout">
@@ -443,8 +440,9 @@ export function createTrajectoryMap(host, { onSelectPath, geometry = null, looku
         <button type="button" data-view="embedding" aria-labelledby="${id}-pca" aria-describedby="${id}-pca-help"><span id="${id}-pca">Embedding height (PCA)</span><small id="${id}-pca-help">Project each token’s learned vector onto one axis.</small></button>
       </div>
     </div>
+    <div class="traj-paths-head"><h3 id="${id}-paths">Paths in this case</h3><span class="traj-path-count" role="status"></span></div>
+    <div class="traj-legend" role="group" aria-labelledby="${id}-paths"></div>
     <div class="traj-plot" aria-hidden="true"></div><p class="traj-caption"></p>
-    <div class="traj-legend" role="group" aria-label="Select a path to inspect"></div>
     <div class="traj-inspector" role="group" aria-labelledby="${id}-group" aria-describedby="${id}-group-help">
       <div class="traj-group-head"><h3 id="${id}-group">Decoded event group</h3>
         <div class="traj-event-controls"><button type="button" data-dir="-1" aria-label="Previous decoded event group">‹</button><select aria-labelledby="${id}-group"></select><button type="button" data-dir="1" aria-label="Next decoded event group">›</button></div>
@@ -465,7 +463,7 @@ export function createTrajectoryMap(host, { onSelectPath, geometry = null, looku
   const find = (selector) => panel.querySelector(selector);
   const plot = find('.traj-plot');
   const legend = find('.traj-legend');
-  const observedBox = find('input');
+  let hiddenKeys = new Set(['observed']);
   const eventSelect = find('.traj-event-controls select');
   const tokenSelect = find('.traj-token-select');
   const embedButton = find('[data-view=embedding]');
@@ -496,7 +494,13 @@ export function createTrajectoryMap(host, { onSelectPath, geometry = null, looku
     width = 0;
   let decoded = new Map();
 
+  function changeVisibility(key, show) {
+    if (show) hiddenKeys.delete(key); else hiddenKeys.add(key);
+    if (onVisibilityChange) onVisibilityChange(key, show); else draw();
+  }
+
   function selectPath(key, index) {
+    if (hiddenKeys.has(key)) changeVisibility(key, true);
     const oldPosition = selectedPosition;
     selectedKey = key;
     selectedIndex = index ?? 0;
@@ -543,7 +547,7 @@ export function createTrajectoryMap(host, { onSelectPath, geometry = null, looku
       (!path || position <= current.prompt.length || position > current.prompt.length + path.visible.length)
     )
       return false;
-    if (path?.source === 'observed') observedBox.checked = true;
+    if (hiddenKeys.has(pathKey)) changeVisibility(pathKey, true);
     selectedKey = inHistory ? HISTORY : pathKey;
     selectedPosition = position;
     draw();
@@ -563,24 +567,46 @@ export function createTrajectoryMap(host, { onSelectPath, geometry = null, looku
   }
 
   function drawLegend(history) {
-    const entries = [history, ...drawn];
-    // Preserve keyboard focus when the displayed sequence/playhead updates.
-    const keys = entries.map((path) => `${path.key}/${path.short}/${path.name}`).join('|');
+    const entries = [history, ...all];
+    const keys = entries.map(path => `${path.key}/${path.short}/${path.name}/${path.seed}`).join('|');
     if (legend.dataset.keys !== keys) {
-      legend.replaceChildren();
-      for (const path of entries) {
+      // Recreate only when a run is added or renamed, preserving keyboard focus.
+      const focused = legend.contains(document.activeElement) ? document.activeElement.dataset : null;
+      const controls = entries.map(path => {
+        const control = document.createElement('span');
+        control.className = 'traj-path-control';
+        control.style.setProperty('--traj-color', path.color);
+        if (path.key !== HISTORY) {
+          const toggle = document.createElement('input');
+          toggle.type = 'checkbox';
+          toggle.dataset.visibleKey = path.key;
+          toggle.setAttribute('aria-label', `Show ${path.name} on the map`);
+          toggle.addEventListener('change', () => changeVisibility(path.key, toggle.checked));
+          control.append(toggle);
+        }
         const button = document.createElement('button');
         button.type = 'button';
         button.dataset.key = path.key;
-        button.style.setProperty('--traj-color', path.color);
+        button.setAttribute('aria-label', `Inspect ${path.name}`);
         button.append(makeChip(path), document.createTextNode(path.name));
+        if (Number.isInteger(path.seed)) {
+          const seed = document.createElement('small'); seed.textContent = `seed ${path.seed}`; button.append(seed);
+        }
         button.addEventListener('click', () => selectPath(path.key));
-        legend.append(button);
-      }
+        control.append(button);
+        return control;
+      });
+      legend.replaceChildren(...controls);
       legend.dataset.keys = keys;
+      if (focused) Array.from(legend.querySelectorAll('input,button')).find(el =>
+        focused.key ? el.dataset.key === focused.key : el.dataset.visibleKey === focused.visibleKey)?.focus({preventScroll:true});
     }
-    for (const button of legend.children)
-      button.setAttribute('aria-pressed', String(button.dataset.key === selectedKey));
+    for (const button of legend.querySelectorAll('button')) button.setAttribute('aria-pressed', String(button.dataset.key === selectedKey));
+    for (const toggle of legend.querySelectorAll('input')) {
+      toggle.checked = !hiddenKeys.has(toggle.dataset.visibleKey);
+      toggle.parentElement.classList.toggle('is-hidden-path', !toggle.checked);
+    }
+    setReadout('.traj-path-count', `${drawn.length} of ${all.length} continuations shown`);
   }
 
   function setReadout(selector, value) {
@@ -914,10 +940,7 @@ export function createTrajectoryMap(host, { onSelectPath, geometry = null, looku
       markers(path, decoded.get(path.key), (end) => [x(end), nodes[end - nPrompt].y]);
     }
     for (const endpoint of endpoints.values()) {
-      const letters = endpoint.paths
-        .map((p) => p.short)
-        .sort()
-        .join('/');
+      const letters = endpointLabel(endpoint.paths);
       const fill = endpoint.paths.length === 1 ? endpoint.paths[0].color : '#f2f7ed';
       const labelWidth = letters.length * 7.5;
       // Move a long combined label above the endpoint if necessary.
@@ -942,7 +965,7 @@ export function createTrajectoryMap(host, { onSelectPath, geometry = null, looku
   function draw() {
     if (!current) return;
     const history = { key: HISTORY, short: 'H', name: 'Patient history', color: '#dce9d9' };
-    drawn = all.filter((p) => p.source !== 'observed' || observedBox.checked);
+    drawn = all.filter(path => !hiddenKeys.has(path.key));
     active = [history, ...drawn].find((path) => path.key === selectedKey) || drawn[0] || history;
     selectedKey = active.key;
     syncPosition();
@@ -978,10 +1001,10 @@ export function createTrajectoryMap(host, { onSelectPath, geometry = null, looku
       selectedIndex = 0;
       selectedPosition = null;
     }
-    if (state.compareKeys?.includes('observed') && !current?.compareKeys?.includes('observed'))
-      observedBox.checked = true;
+    if (state.hiddenKeys) hiddenKeys = new Set(state.hiddenKeys);
+    else if (changedCase) hiddenKeys = new Set(['observed']);
     current = state;
-    all = chartPaths(state.paths, state.activeKey, state.compareKeys);
+    all = chartPaths(state.paths);
     const decode = lookup?.decode ?? ((ids) => decodeEvents(ids, state.vocabulary));
     decoded = new Map([[HISTORY, decode(state.prompt)]]);
     for (const path of all) {
@@ -1035,13 +1058,6 @@ export function createTrajectoryMap(host, { onSelectPath, geometry = null, looku
   eventSelect.addEventListener('change', () => selectEvent(Number(eventSelect.value)));
   previous.addEventListener('click', () => selectEvent(selectedIndex - 1));
   next.addEventListener('click', () => selectEvent(selectedIndex + 1));
-  observedBox.addEventListener('change', () => {
-    if (!observedBox.checked && selectedKey === 'observed') {
-      selectedKey = current.activeKey;
-      selectedIndex = 0;
-    }
-    draw();
-  });
   const observer = new ResizeObserver((entries) => {
     const measured = Math.round(entries[0].contentRect.width);
     if (measured > 0 && measured !== width) {

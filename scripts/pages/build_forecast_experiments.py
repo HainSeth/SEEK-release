@@ -5,6 +5,8 @@ Install the release CPU quickstart dependencies, then run:
       --benchmark downloads/SEEK-benchmark --dataset downloads/SEEK-dataset
 Only the two ED discharge panel parquets and data/held_out/0.parquet are required
 from the benchmark and dataset. Their public revisions are recorded in the output.
+The summary and one token-trace file per patient are generated from the same draws.
+Add --verify to compare a fresh run with every archived file without writing.
 """
 import argparse
 from collections import Counter, defaultdict
@@ -135,23 +137,39 @@ def make_clock(vocabulary):
     )
 
 
-def generated_events(ids, days, vocabulary):
+def generated_event_spans(ids, days, vocabulary):
     tokens = [vocabulary[i]["token"] for i in ids]
     events = []
     for i, (tok, day) in enumerate(zip(tokens, days)):
         if day <= 0 or day > max(HORIZONS):
             continue
-        code = tok
+        code, end = tok, i
         if tok.startswith("ATC//1-3//") and i + 2 < len(tokens):
             if tokens[i + 1].startswith("ATC//4-5//") and tokens[i + 2].startswith("ATC//6-7//"):
                 code = "ATC//" + "".join(t.rsplit("//", 1)[-1] for t in tokens[i:i + 3])
+                end = i + 2
         if tok == "ICD10CM//1-3//J32" and tokens[i + 1:i + 2] == ["ICD10CM//4-5//9"]:
             if i + 2 >= len(tokens) or not tokens[i + 2].startswith("ICD10CM//6-7//"):
-                code = "ICD10CM//J32.9"
+                code, end = "ICD10CM//J32.9", i + 1
         name = outcome(code)
         if name:
-            events.append([round(day, 9), name])
+            events.append([i, end, name])
     return events
+
+
+def token_trace(ids, days, spans):
+    # A token inherits the previous clock until a time bucket changes it. The
+    # stored seconds are the release matcher's value after consuming each token.
+    changes = []
+    previous = 0
+    for i, day in enumerate(days):
+        seconds = round(day * 86400)
+        if abs(seconds - day * 86400) > 1e-7:
+            raise ValueError("Clock does not fit the integer-second trace format")
+        if seconds != previous:
+            changes.append([i, seconds])
+            previous = seconds
+    return {"ids": ids, "clock": changes, "events": spans}
 
 
 @torch.inference_mode()
@@ -192,13 +210,25 @@ def sample_patient(model, prompt, order, vocabulary, clock):
         result = model(samples[:, None], past_key_values=cache, use_cache=True, logits_to_keep=1)
         logits = result.logits[:, -1]
         cache = result.past_key_values
-    draws = []
+    draws, traces = [], []
     for j in range(DRAWS):
         elapsed = days[j][-1]
         coverage = max(HORIZONS) if status[j] in ("death", "horizon") else min(max(HORIZONS), elapsed)
-        draws.append({"events": generated_events(paths[j], days[j], vocabulary), "coverageDays": round(coverage, 9),
+        spans = generated_event_spans(paths[j], days[j], vocabulary)
+        draws.append({"events": [[round(days[j][i], 9), key] for i, _, key in spans], "coverageDays": round(coverage, 9),
                       "clockDays": round(elapsed, 9), "status": status[j], "tokens": len(paths[j])})
-    return draws
+        traces.append(token_trace(paths[j], days[j], spans))
+    return draws, traces
+
+
+def save_json(path, document, verify):
+    content = (json.dumps(document, ensure_ascii=False, separators=(",", ":")) + "\n").encode()
+    if verify:
+        if path.read_bytes() != content:
+            raise ValueError(f"Rebuilt data differ from {path}")
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
 
 
 def main():
@@ -206,6 +236,8 @@ def main():
     for key in ("model", "benchmark", "dataset"):
         cli.add_argument("--" + key, type=Path, required=True)
     cli.add_argument("--output", type=Path, default=ROOT / "docs/lab/forecast-samples.json")
+    cli.add_argument("--token-dir", type=Path, help="Token trace directory (default: forecast-tokens beside --output)")
+    cli.add_argument("--verify", action="store_true", help="Regenerate and compare both summary and token traces")
     args = cli.parse_args()
     cohort, records, gold, vocab, files = experiment_inputs(args)
     torch.set_num_threads(2)
@@ -213,7 +245,7 @@ def main():
     model = Qwen2ForCausalLM.from_pretrained(args.model / "checkpoint", use_safetensors=True, local_files_only=True,
                                              torch_dtype=torch.float32, attn_implementation="sdpa").eval()
     clock = make_clock(vocab)
-    patients = []
+    patients, trace_files = [], {}
     for row in cohort:
         order = row["selection_order"]
         history = row["prompt_token_ids"]
@@ -224,11 +256,14 @@ def main():
         context = (f"History through this discharge includes {ed} emergency visit{'s' if ed != 1 else ''} "
                    f"and {ip} inpatient admission{'s' if ip != 1 else ''}.")
         prompt = history[-MAX_PROMPT:]
-        patients.append({"id": f"ED-{order + 1:02d}", "label": f"Patient {order + 1:02d}", "context": context,
+        patient_id = f"ED-{order + 1:02d}"
+        draws, traces = sample_patient(model, prompt, order, vocab, clock)
+        patients.append({"id": patient_id, "label": f"Patient {order + 1:02d}", "context": context,
                          "sourceCaseId": row["evaluation_case_id"], "indexTime": row["index_time"].isoformat(),
                          "promptTokens": len(history), "inputTokens": len(prompt),
                          "observed": observed_path(row, records[row["subject_id"]], gold),
-                         "draws": sample_patient(model, prompt, order, vocab, clock)})
+                         "draws": draws})
+        trace_files[patient_id] = {"version": 1, "patientId": patient_id, "draws": traces}
         print(f"Sampled {len(patients)}/{len(cohort)} patients", flush=True)
     origins = {"checkpointRevision": MODEL_REVISION, "checkpointSha256": files["checkpoint/model.safetensors"]["sha256"],
                "vocabularySha256": files["vocabulary.parquet"]["sha256"],
@@ -246,7 +281,10 @@ def main():
                     {"id": key, "label": label, "definition": definition, "kind": kind, "codes": codes}
                     for key, label, definition, kind, codes in DEFINITIONS],
                 "patients": patients, "provenance": origins}
-    args.output.write_text(json.dumps(exported, ensure_ascii=False, separators=(",", ":")) + "\n")
+    save_json(args.output, exported, args.verify)
+    trace_dir = args.token_dir or args.output.parent / "forecast-tokens"
+    for patient_id, document in trace_files.items():
+        save_json(trace_dir / f"{patient_id}.json", document, args.verify)
 
 
 if __name__ == "__main__":

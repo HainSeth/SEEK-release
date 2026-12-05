@@ -26,21 +26,6 @@
   font-size: 0.94rem;
   line-height: 1.5;
 }
-.traj-map .traj-observed {
-  display: inline-flex;
-  align-items: center;
-  flex: 0 0 auto;
-  gap: 0.55rem;
-  cursor: pointer;
-  font: 500 0.94rem/1.4 var(--sans, Arial, sans-serif);
-  color: #e2efef;
-}
-.traj-observed input {
-  margin: 0;
-  width: 1rem;
-  height: 1rem;
-  accent-color: #9ce7bd;
-}
 .traj-plot {
   margin: 1.3rem 0 0.75rem;
   width: 100%;
@@ -426,3 +411,13 @@
 }
 .traj-map button.traj-path-label:hover { text-decoration-color: var(--traj-color); }
 .traj-path-label .traj-chip { flex-shrink: 0; }
+
+.traj-paths-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem .85rem; margin: 1.1rem 0 .45rem; }
+.traj-map .traj-paths-head h3 { margin: 0; font: 650 1rem/1.4 var(--sans,Arial,sans-serif); color: #eaf3ef; }
+.traj-path-count, .traj-legend button small { color: #c2d8d3; font: 500 .77rem/1.4 var(--mono,monospace); }
+.traj-path-control { display: inline-flex; align-items: center; border: 1px solid #668289; border-radius: 6px; background: #173945; }
+.traj-path-control:has(button[aria-pressed='true']) { border-color: var(--traj-color); }
+.traj-path-control input[type=checkbox] { width: 1.05rem; height: 1.05rem; margin: 0 .15rem 0 .55rem; cursor: pointer; accent-color: #a0e2ba; }
+.traj-map .traj-legend .traj-path-control button { flex-wrap: wrap; justify-content: flex-start; min-height: 40px; border: 0; }
+.traj-map .traj-legend .traj-path-control.is-hidden-path { background: transparent; border-style: dashed; }
+.traj-map .traj-legend .traj-path-control.is-hidden-path button { color: #bdd0d1; }

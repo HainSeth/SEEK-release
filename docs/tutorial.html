@@ -75,7 +75,43 @@
           </div>
           <p id="case-description" class="lab-note"></p>
         </div>
+        <section class="lab-generator" aria-labelledby="generator-heading">
+          <div class="lab-generator-copy">
+            <p class="lab-kicker">Live inference</p>
+            <h2 id="generator-heading">Generate a trajectory</h2>
+            <p>
+              Runs stay with this case for the current browser tab. The seed advances after each completed run. Reuse a seed to reproduce a path.
+            </p>
+          </div>
+          <form class="lab-form" id="generate-form">
+            <div class="lab-form-grid">
+              <div>
+                <label for="seed">Random seed</label
+                ><input id="seed" type="number" min="0" max="4294967295" step="1" value="45" required />
+              </div>
+              <div>
+                <label for="length">Token limit</label
+                ><select id="length">
+                  <option>8</option>
+                  <option>16</option>
+                  <option selected>32</option>
+                </select>
+              </div>
+            </div>
+            <div class="lab-action-row">
+              <button class="lab-primary" id="generate" type="submit">Load SEEK-T and generate</button
+              ><button type="button" id="cancel" class="lab-cancel" hidden>Stop</button>
+            </div>
+            <p class="lab-note" id="download-note">
+              First run downloads about 26.4 MB of model weights.
+            </p>
+            <progress id="load-progress" aria-label="Model download progress" hidden></progress>
+            <p id="run-status" role="status" aria-live="polite"></p>
+          </form>
+        </section>
         <div id="trajectory-map" tabindex="-1"></div>
+        <details class="lab-io" id="model-io">
+          <summary>Model input and output <span>Patient history, playback and pairwise comparison</span></summary>
         <div class="lab-grid">
           <section class="lab-history lab-card" aria-labelledby="history-heading">
             <div class="lab-card-heading">
@@ -216,41 +252,7 @@
             </div>
           </section>
         </div>
-        <section class="lab-generator" aria-labelledby="generator-heading">
-          <div class="lab-generator-copy">
-            <p class="lab-kicker">Live inference</p>
-            <h2 id="generator-heading">Generate another future.</h2>
-            <p>
-              Run the released SEEK-T checkpoint in this browser. A new seed changes the sampled tokens
-              while keeping the patient history fixed.
-            </p>
-          </div>
-          <form class="lab-form" id="generate-form">
-            <div class="lab-form-grid">
-              <div>
-                <label for="seed">Random seed</label
-                ><input id="seed" type="number" min="0" max="4294967295" step="1" value="45" required />
-              </div>
-              <div>
-                <label for="length">Token limit</label
-                ><select id="length">
-                  <option>8</option>
-                  <option>16</option>
-                  <option selected>32</option>
-                </select>
-              </div>
-            </div>
-            <div class="lab-action-row">
-              <button class="lab-primary" id="generate" type="submit">Load SEEK-T and generate</button
-              ><button type="button" id="cancel" class="lab-cancel" hidden>Stop</button>
-            </div>
-            <p class="lab-note" id="download-note">
-              First run downloads about 26.4 MB of model weights.
-            </p>
-            <progress id="load-progress" aria-label="Model download progress" hidden></progress>
-            <p id="run-status" role="status" aria-live="polite"></p>
-          </form>
-        </section>
+        </details>
       </div>
       <section id="token-dictionary" class="token-dictionary" aria-labelledby="dict-heading">
         <div class="dict-title">

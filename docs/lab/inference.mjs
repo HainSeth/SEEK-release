@@ -18,6 +18,7 @@ const vocab = 1207;
 const headScale = 1 / Math.sqrt(headWidth);
 export const END_TOKEN = 3;
 export const DEMO_CONTEXT = 256;
+export const MODEL_CONTEXT = 8192;
 
 export function readCheckpoint(buffer) {
   const headerBytes = Number(new DataView(buffer).getBigUint64(0, true));
@@ -109,12 +110,13 @@ function attention(query, keys, values) {
 }
 
 // A separate decoder state per continuation prevents cache sharing across patients.
-export function createDecoder(model) {
+export function createDecoder(model, context = DEMO_CONTEXT) {
+  if (!Number.isInteger(context) || context < 1 || context > MODEL_CONTEXT) throw new Error('Invalid context length.');
   const cache = model.layers.map(() => ({keys: [], values: []}));
   let position = 0;
-  return function forward(id, readLogits = true) {
+  function forward(id, readLogits = true) {
     if (!Number.isInteger(id) || id < 0 || id >= vocab) throw new Error('Invalid SEEK token ID.');
-    if (position >= DEMO_CONTEXT) throw new Error('This tutorial supports up to 256 total tokens.');
+    if (position >= context) throw new Error('The decoder reached its context limit of ' + context + ' tokens.');
     const angles = Array.from({length: headWidth / 2}, (_, i) => position * 10000 ** (-2 * i / headWidth));
     const cos = angles.map(Math.cos);
     const sin = angles.map(Math.sin);
@@ -141,11 +143,20 @@ export function createDecoder(model) {
       for (let i = 0; i < width; i++) hidden[i] += mlpOutput[i];
     });
     if (readLogits) return linear(model.embedding, rmsNorm(hidden, model.norm));
+  }
+  forward.rewind = length => {
+    if (!Number.isInteger(length) || length < 0 || length > position) throw new Error('Invalid cache position.');
+    for (const layer of cache) {
+      layer.keys.length = length;
+      layer.values.length = length;
+    }
+    position = length;
   };
+  return forward;
 }
 
 // Mulberry32 supplies deterministic draws for the teaching UI, with no external state.
-function seededRandom(seed) {
+export function seededRandom(seed) {
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6D2B79F5) >>> 0;
@@ -155,7 +166,7 @@ function seededRandom(seed) {
   };
 }
 
-function sample(logits, temperature, random) {
+export function sample(logits, temperature, random) {
   let best = 0;
   for (let i = 1; i < logits.length; i++) if (logits[i] > logits[best]) best = i;
   if (temperature === 0) return best;

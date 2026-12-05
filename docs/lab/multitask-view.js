@@ -1,4 +1,5 @@
 import { patientProfiles } from './patient-profiles.js';
+import { mountForecastHeatmap } from './forecast-heatmap.js';
 
 // Per-patient estimates use the same saved trajectories for every task.
 function el(tag, text, className) {
@@ -81,9 +82,8 @@ export function mountMultitask(host, data) {
   }
 
   let patient = patients[0];
+  let localSource = null;
   let horizon = horizons.includes(30) ? 30 : horizons[0];
-  let selectedRun = 0;
-  let scored = [];
 
   const controls = el('div', null, 'mt-control-bar');
   function profileAge(profile) {
@@ -110,64 +110,31 @@ export function mountMultitask(host, data) {
   table.prepend(caption);
   panel.append(table);
   const countsNote = el('p', '', 'mt-counts-note');
-  section.append(panel, countsNote);
+  const estimates = el('section', '', 'mt-estimates');
+  const estimateHeading = el('h3');
+  estimates.append(estimateHeading, panel, countsNote);
 
-  const inspect = el('div', null, 'mt-inspect');
-  const inspectLead = el('div');
-  const inspectHeading = el('h3', 'Inspect one trajectory');
-  const pick = selectControl('Sampled trajectory', [], 0);
-  pick.label.className = 'mt-run-label';
-  inspectLead.append(inspectHeading, pick.label);
-  const evidence = el('ul', '', 'mt-path-evidence');
-  inspect.append(inspectLead, evidence);
-  section.append(inspect, helpBlock(tasks));
+  const heatmapHost = el('div');
+  const heatmap = mountForecastHeatmap(heatmapHost, data, undefined, source => {
+    if (source && source.patientId !== patient.id) return;
+    localSource = source;
+    renderSummary(true, false);
+  });
+  const analysis = el('div', '', 'mt-analysis');
+  analysis.append(heatmapHost, estimates);
+  section.append(analysis, helpBlock(tasks));
 
   const live = el('p', null, 'sr-only');
   live.setAttribute('role', 'status');
   section.append(live);
 
-  function setChoices() {
-    pick.select.replaceChildren();
-    patient.runs.forEach((_, i) => {
-      pick.select.append(new Option('Draw ' + (i + 1) + ' of ' + patient.runs.length, String(i)));
-    });
-    selectedRun = 0;
-    pick.select.value = '0';
-  }
-
-  function renderEvidence(announce = false) {
-    evidence.replaceChildren();
-    evidence.setAttribute('aria-label', 'Outcome contributions of draw ' + (selectedRun + 1));
-    if (!patient.runs.length) {
-      evidence.append(el('li', 'No sampled trajectories.'));
-      return;
-    }
-    for (const { task, runs } of scored) {
-      const result = runs[selectedRun];
-      const li = el('li');
-      const mark = el('span', result.status === 'present' ? '●' : result.status === 'unknown' ? '◌' : '○', 'mt-match ' + statusClass(result.status));
-      mark.setAttribute('aria-hidden', 'true');
-      const event = el('span', task.label);
-      const when = result.status === 'present' && dayText(result.hitDay);
-      event.append(el('small', statusText(result.status, false) + (when ? ' · ' + when : '')));
-      li.append(mark, event);
-      evidence.append(li);
-    }
-    if (announce) live.textContent = 'Showing draw ' + (selectedRun + 1) + ' for ' + patient.label + ' at ' + horizon + ' days.';
-  }
-
-  function renderSummary(announce = false) {
-    scored = tasks.map(task => ({
-      task, runs: patient.runs.map(path => classify(path, task.key, horizon)),
+  function renderSummary(announce = false, updateMap = true) {
+    const selectedRuns = localSource?.runs ?? patient.runs;
+    const scored = tasks.map(task => ({
+      task, runs: selectedRuns.map(path => classify(path, task.key, horizon)),
       observed: classify(patient.observed, task.key, horizon),
     }));
-    const n = patient.runs.length;
-    // Labeling options with the number of hits makes rare, informative paths
-    // easy to find while keeping the selected draw stable across horizons.
-    Array.from(pick.select.options).forEach((option, i) => {
-      const hits = scored.filter(({ runs }) => runs[i].status === 'present').length;
-      option.textContent = `Draw ${i + 1} of ${n} · ${hits} ${hits === 1 ? 'outcome' : 'outcomes'} present`;
-    });
+    const n = selectedRuns.length;
     let anyUnknown = false;
     const profile = patientProfiles[patient.sourceCaseId];
     caseNote.replaceChildren();
@@ -177,7 +144,9 @@ export function mountMultitask(host, data) {
         el('p', profile.summary, 'mt-profile-story'));
     }
     if (patient.history) caseNote.append(el('p', patient.history, 'mt-profile-counts'));
-    caption.textContent = patient.label + ', ' + horizon + '-day outcomes across ' + n + ' SEEK-T draws.';
+    const fresh = localSource?.mode === 'fresh';
+    estimateHeading.textContent = (fresh ? 'New sample outcomes within ' : 'Outcomes within ') + horizon + ' days';
+    caption.textContent = patient.label + ', ' + horizon + '-day outcomes across ' + n + (fresh ? ' new browser draws.' : ' archived SEEK-T draws.');
     tbody.replaceChildren();
     for (const { task, runs, observed } of scored) {
       const hits = runs.filter(result => result.status === 'present').length;
@@ -186,7 +155,12 @@ export function mountMultitask(host, data) {
       const known = n - unknown;
       const estimate = percent(hits, known);
       const row = tbody.insertRow();
-      addHeading(row, task.label, 'row');
+      const outcomeHeading = addHeading(row, '', 'row');
+      const showOutcome = el('button', task.label, 'mt-show-outcome');
+      showOutcome.type = 'button';
+      showOutcome.setAttribute('aria-label', 'Highlight ' + task.label.toLowerCase() + ' in the token heatmap');
+      showOutcome.addEventListener('click', () => heatmap.highlight(task.key));
+      outcomeHeading.append(showOutcome);
 
       const sampled = row.insertCell();
       const frequency = el('div', null, 'mt-frequency');
@@ -213,28 +187,23 @@ export function mountMultitask(host, data) {
         actual.append(el('small', dayText(observed.hitDay), 'mt-support'));
       }
     }
-    countsNote.textContent = 'All outcomes use the same ' + n + ' draws. ' + (anyUnknown
+    countsNote.textContent = (fresh ? 'New browser sample (seed ' + localSource.seed + '). ' : '') +
+      'All outcomes use the same ' + n + ' draws. ' + (anyUnknown
       ? 'Percentages use draws with known outcomes. The range shows the limits if every unresolved draw lacked or contained the event.'
       : 'The observed column follows one synthetic patient record.');
-    renderEvidence();
+    if (updateMap) heatmap.update(patient, horizon);
     if (announce) live.textContent = caption.textContent;
   }
 
   patientControl.select.addEventListener('change', () => {
     patient = patients.find(p => String(p.id) === patientControl.select.value);
-    setChoices();
+    localSource = null;
     renderSummary(true);
   });
   horizonControl.select.addEventListener('change', () => {
     horizon = Number(horizonControl.select.value);
     renderSummary(true);
   });
-  pick.select.addEventListener('change', () => {
-    selectedRun = Number(pick.select.value);
-    renderEvidence(true);
-  });
-
-  setChoices();
   renderSummary();
   host.replaceChildren(section);
 }

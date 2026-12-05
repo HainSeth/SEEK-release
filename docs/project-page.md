@@ -25,7 +25,7 @@ node scripts/pages/check_tutorial.mjs downloads/SEEK-T/checkpoint/model.safetens
 
 The browser fetches the pinned 26.4 MB checkpoint from Hugging Face only when a visitor starts live generation. A Web Worker checks the SHA-256 digest and runs inference locally. It keeps the weights in memory for subsequent runs in the tab. The bundled replays and first-token probabilities work independently of that download.
 
-The interactive lab limits each continuation to 32 new tokens. Its first-token probabilities describe the next draw at the displayed sampling temperature. The full release supports an 8,192-token context.
+The comparison lab samples up to 32 new tokens per run. Each case retains its browser-generated paths when the visitor switches cases or reloads in the same tab. The map has a visibility control for each path. Expand **Model input and output** below the map for the decoded sequences and probabilities. Its first-token probabilities describe the next draw at the displayed sampling temperature. The full release supports an 8,192-token context.
 
 ## Clinical labels and the trajectory map
 
@@ -72,21 +72,30 @@ hf download eotles/SEEK-figure-results --repo-type dataset --revision f15a003f47
   --include 'figure-09-paired-comparisons.csv' --local-dir downloads/SEEK-figure-results
 python scripts/pages/build_forecast_benchmarks.py downloads/SEEK-figure-results/figure-09-paired-comparisons.csv
 node scripts/pages/check_forecast_experiments.mjs
+node scripts/pages/check_forecast_tokens.mjs --strict
+node scripts/pages/check_local_forecast.mjs downloads/SEEK-T/checkpoint/model.safetensors
 ```
+
+The private preview includes all 32 sets of precomputed token traces. The GitHub checkout includes 31. For Patient 04, the checkout opens with the original outcome estimates. Visitors can sample a fresh set of 32 futures on their device or open a locally regenerated trace file. Running the Python build above recreates every original trace from the public release. Run the token check without `--strict` to check only the shipped files.
+
+Fresh sampling reads the prefix from the pinned public benchmark, verifies the checkpoint, and samples locally with a new seed. The chart and outcome estimates switch to those same new draws. The optional Parquet reader and its license notices can be rebuilt with `bash scripts/pages/build_forecast_reader.sh`.
+
+The token heat map shows one sampled path per row. Columns count generated tokens from discharge. Colors identify the clinical outcomes at their original token positions. Changing the follow-up window changes which events count.
 
 The forecast data file records patient selection, model input lengths, source revisions and hashes, independent random seeds, event definitions, and follow-up per draw. Benchmark and MEDS excerpts are adapted from the v0.0.0 release by Erkin Ötleş and the SEEK contributors under CC BY 4.0.
 
 ## Interactive guides
 
-The [pipeline walkthrough](pipeline.html) follows six stages from Synthea records to held-out evaluation. Its final resource map links to the release inputs, code and outputs.
+The [pipeline walkthrough](pipeline.html) follows six stages from Synthea records to held-out evaluation. Its central diagram follows the record through each stage. The stage narrative and accompanying figures alternate sides on wide screens. Small screens use a compact stage index, and visitors who prefer reduced motion can follow the static flow. Sections link to the release inputs, code and outputs, with a complete resource map at the end.
 
-In the [generation guide](generation.html), the visitor can choose or sample one of three tokens, append it, and revisit a choice. Each branch uses the released checkpoint’s full-vocabulary probabilities for that exact prefix. The guided draw samples among the three displayed alternatives at temperature 0.8. The guide covers five new tokens for each starting history.
+In the [generation guide](generation.html), the visitor can choose or sample one of three tokens, append it, and revisit a choice. Each branch uses the released checkpoint’s full-vocabulary probabilities for that exact prefix. The guided draw samples among the three displayed alternatives at temperature 0.8. The first five choices are precomputed so a visitor can start immediately. Continuing loads the pinned SEEK-T weights and scores the actual prefix after every choice. Visitors can also open a downloaded copy of the same checkpoint. Each fork retains its other candidates. The checkpoint has an 8,192-token context window, including the starting history.
 
 [Inside SEEK-T](model.html) displays attention weights, contextual representations and next-token predictions captured from the released checkpoint for the three tutorial prefixes. All three guides run from static assets. To regenerate the two model-based guides after following the CPU quickstart, run these commands from the repository root.
 
 ```sh
 python scripts/pages/build_generation_paths.py --model downloads/SEEK-T --sample downloads/sample
 python scripts/pages/build_model_inspector.py --model downloads/SEEK-T
+node scripts/pages/check_generation.mjs downloads/SEEK-T/checkpoint/model.safetensors
 ```
 
 The forecast patient descriptions use observed history through the index ED discharge. Rebuild the profiles with the pinned benchmark and MEDS downloads used for the forecast experiments.
