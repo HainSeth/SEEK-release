@@ -238,3 +238,11 @@ select {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Keep the full project navigation reachable at intermediate phone widths. */
+@media (max-width: 39rem) {
+  .nav-row { flex-wrap:wrap; gap:.25rem 1rem; padding-block:.6rem; }
+  .nav-row nav { order:3; width:100%; justify-content:space-between; gap:.5rem; flex-wrap:wrap; }
+  .repo-link { margin-left:auto; }
+  .nav-row nav a[aria-current="page"]:after { bottom:-.15rem; }
+}

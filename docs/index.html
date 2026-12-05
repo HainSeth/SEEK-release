@@ -6,12 +6,12 @@
     <meta name="theme-color" content="#122d3d" />
     <meta
       name="description"
-      content="Explore SEEK, the Synthetic EHR Event Kit. Browse the open release and use SEEK-T to generate possible continuations of a synthetic patient record in your browser."
+      content="SEEK is an open lab for understanding medical event foundation models. Generate synthetic patient trajectories, explore clinical and operational forecasts, and develop new methods."
     />
     <meta property="og:title" content="SEEK · Synthetic EHR Event Kit" />
     <meta
       property="og:description"
-      content="An open lab for medical event foundation models. Explore the release and generate a patient trajectory with SEEK-T."
+      content="An open lab for understanding medical event foundation models. Explore how to build them and use them to study patient care and health systems."
     />
     <meta property="og:type" content="website" />
     <title>SEEK · Synthetic EHR Event Kit</title>
@@ -29,7 +29,7 @@
         >
         <nav aria-label="Main navigation">
           <a href="./" aria-current="page">Overview</a><a href="./tutorial.html">Trajectory lab</a
-          ><a href="#release">Release</a>
+          ><a href="./experiments.html">Forecast experiments</a><a href="#release">Release</a>
         </nav>
         <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
       </div>
@@ -43,8 +43,9 @@
               <span>One patient history.</span><em>Many futures.</em>
             </h1>
             <p class="hero-deck">
-              SEEK is an open lab for medical event foundation models. Start with one synthetic patient’s
-              record and explore what the model generates next.
+              SEEK is an open lab for understanding medical event foundation models. We share synthetic histories,
+              model weights, and benchmarks so researchers can test new ways to build these models,
+              predict clinical events, and anticipate demand for care.
             </p>
             <div class="hero-actions">
               <a class="action action-primary" href="./tutorial.html"
@@ -58,10 +59,7 @@
                   /></svg
                 >Open trajectory lab</a
               >
-              <a
-                class="action action-subtle"
-                href="https://github.com/eotles/SEEK-release/blob/be8568eec25955a95c06384465218880280324ad/manuscript/v0.0.0/SEEK-manuscript.pdf"
-                >Read the study</a
+              <a class="action action-subtle" href="./experiments.html">Explore forecast experiments</a
               >
             </div>
           </div>
@@ -115,6 +113,16 @@
           </div>
         </dl>
       </div>
+      <section class="wrap forecast-intro" aria-labelledby="experiments-title">
+        <div>
+          <h2 class="section-title" id="experiments-title">What can one model forecast?</h2>
+          <p>Start with patients leaving the emergency department. Use the same simulated futures to ask two different questions.</p>
+        </div>
+        <div class="forecast-choices">
+          <a href="./experiments.html#population"><span>Across a population</span><strong>How many visits should we plan for?</strong><small>Explore workload and capacity</small></a>
+          <a href="./experiments.html#patient"><span>For one patient</span><strong>Which events might happen next?</strong><small>Compare several outcome estimates</small></a>
+        </div>
+      </section>
       <section class="wrap content-section" id="release" aria-labelledby="catalog-title">
         <div class="release-heading" id="model">
           <div>
@@ -334,22 +342,21 @@
       <section class="study content-section" id="open-research" aria-labelledby="study-title">
         <div class="wrap study-grid">
           <div>
-            <p class="eyebrow">The feasibility study</p>
+            <p class="eyebrow">Methods development</p>
             <h2 class="section-title" id="study-title">What changes a forecast?</h2>
           </div>
           <div class="study-content">
             <p>
-              Suppose two research teams want to know whether sampling more futures improves a disease
-              risk estimate. With SEEK, they can use the same patients, checkpoint, and held-out
-              outcomes, then vary the number of trajectories. For a given patient, the fraction of
-              trajectories containing the disease within a chosen time window gives a model-based risk
-              estimate.
+              What should a patient world model learn from years of visits, medications, and
+              measurements? SEEK lets researchers change how events and time are encoded, how a
+              model is trained, or how it samples possible futures. The released cohort and
+              benchmarks give those experiments a common point of comparison.
             </p>
             <p>
-              The first SEEK study also varies model size and training exposure. Its seven checkpoints
-              share a tokenizer and a training population of 91,820 synthetic patients. Researchers can
-              take the same evaluation protocol back to a health system to test how well a finding
-              carries over to clinical records.
+              The first study varied model size, training exposure, and the number of futures sampled
+              for each patient. With the same histories and held-out outcomes, a team can now test
+              its own method for estimating disease risk, then take the code and evaluation protocol
+              to its health system to see which findings carry over.
             </p>
             <div class="resource-links">
               <a
@@ -359,8 +366,9 @@
                 href="https://github.com/eotles/SEEK-release/blob/4f029b199c9fee1426a1f12407962459010ea429/manuscript/v0.0.0/SEEK-supplement.pdf"
                 >Supplement</a
               ><a href="https://github.com/eotles/SEEK-release/blob/main/docs/v0.0.0-pipeline.md"
-                >Pipeline guide</a
-              >
+                >Pipeline guide</a>
+              <a href="https://github.com/eotles/SEEK-release/tree/main/source/src/seek/training">Training code</a>
+              <a href="https://github.com/eotles/SEEK-release/tree/main/source/src/seek/evaluation">Forecast evaluation code</a>
             </div>
           </div>
         </div>

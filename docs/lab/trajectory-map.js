@@ -3,6 +3,7 @@ import { decodeEvents, describeToken } from './decode.js';
 const SVG = 'http://www.w3.org/2000/svg';
 const HISTORY = 'history';
 const COLORS = ['#9ce7bd', '#88c8fc', '#ffac96'];
+const LAYOUT_KEY = 'seek.trajectory-map.layout.v1';
 let instance = 0;
 
 function svg(tag, attributes, content) {
@@ -340,7 +341,13 @@ export function createTrajectoryMap(host, { onSelectPath, geometry = null, looku
   panel.innerHTML = `
     <div class="traj-map-head"><div><h2 id="${id}-heading">Trajectory map</h2><p>Select a path and inspect what appears at each token position.</p></div>
       <label class="traj-observed"><input type="checkbox"> Show observed continuation</label></div>
-    <div class="traj-view-tools"><div class="traj-views" role="group" aria-label="Map layout"><button type="button" data-view="embedding">Token embeddings</button><button type="button" data-view="branches">Branch layout</button></div><span class="traj-view-meta"></span></div>
+    <div class="traj-view-tools">
+      <div class="traj-layout-label"><span id="${id}-layout">Map layout</span><span class="traj-view-meta" role="status"></span></div>
+      <div class="traj-views" role="group" aria-labelledby="${id}-layout">
+        <button type="button" data-view="branches" aria-labelledby="${id}-branches" aria-describedby="${id}-branches-help"><span id="${id}-branches">Branching paths</span><small id="${id}-branches-help">Trace where token sequences split.</small></button>
+        <button type="button" data-view="embedding" aria-labelledby="${id}-pca" aria-describedby="${id}-pca-help"><span id="${id}-pca">Embedding height (PCA)</span><small id="${id}-pca-help">Project each token’s learned vector onto one axis.</small></button>
+      </div>
+    </div>
     <div class="traj-plot" aria-hidden="true"></div><p class="traj-caption"></p>
     <div class="traj-legend" role="group" aria-label="Select a path to inspect"></div>
     <div class="traj-inspector"><div class="traj-readout" aria-live="polite" aria-atomic="true"><span class="traj-location"></span><strong class="traj-event-name"></strong><span class="traj-event-detail"></span></div>
@@ -361,7 +368,18 @@ export function createTrajectoryMap(host, { onSelectPath, geometry = null, looku
   const tokenSelect = find('.traj-token-select');
   const embedButton = find('[data-view=embedding]');
   const branchButton = find('[data-view=branches]');
-  let preferredView = 'embedding';
+  const page = host.ownerDocument.defaultView;
+  const params = new URLSearchParams(page.location.search);
+  let preferredView = 'branches';
+  // A shared example opens in its intended layout without changing the saved preference.
+  if (params.get('layout') === 'pca' || params.get('compare') === 'rejoin') {
+    preferredView = 'embedding';
+  } else if (params.get('layout') !== 'branches') {
+    try {
+      if (page.localStorage.getItem(LAYOUT_KEY) === 'embedding') preferredView = 'embedding';
+    } catch { /* Storage is optional, including in embedded previews. */ }
+  }
+  let geometryState = geometry ? 'ready' : 'loading';
   let selectedPosition = null;
   let lastTokenMenu = '';
   let lastComparison = '';
@@ -498,14 +516,16 @@ export function createTrajectoryMap(host, { onSelectPath, geometry = null, looku
   }
 
   function drawViewControls(embedding) {
-    embedButton.disabled = !geometry;
+    embedButton.disabled = geometryState === 'unavailable';
     embedButton.setAttribute('aria-pressed', String(embedding));
     branchButton.setAttribute('aria-pressed', String(!embedding));
     setReadout(
       '.traj-view-meta',
       embedding
         ? `PC1 · ${(100 * geometry.variance).toFixed(1)}% of embedding variance`
-        : 'Shared token prefixes',
+        : geometryState === 'unavailable'
+          ? 'PCA coordinates could not be loaded.'
+          : preferredView === 'embedding' ? 'Loading PCA coordinates. Showing branching paths for now.' : '',
     );
     setReadout(
       '.traj-caption',
@@ -629,7 +649,7 @@ export function createTrajectoryMap(host, { onSelectPath, geometry = null, looku
     const maxPos = nPrompt + Math.max(1, ...drawn.map((p) => p.ids.length));
     const x = (position) => left + ((right - left) * position) / maxPos;
     const boundary = x(nPrompt);
-    const chart = svg('svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, focusable: 'false' });
+    const chart = svg('svg', { viewBox: `0 0 ${w} ${h}`, width: w, height: h, focusable: 'false', 'data-layout': 'branches' });
     const label = (tx, ty, value, attrs = {}) =>
       chart.append(svg('text', { x: tx, y: ty, class: 'traj-svg-label', ...attrs }, value));
     label(left, 14, boundary - left < 44 ? 'INPUT' : w < 440 ? 'HISTORY' : 'SHARED HISTORY');
@@ -851,14 +871,13 @@ export function createTrajectoryMap(host, { onSelectPath, geometry = null, looku
     draw();
   }
 
-  embedButton.addEventListener('click', () => {
-    preferredView = 'embedding';
+  function chooseLayout(layout) {
+    preferredView = layout;
+    try { page.localStorage.setItem(LAYOUT_KEY, layout); } catch { /* Use this visit's choice. */ }
     draw();
-  });
-  branchButton.addEventListener('click', () => {
-    preferredView = 'branches';
-    draw();
-  });
+  }
+  embedButton.addEventListener('click', () => chooseLayout('embedding'));
+  branchButton.addEventListener('click', () => chooseLayout('branches'));
   tokenSelect.addEventListener('change', () => inspectToken(selectedKey, Number(tokenSelect.value)));
   for (const button of panel.querySelectorAll('[data-token-dir]')) {
     button.addEventListener('click', () =>
@@ -888,6 +907,7 @@ export function createTrajectoryMap(host, { onSelectPath, geometry = null, looku
     inspectToken,
     setGeometry(value) {
       geometry = value;
+      geometryState = value ? 'ready' : 'unavailable';
       lastComparison = '';
       draw();
     },

@@ -29,9 +29,9 @@ The interactive lab limits each continuation to 32 new tokens. Its first-token p
 
 ## Clinical labels and the trajectory map
 
-The default map plots the position of each token in the sequence against its score on the first principal component (PC1) of SEEK-T’s input embeddings. The build normalizes each embedding to unit length and fits the projection on all 1,207 vocabulary rows, checking their IDs against the release. All histories and continuations use the same scale. PC1 explains 16.45% of the variance. Identical IDs occupy the same height, and different IDs can project to similar heights. The inspector reports the full 256-dimensional cosine similarity between tokens at the same sequence position. These are input-token representations. They do not incorporate the preceding patient history.
+The map opens in **Branching paths** on a first visit and remembers an explicit layout choice on the same browser. The wellness comparison link opens in **Embedding height (PCA)**, which plots the position of each token in the sequence against its score on the first principal component (PC1) of SEEK-T’s input embeddings. The build normalizes each embedding to unit length and fits the projection on all 1,207 vocabulary rows, checking their IDs against the release. All histories and continuations use the same scale. PC1 explains 16.45% of the variance. Identical IDs occupy the same height, and different IDs can project to similar heights. The inspector reports the full 256-dimensional cosine similarity between tokens at the same sequence position. These are input-token representations. They do not incorporate the preceding patient history.
 
-In **Compare futures**, select two paths to jump to their first matching token after the split or their highest-cosine pair of different tokens at aligned positions. In **Branch layout**, paths separate at their first different token. A ring represents a decoded event, which can span several tokens. Both layouts also support live runs and the observed continuation from the simulated record.
+In **Compare futures**, select two paths to jump to their first matching token after the split or their highest-cosine pair of different tokens at aligned positions. In **Branching paths**, paths separate at their first different token. A ring represents a decoded event, which can span several tokens. Both layouts also support live runs and the observed continuation from the simulated record.
 
 The **Token dictionary** uses the released vocabulary, fitted measurement boundaries, and the cohort’s index of clinical codes. It supports lookup in both directions, links each observed clinical code to its token pieces, and shows ranges for each fitted test and unit. Bare result bins and shared code fragments need neighboring tokens for clinical interpretation.
 
@@ -52,3 +52,26 @@ Display names are local, so browsing a history does not send its codes to a term
 ## Reuse and attribution
 
 Page text and SEEK-authored synthetic data are available under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). `docs/lab/cases.json` contains excerpts of the v0.0.0 synthetic sample, the model vocabulary, and recorded outputs. It identifies the source revisions and the transformation. The code, weights and tokenizer use the [release software license](../LICENSE). The Instrument Sans and Spectral fonts retain their notices in `docs/assets/fonts/`.
+
+## Forecast experiments
+
+`experiments.html#population` combines post-discharge visit counts from 32 held-out synthetic patients. Each contributes one independent draw from their own trajectories with sufficient follow-up. Discrete convolution produces the distribution of cohort totals and the chance of exceeding a visitor-selected workload threshold. The observed comparison uses the same patients and window. Windows align to each discharge.
+
+`experiments.html#patient` uses the **same 32 SEEK-T draws per patient** across five event definitions. A draw has a known binary outcome if the event has already occurred, if follow-up covers the window, or if death precludes further events. The display identifies unresolved draws and shows how the estimate would change if every unresolved draw had the outcome or none did. The benchmark table further down the page reports a separate published evaluation on full held-out panels.
+
+To regenerate the static experiment data, use the CPU quickstart dependencies and the pinned SEEK-T model download described above. Run the following commands from this repository. The scripts verify input digests.
+
+```sh
+hf download eotles/SEEK-benchmark --repo-type dataset --revision c35602bae8b157ebc80a72067b80d502ff0927be \
+  --include 'panels/shared_future/ed_discharge/*.parquet' --local-dir downloads/SEEK-benchmark
+hf download eotles/SEEK-dataset --repo-type dataset --revision e70707c4d36dce21dd1c780c650ff627972010de \
+  --include 'data/held_out/0.parquet' --local-dir downloads/SEEK-dataset
+python scripts/pages/build_forecast_experiments.py --model downloads/SEEK-T \
+  --benchmark downloads/SEEK-benchmark --dataset downloads/SEEK-dataset
+hf download eotles/SEEK-figure-results --repo-type dataset --revision f15a003f47eba1876dea7c1d9d8aa6e159541eae \
+  --include 'figure-09-paired-comparisons.csv' --local-dir downloads/SEEK-figure-results
+python scripts/pages/build_forecast_benchmarks.py downloads/SEEK-figure-results/figure-09-paired-comparisons.csv
+node scripts/pages/check_forecast_experiments.mjs
+```
+
+The forecast data file records patient selection, model input lengths, source revisions and hashes, independent random seeds, event definitions, and follow-up per draw. Benchmark and MEDS excerpts are adapted from the v0.0.0 release by Erkin Ötleş and the SEEK contributors under CC BY 4.0.
