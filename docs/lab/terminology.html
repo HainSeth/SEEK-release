@@ -20,13 +20,20 @@
     td:first-child { white-space: nowrap; }
     .credit { color: var(--muted); font-size: .92rem; }
   </style>
-</head>
+  <script src="../navigation.js" defer></script>
+  </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap nav-row">
       <a class="brand" href="../"><img src="../assets/seek-mark.svg" width="36" height="36" alt=""><span>SEEK</span></a>
-      <nav aria-label="Main navigation"><a href="../">Overview</a><a href="../tutorial.html">Trajectory lab</a><a href="../experiments.html">Forecast experiments</a><a href="../#guides">Guides</a><a href="../#release">Release</a></nav>
+      <nav aria-label="Main navigation">
+          <a href="../overview.html">Overview</a>
+          <a href="../tutorial.html">Trajectory lab</a>
+          <a href="../experiments.html">Forecast experiments</a>
+          <a href="../#guides">Guides</a>
+          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="../#release">Release catalog</a><a href="../faq.html">FAQ</a><a href="../contribute.html">Use &amp; contribute</a><a href="../#references">Citation &amp; credits</a></div></details>
+        </nav>
       <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
     </div>
   </header>
@@ -194,6 +201,9 @@
       <p class="credit">This material contains content from LOINC (<a href="https://loinc.org/">http://loinc.org</a>). LOINC is copyright © Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and Codes (LOINC) Committee and is available at no cost under the license at <a href="https://loinc.org/license/">http://loinc.org/license</a>. LOINC® is a registered United States trademark of Regenstrief Institute, Inc.</p>
     </section>
   </main>
-  <footer class="site-footer"><div class="wrap"><span>SEEK · Synthetic EHR Event Kit</span><a href="../tutorial.html">Trajectory lab</a><a href="../experiments.html">Forecast experiments</a></div></footer>
+  <footer class="site-footer"><div class="wrap">
+        <span>SEEK · Synthetic EHR Event Kit</span>
+        <nav class="footer-nav" aria-label="Project resources"><a href="../overview.html">Overview</a><a href="../faq.html">FAQ</a><a href="../contribute.html">Contribute</a><a href="../#references">Citation &amp; credits</a></nav>
+      </div></footer>
 </body>
 </html>

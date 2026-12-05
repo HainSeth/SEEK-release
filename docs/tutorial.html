@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="./tutorial.css" />
     <link rel="stylesheet" href="./trajectory-map.css" />
     <script type="module" src="./tutorial.js"></script>
+    <script src="./navigation.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -23,8 +24,11 @@
           ><img src="./assets/seek-mark.svg" width="36" height="36" alt="" /><span>SEEK</span></a
         >
         <nav aria-label="Main navigation">
-          <a href="./">Overview</a><a href="./tutorial.html" aria-current="page">Trajectory lab</a
-          ><a href="./experiments.html">Forecast experiments</a><a href="./#guides">Guides</a><a href="./#release">Release</a>
+          <a href="./overview.html">Overview</a>
+          <a href="./tutorial.html" aria-current="page">Trajectory lab</a>
+          <a href="./experiments.html">Forecast experiments</a>
+          <a href="./#guides">Guides</a>
+          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#release">Release catalog</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Use &amp; contribute</a><a href="./#references">Citation &amp; credits</a></div></details>
         </nav>
         <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
       </div>
@@ -335,10 +339,9 @@
         Patient excerpts are adapted from SEEK v0.0.0 by Erkin Ötleş and the SEEK contributors.
       </p>
     </main>
-    <footer class="site-footer">
-      <div class="wrap">
-        <span>SEEK · Synthetic EHR Event Kit</span><a href="./#references">Citation &amp; credits</a>
-      </div>
-    </footer>
+    <footer class="site-footer"><div class="wrap">
+        <span>SEEK · Synthetic EHR Event Kit</span>
+        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">Overview</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
+      </div></footer>
   </body>
 </html>

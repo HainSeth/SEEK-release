@@ -9,7 +9,7 @@ let pendingPatientData;
 function mountPatientWhenVisible() {
   const panel = el('patient');
   if (!pendingPatientData || panel.hidden) return;
-  mountMultitask(panel, pendingPatientData);
+  mountMultitask(panel, pendingPatientData, new URLSearchParams(window.location.search).get('patient'));
   pendingPatientData = null;
 }
 

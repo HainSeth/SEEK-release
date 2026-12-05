@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="./site.css" />
     <link rel="stylesheet" href="./home.css" />
     <script type="module" src="./catalog.js"></script>
+    <script src="./navigation.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -28,8 +29,11 @@
           ><img src="./assets/seek-mark.svg" width="36" height="36" alt="" /><span>SEEK</span></a
         >
         <nav aria-label="Main navigation">
-          <a href="./" aria-current="page">Overview</a><a href="./tutorial.html">Trajectory lab</a
-          ><a href="./experiments.html">Forecast experiments</a><a href="#guides">Guides</a><a href="#release">Release</a>
+          <a href="./overview.html">Overview</a>
+          <a href="./tutorial.html">Trajectory lab</a>
+          <a href="./experiments.html">Forecast experiments</a>
+          <a href="./#guides">Guides</a>
+          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#release">Release catalog</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Use &amp; contribute</a><a href="./#references">Citation &amp; credits</a></div></details>
         </nav>
         <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
       </div>
@@ -42,10 +46,12 @@
             <h1 id="hero-title" class="hero-title">
               <span>One patient history.</span><em>Many futures.</em>
             </h1>
+            <p class="hero-purpose">SEEK is an open lab for understanding medical event foundation models.</p>
             <p class="hero-deck">
-              SEEK is an open lab for understanding medical event foundation models. We share synthetic histories,
-              model weights, and benchmarks so researchers can test new ways to build these models,
-              predict clinical events, and anticipate demand for care.
+              After a patient leaves the emergency department, their next visit might be a routine checkup
+              or another trip to the hospital. A medical event foundation model learns patterns in the order
+              and timing of visits, tests, and treatments. With SEEK, you can give the model a simulated
+              patient’s history, generate many possible futures, and count how often an outcome occurs.
             </p>
             <div class="hero-actions">
               <a class="action action-primary" href="./tutorial.html"
@@ -59,7 +65,7 @@
                   /></svg
                 >Open trajectory lab</a
               >
-              <a class="action action-subtle" href="./experiments.html">Explore forecast experiments</a
+              <a class="action action-subtle" href="./overview.html">How do these models work?</a
               >
             </div>
           </div>
@@ -87,8 +93,7 @@
               alt="One line marks the observed history. At the last observed event, three colored paths branch into possible continuations."
             />
             <figcaption>
-              Each path starts with the same record. Sampling the next token repeatedly produces one
-              possible future.
+              Each path starts with the same history. The dots mark events in three possible futures.
             </figcaption>
           </figure>
         </div>
@@ -406,7 +411,7 @@
           <details>
             <summary><strong>v0.1.0</strong> Population scale · planned</summary>
             <p>
-              The target is 118 million eligible synthetic patients, with 90% allocated to training and
+              The target is 118 million eligible synthetic adults, with 90% allocated to training and
               10% to held-out evaluation. Plans include a newly fitted tokenizer and at least one full
               training pass for each model size.
             </p>
@@ -434,22 +439,22 @@
               >BibTeX</a
             ><a href="https://github.com/eotles/SEEK-release/blob/main/source/docs/release/LICENSING.md"
               >Licenses and attribution</a
-            >
+            ><a href="./contribute.html#contributors">Meet the contributors</a>
           </div>
           <p class="credit">
             Developed independently using
-            <a href="https://github.com/synthetichealth/synthea">Synthea</a> and inspired by the
-            published <a href="https://arxiv.org/abs/2508.12104v3">Curiosity study</a>. Project page by
+            <a href="https://github.com/synthetichealth/synthea">Synthea</a>, with methodological inspiration from
+            <a href="https://doi.org/10.1038/s41746-024-01235-0">ETHOS</a> and the
+            <a href="https://arxiv.org/abs/2508.12104v3">Curiosity study</a>. Project page by
             Erkin Ötleş and the SEEK contributors, licensed under
             <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
           </p>
         </div>
       </section>
     </main>
-    <footer class="site-footer">
-      <div class="wrap">
-        <span>SEEK · Synthetic EHR Event Kit</span><a href="#references">Citation &amp; credits</a>
-      </div>
-    </footer>
+    <footer class="site-footer"><div class="wrap">
+        <span>SEEK · Synthetic EHR Event Kit</span>
+        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">Overview</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
+      </div></footer>
   </body>
 </html>

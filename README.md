@@ -6,7 +6,9 @@ For example, does changing how a model samples future events improve its estimat
 
 SEEK takes inspiration from [Epic's Curiosity model](https://www.epic.com/epic/post/curiosity-a-new-medical-intelligence-for-clinical-and-operational-insights/), trained on longitudinal health records contributed by organizations participating in [Cosmos](https://cosmos.epic.com). Access to Curiosity and its underlying clinical records is limited. With SEEK, independent teams can develop methods on a common synthetic cohort, then take the code and evaluation protocol back to their own health systems to test whether a finding carries over to clinical data.
 
-[Project page and interactive tutorial](https://eotles.github.io/SEEK-release/) · [Interactive guides](https://eotles.github.io/SEEK-release/#guides) · [Forecast experiments](https://eotles.github.io/SEEK-release/experiments.html) · [Run SEEK-T on a CPU](#run-seek-t-on-a-synthetic-patient) · [Explore the release](#v000-release-components) · [Read the study](#cite-the-v000-study)
+[Project website](https://eotles.github.io/SEEK-release/) · [How medical event foundation models work](https://eotles.github.io/SEEK-release/overview.html) · [FAQ](https://eotles.github.io/SEEK-release/faq.html) · [Use and contribute](https://eotles.github.io/SEEK-release/contribute.html)
+
+[Interactive guides](https://eotles.github.io/SEEK-release/#guides) · [Forecast experiments](https://eotles.github.io/SEEK-release/experiments.html) · [Run SEEK-T on a CPU](#run-seek-t-on-a-synthetic-patient) · [Explore the release](#v000-release-components) · [Read the study](#cite-the-v000-study)
 
 ## Run SEEK-T on a synthetic patient
 

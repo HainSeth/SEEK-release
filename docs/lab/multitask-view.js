@@ -65,7 +65,7 @@ function helpBlock(tasks) {
   return details;
 }
 
-export function mountMultitask(host, data) {
+export function mountMultitask(host, data, initialPatientId) {
   const { patients, horizons, tasks, classify } = data;
   const section = el('section', null, 'mt-workbench');
   section.setAttribute('aria-labelledby', 'mt-title');
@@ -81,7 +81,7 @@ export function mountMultitask(host, data) {
     return;
   }
 
-  let patient = patients[0];
+  let patient = patients.find(p => p.id === initialPatientId) ?? patients[0];
   let localSource = null;
   let horizon = horizons.includes(30) ? 30 : horizons[0];
 

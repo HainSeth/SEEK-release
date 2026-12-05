@@ -253,3 +253,30 @@ select {
   .repo-link { margin-left:auto; }
   .nav-row nav a[aria-current="page"]:after { bottom:-.15rem; }
 }
+
+/* The project menu and footer are shared by the lab and the reading pages. */
+.project-nav { position: relative; align-self: center; }
+.project-nav summary {
+  list-style: none; display: inline-flex; gap: .45rem; align-items: center;
+  cursor: pointer; color: #35454b; font-size: .923rem; font-weight: 560;
+}
+.project-nav summary::-webkit-details-marker { display: none; }
+.project-nav summary::after { content: ''; width: .38rem; height: .38rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-.1rem) rotate(45deg); }
+.project-nav[open] summary, .project-nav summary:hover, .project-nav:has([aria-current="page"]) summary { color: var(--teal); }
+.project-nav[open] summary::after { transform: translateY(.09rem) rotate(225deg); }
+.project-nav-links {
+  position: absolute; z-index: 12; top: calc(50% + 1.2rem); right: -.55rem;
+  width: max-content; min-width: 12rem; padding: .4rem; background: var(--paper);
+  border: 1px solid #bccac1; border-radius: .42rem; box-shadow: 0 .4rem 1.2rem #17322e1c;
+}
+.nav-row .project-nav-links a { padding: .4rem .7rem; border-radius: .18rem; font-size: .95rem; }
+.nav-row .project-nav-links a:hover, .nav-row .project-nav-links a:focus-visible { background: #e8eee7; }
+.nav-row .project-nav-links a[aria-current="page"] { background: #e8eee7; font-weight: 650; }
+.nav-row .project-nav-links a[aria-current="page"]::after { content: none; }
+.footer-nav { display: flex; flex-wrap: wrap; gap: .6rem 1.45rem; }
+@media (max-width: 49rem) {
+  .nav-row nav { position: relative; }
+  .project-nav { position: static; }
+  .project-nav-links { top: calc(100% + .35rem); right: 0; }
+  .project-nav summary { font-size: .875rem; }
+}

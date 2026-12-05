@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <meta name="description" content="Answers to common questions about SEEK’s synthetic patients, sampled futures, forecast estimates, and open research release.">
+  <title>Frequently asked questions · SEEK</title>
+  <link rel="icon" href="./assets/seek-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./reading.css">
+  <script src="./navigation.js" defer></script>
+  </head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"><div class="wrap nav-row">
+    <a class="brand" href="./" aria-label="SEEK home"><img src="./assets/seek-mark.svg" width="36" height="36" alt=""><span>SEEK</span></a>
+    <nav aria-label="Main navigation">
+          <a href="./overview.html">Overview</a>
+          <a href="./tutorial.html">Trajectory lab</a>
+          <a href="./experiments.html">Forecast experiments</a>
+          <a href="./#guides">Guides</a>
+          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#release">Release catalog</a><a href="./faq.html" aria-current="page">FAQ</a><a href="./contribute.html">Use &amp; contribute</a><a href="./#references">Citation &amp; credits</a></div></details>
+        </nav>
+    <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
+  </div></header>
+
+  <main id="main" class="reading-page wrap">
+    <header class="reading-hero">
+      <h1>Frequently asked questions</h1>
+      <p>How to read a synthetic patient’s record, interpret a model forecast, and use SEEK in your own research.</p>
+    </header>
+    <div class="reading-layout">
+      <nav class="reading-index" aria-label="Questions by topic">
+        <a href="#patients">Patients and records</a>
+        <a href="#trajectories">Reading a trajectory</a>
+        <a href="#forecasts">Interpreting forecasts</a>
+        <a href="#release">Using the release</a>
+      </nav>
+      <div class="reading-body">
+        <section id="patients" aria-labelledby="patients-title">
+          <h2 id="patients-title">Patients and records</h2>
+          <details class="faq-item" open>
+            <summary>Where do the patients come from?</summary>
+            <p>Synthea, an open-source simulator, generated the patient histories. SEEK aligned the events to standard clinical codes and organized them in time. The v0.0.0 cohort contains 114,775 simulated patients. When a figure says “observed,” it means the event appears in one of those synthetic records. <a href="./pipeline.html">Follow a record through the pipeline</a>.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What can we learn from simulated patients?</summary>
+            <p>Independent teams can test a change to a tokenizer, a training method, or a forecast on the same histories and held-out outcomes. The simulator shapes which diseases occur, how care unfolds, and what gets recorded. Applying a finding to real patients requires a separate evaluation on clinical data from the intended setting. <a href="./overview.html">Read the project overview</a>.</p>
+          </details>
+        </section>
+
+        <section id="trajectories" aria-labelledby="trajectories-title">
+          <h2 id="trajectories-title">Reading a trajectory</h2>
+          <details class="faq-item">
+            <summary>What does the model predict at each step?</summary>
+            <p>SEEK-T assigns a probability to each token that could follow the current history. A token can mark a visit, part of a diagnosis code, a lab result bin, or a gap in time. Sampling a token and appending it gives the model a new history for its next prediction. Repeating that process produces one possible continuation of the record. <a href="./generation.html">Choose the next token yourself</a>.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Why does one clinical event sometimes take several tokens?</summary>
+            <p>A measurement can use one token for the test and another for the value range. A diagnosis can span several code fragments. In the trajectory lab, stepping by event moves between decoded groups, while stepping by token shows the individual pieces. Search by token ID, clinical code, or name in the <a href="./tutorial.html#token-dictionary">token dictionary</a>.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What does it mean when two paths meet on the plot?</summary>
+            <p>The branching view shows where two sequences first diverge. In the embedding view, height is one coordinate of a token’s learned representation, and two different tokens can occupy nearly the same height. Select a position to compare the actual token IDs and their similarity across all 256 embedding dimensions. The horizontal axis counts tokens, so equal positions can fall on different clinical days. <a href="./tutorial.html?case=wellness&amp;compare=rejoin">Inspect two paths at the same position</a>.</p>
+          </details>
+        </section>
+
+        <section id="forecasts" aria-labelledby="forecasts-title">
+          <h2 id="forecasts-title">Interpreting forecasts</h2>
+          <details class="faq-item">
+            <summary>Whose risk is a percentage in the patient experiment?</summary>
+            <p>It summarizes SEEK-T’s sampled futures for one patient, one outcome, and one follow-up window. If 8 of 32 futures contain an ED return and all 32 have a known outcome, the estimate is 25%. The observed column shows what happened in that patient’s single synthetic record. One patient’s observed outcome cannot establish how well a 25% forecast is calibrated. <a href="./experiments.html#patient">Explore patient outcomes</a>.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What happens when a sampled future ends early?</summary>
+            <p>An event that has already occurred counts as present. If the event has not occurred, the draw needs enough follow-up to establish absence or a recorded death that precludes a later event. Otherwise the outcome is unresolved. The patient view shows the number of known draws. The workload view counts visits using draws that cover the chosen window. <a href="./experiments.html#methods">Read the forecast methods</a>.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What does the cohort workload chart count?</summary>
+            <p>Choose a service and a follow-up window. Imagine choosing one future for each patient and adding up all their visits, including repeat visits. The chart gives the probability of each possible cohort total under independent sampling across patients. Each patient’s clock starts at their own ED discharge. Turn on capacity planning to see the chance that the total exceeds a chosen number of slots. <a href="./experiments.html#population">Explore the workload distribution</a>.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can I use a changed token to estimate a treatment effect?</summary>
+            <p>No. Choosing a medication token changes what the model sees in the record. The next prediction reflects patterns it learned, including which patients tend to receive that medication. Estimating what would happen if a clinician gave or withheld treatment requires a causal study design and assumptions about how treatment was assigned.</p>
+          </details>
+        </section>
+
+        <section id="release" aria-labelledby="release-title">
+          <h2 id="release-title">Using the release</h2>
+          <details class="faq-item">
+            <summary>Which example should I try first?</summary>
+            <p>To see what the model reads, follow one emergency visit in the <a href="./tutorial.html">trajectory lab</a>. To explore a clinical or operations question, use the <a href="./experiments.html">forecast experiments</a>. If you plan to train or evaluate a model, the <a href="./pipeline.html">pipeline guide</a> shows the inputs, code, and outputs for each stage.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Which examples run live? Do I need a GPU?</summary>
+            <p>The trajectory lab opens with recorded SEEK-T runs you can replay immediately. The generation guide also includes precomputed probabilities for its first five choices. When you request live generation, the browser loads the 26.4 MB SEEK-T checkpoint, checks its checksum, and computes each next prediction on your device. The release also includes a CPU example for Python. <a href="https://github.com/eotles/SEEK-release#run-seek-t-on-a-synthetic-patient">Run the CPU quickstart</a>.</p>
+          </details>
+          <details class="faq-item">
+            <summary>How can I compare my method with SEEK?</summary>
+            <p>Start with the released checkpoint, a frozen held-out panel, and an outcome definition. For example, change how you sample future events while keeping the patient histories, forecast horizon, and number of draws fixed. Compare both methods against the same observed outcomes. The release includes benchmark cases, task-specific comparator code, and published metrics. <a href="./pipeline.html#inventory">Find the research artifacts</a> or <a href="./contribute.html">explore ways to contribute</a>.</p>
+          </details>
+          <details class="faq-item">
+            <summary>What can I reuse, and how should I credit it?</summary>
+            <p>SEEK code, model weights, and the fitted tokenizer use Apache 2.0. SEEK-authored synthetic data, benchmark data, and documentation use CC BY 4.0. Third-party terminology and mapping resources retain their own terms. Credit Erkin Ötleş and the SEEK contributors, identify the release version and source, and describe your modifications. <a href="https://github.com/eotles/SEEK-release/blob/main/source/docs/release/LICENSING.md">Component licenses and attribution</a> · <a href="./#references">Study citation</a>.</p>
+          </details>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer"><div class="wrap">
+        <span>SEEK · Synthetic EHR Event Kit</span>
+        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">Overview</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
+      </div></footer>
+</body>
+</html>

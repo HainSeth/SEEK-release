@@ -60,12 +60,20 @@
   color: #ade6c6;
   font-weight: 400;
 }
+.hero-purpose {
+  margin: 1.35rem 0 .55rem;
+  max-width: 33em;
+  color: #eff6e9;
+  font-size: clamp(1.12rem, 1.55vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.43;
+}
 .hero-deck {
   font-size: clamp(1.05rem, 1.35vw, 1.19rem);
   line-height: 1.55;
   color: #d7e5e2;
   max-width: 33em;
-  margin: 1.48rem 0 1.85rem;
+  margin: .65rem 0 1.5rem;
 }
 .hero-actions {
   display: flex;
