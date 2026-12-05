@@ -27,7 +27,7 @@ export function prepareForecasts(raw) {
   const patients = raw.patients.map(patient => {
     if (patient.draws.length !== raw.drawsPerPatient) throw new Error('Unexpected number of draws');
     return {
-      id: patient.id, label: patient.label, history: patient.context,
+      id: patient.id, sourceCaseId: patient.sourceCaseId, label: patient.label, history: patient.context,
       promptLength: patient.inputTokens, runs: patient.draws.map(validatePath),
       observed: validatePath(patient.observed),
     };

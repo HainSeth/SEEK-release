@@ -1,3 +1,5 @@
+import { patientProfiles } from './patient-profiles.js';
+
 // Per-patient estimates use the same saved trajectories for every task.
 function el(tag, text, className) {
   const element = document.createElement(tag);
@@ -48,7 +50,8 @@ function percent(numerator, denominator) {
 
 function helpBlock(tasks) {
   const details = el('details');
-  details.append(el('summary', 'Outcome definitions and denominators'));
+  details.append(el('summary', 'Patient histories, outcome definitions and denominators'));
+  details.append(el('p', 'Age is calculated from the synthetic birth and discharge dates. Visit descriptions use records linked to that ED encounter through discharge. Earlier conditions come from entries dated before the encounter began. SEEK-T received up to 1,024 recent tokens from the patient’s history.'));
   details.append(el('p', 'Each outcome is counted once per trajectory. A visit, an A1c measurement, and a diagnosis can all occur in the same future. The study uses event order and elapsed-time tokens to estimate when a generated event occurs.'));
   const defs = el('ul', null, 'mt-definitions');
   for (const task of tasks) {
@@ -83,10 +86,19 @@ export function mountMultitask(host, data) {
   let scored = [];
 
   const controls = el('div', null, 'mt-control-bar');
-  const patientControl = selectControl('Synthetic patient', patients.map(p => [p.id, p.label]), patient.id);
+  function profileAge(profile) {
+    const years = profile.age.match(/^(\d+) years?$/);
+    return years ? 'Age ' + years[1] : 'Age ' + profile.age;
+  }
+
+  const choices = patients.map(p => {
+    const profile = patientProfiles[p.sourceCaseId];
+    return [p.id, profile ? [p.label, profile.title, profileAge(profile)].join(' · ') : p.label];
+  });
+  const patientControl = selectControl('Synthetic patient', choices, patient.id);
   const horizonControl = selectControl('Prediction horizon', horizons.map(h => [h, h + ' days']), horizon);
   controls.append(patientControl.label, horizonControl.label);
-  const caseNote = el('p', '', 'mt-case-note');
+  const caseNote = el('div', '', 'mt-case-note');
   section.append(controls, caseNote);
 
   const panel = el('div', null, 'mt-table-wrap');
@@ -157,7 +169,14 @@ export function mountMultitask(host, data) {
       option.textContent = `Draw ${i + 1} of ${n} · ${hits} ${hits === 1 ? 'outcome' : 'outcomes'} present`;
     });
     let anyUnknown = false;
-    caseNote.textContent = patient.history || '';
+    const profile = patientProfiles[patient.sourceCaseId];
+    caseNote.replaceChildren();
+    if (profile) {
+      caseNote.append(el('h3', profile.title, 'mt-profile-title'),
+        el('p', profileAge(profile) + ' at discharge · ' + profile.month, 'mt-profile-meta'),
+        el('p', profile.summary, 'mt-profile-story'));
+    }
+    if (patient.history) caseNote.append(el('p', patient.history, 'mt-profile-counts'));
     caption.textContent = patient.label + ', ' + horizon + '-day outcomes across ' + n + ' SEEK-T draws.';
     tbody.replaceChildren();
     for (const { task, runs, observed } of scored) {

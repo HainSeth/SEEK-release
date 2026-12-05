@@ -34,6 +34,7 @@ function workloadCohort(data, key, days) {
   const cohort = matched.length ? matched : forecastable;
   return {
     size: cohort.length,
+    patientCounts: cohort.map(patient => patient.counts),
     pmf: sumDistribution(cohort.map(patient => patient.counts)),
     observed: matched.length ? matched.reduce((sum, patient) => sum + patient.observed, 0) : null,
     eligibleDraws: cohort.reduce((sum, patient) => sum + patient.counts.length, 0),
@@ -66,21 +67,22 @@ function svgElement(tag, attributes, text) {
 
 // Use equal-width count bins at smaller widths. A bin crossing the limit is
 // stacked with its exact within-limit and over-limit probability masses.
-function distributionChart(container, cohort, limit, unit) {
+function distributionChart(container, cohort, limit, unit, example) {
   const { pmf, observed } = cohort;
   const width = Math.max(240, Math.round(container.getBoundingClientRect().width) || 640);
-  const height = 225;
-  const plot = { left:44, right:width - 14, top:31, bottom:181 };
+  const height = 250;
+  const plot = { left:44, right:width - 14, top:49, bottom:204 };
   const domainEnd = Math.max(pmf.length - 1, observed ?? 0, 1);
   const binsWanted = Math.max(6, Math.floor((plot.right - plot.left) / 13));
   const step = Math.max(1, Math.ceil((domainEnd + 1) / binsWanted));
   const bins = Array.from({length:Math.ceil((domainEnd + 1) / step)}, (_, i) => ({start:i * step, within:0, over:0}));
   pmf.forEach((chance, count) => {
-    bins[Math.floor(count / step)][count > limit ? 'over' : 'within'] += chance;
+    bins[Math.floor(count / step)][limit !== null && count > limit ? 'over' : 'within'] += chance;
   });
   const maxMass = Math.max(...bins.map(bin => bin.within + bin.over));
   const ceiling = Math.min(1, Math.ceil(maxMass * 20) / 20 || 1);
   const chart = svgElement('svg', {viewBox:`0 0 ${width} ${height}`, role:'img', 'aria-label':`Distribution of total ${unit}. ${observed === null ? 'Observed workload unavailable.' : `Observed total ${observed}.`} Exact model probabilities are in the table below.`});
+  chart.append(svgElement('text', {x:plot.left, y:15, class:'pop-axis-title'}, 'Model probability'));
   const x = count => plot.left + (count + 0.5) * (plot.right - plot.left) / (bins.length * step);
   const y = p => plot.bottom - p * (plot.bottom - plot.top) / ceiling;
   for (const tick of [0, ceiling / 2, ceiling]) {
@@ -114,36 +116,62 @@ function distributionChart(container, cohort, limit, unit) {
   }
   chart.append(svgElement('text', {x:(plot.left + plot.right) / 2, y:height - 5, 'text-anchor':'middle', class:'pop-axis-title'}, `Total ${unit} across the cohort`));
   container.replaceChildren(chart);
+  const peak = bins.reduce((best, bin) => bin.within + bin.over > best.within + best.over ? bin : best);
+  const end = Math.min(domainEnd, peak.start + step - 1);
+  const exampleRange = end === peak.start ? peak.start : `${peak.start}–${end}`;
+  const exampleUnit = end === peak.start ? unitFor(end, unit) : unit;
+  const binNote = step > 1 ? `Each bar groups up to ${step} neighboring counts. ` : '';
+  example.textContent = `${binNote}For example, the model assigns a ${percent(peak.within + peak.over)} probability to a cohort total of ${exampleRange} ${exampleUnit}.`;
+}
+
+function unitFor(count, unit) {
+  return count === 1 ? unit.replace(/s$/, '') : unit;
 }
 
 export function mountPopulation(host, data) {
   host.classList.add('pop-view');
   host.innerHTML = `
-    <header class="pop-header"><h2>How many visits might this cohort generate?</h2>
-      <p>Start each patient’s clock at their emergency department discharge. Choose a service and a follow-up window to see how often the cohort’s total workload exceeds a planning threshold.</p></header>
+    <header class="pop-header"><h2>How many visits follow discharge?</h2>
+      <p>Start with a group of patients leaving the emergency department. SEEK-T gives each person several possible futures. Choose which encounters to count and how long to follow each patient after discharge.</p></header>
     <div class="pop-controls">
-      <label>Workload<select data-control="workload"></select></label>
+      <label>Encounter type<select data-control="workload"></select></label>
       <label>Follow-up after discharge<select data-control="horizon"></select></label>
-      <div class="pop-limit-control"><label>Planning threshold<input data-control="limit" type="number" min="0" step="1" inputmode="numeric"></label>
-        <input type="range" data-control="slider" min="0" step="1" aria-label="Adjust planning threshold"></div>
     </div>
     <p class="pop-metric-note"></p>
     <p class="pop-empty" hidden></p>
     <div class="pop-results" hidden>
       <div class="pop-result-grid">
-        <figure class="pop-figure"><figcaption>Distribution of cohort workload</figcaption>
+        <figure class="pop-figure"><figcaption>Distribution of total future encounters</figcaption>
+          <p class="pop-chart-intro"></p>
           <div class="pop-chart"></div>
-          <div class="pop-legend"><span>At or below threshold</span><span>Above threshold</span></div>
+          <div class="pop-legend"><span class="pop-key-model">Model probability</span><span class="pop-key-over" hidden>Above threshold</span><span class="pop-key-observed">Observed total</span></div>
+          <p class="pop-chart-example"></p>
         </figure>
         <div class="pop-summary" role="status" aria-live="polite" aria-atomic="true">
-          <h3>Chance of exceeding the threshold</h3><strong class="pop-probability"></strong>
-          <p class="pop-over-label"></p>
-          <dl><div><dt>Model mean</dt><dd data-value="mean"></dd></div><div><dt>Middle 90% of model totals</dt><dd data-value="interval"></dd></div><div><dt>Observed total</dt><dd data-value="observed"></dd></div></dl>
+          <h3>Average model total</h3>
+          <p class="pop-headline"><strong data-value="mean"></strong> <span class="pop-unit"></span></p>
+          <dl><div><dt>Middle 90% of model totals</dt><dd data-value="interval"></dd></div><div><dt>Observed in the synthetic records</dt><dd data-value="observed"></dd></div></dl>
+          <p class="pop-compare-note"></p>
         </div>
       </div>
       <p class="pop-coverage"></p>
-      <details class="pop-method"><summary>How the cohort totals are calculated</summary><p class="pop-method-text"></p></details>
-      <details class="pop-table"><summary>Probabilities by total workload</summary>
+      <details class="pop-walk"><summary>Walk through one possible cohort total</summary><div class="pop-walk-content">
+        <p class="pop-sampling-note"></p>
+        <div class="pop-example-table"><table><caption>Patients grouped by their encounter count in this example</caption><thead><tr><th scope="col">Encounters per patient</th><th scope="col">Patients</th><th scope="col">Encounters contributed</th></tr></thead><tbody></tbody></table></div>
+        <p class="pop-draw-total" role="status"></p>
+        <button type="button" class="pop-redraw">Draw another example</button>
+      </div></details>
+      <section class="pop-planning" aria-labelledby="pop-planning-label">
+        <label class="pop-planning-toggle" id="pop-planning-label"><input data-control="planning" type="checkbox" role="switch" aria-controls="pop-planning-options"> Explore capacity planning</label>
+        <p class="pop-planning-note">Set a limit and see how often the cohort’s demand would exceed it.</p>
+        <div class="pop-planning-body" id="pop-planning-options" hidden>
+          <div class="pop-limit-control"><label>Planning threshold<input data-control="limit" type="number" min="0" step="1" inputmode="numeric"></label>
+            <input type="range" data-control="slider" min="0" step="1" aria-label="Adjust planning threshold"></div>
+          <p class="pop-tail" role="status" aria-live="polite"><strong class="pop-probability"></strong> <span class="pop-over-label"></span></p>
+        </div>
+      </section>
+      <details class="pop-method"><summary>How the distribution is calculated</summary><p class="pop-method-text"></p></details>
+      <details class="pop-table"><summary>Probabilities by total encounter count</summary>
         <div class="pop-table-wrap"><table><thead><tr><th scope="col">Total</th><th scope="col">Model probability</th></tr></thead><tbody></tbody></table></div>
       </details>
     </div>`;
@@ -152,20 +180,58 @@ export function mountPopulation(host, data) {
   const horizon = query('[data-control="horizon"]');
   const limitInput = query('[data-control="limit"]');
   const slider = query('[data-control="slider"]');
+  const planning = query('[data-control="planning"]');
+  const walkthrough = query('.pop-walk');
   const limits = new Map();
   let metric;
   let days;
   let cohort;
   let limit = 0;
 
+  let drawnWidth = 0;
+  function drawChart() {
+    drawnWidth = Math.round(query('.pop-chart').getBoundingClientRect().width);
+    distributionChart(query('.pop-chart'), cohort, planning.checked ? limit : null, metric.unit || 'events', query('.pop-chart-example'));
+  }
+
   function renderLimit() {
     const unit = metric.unit || 'events';
     const over = cohort.pmf.reduce((sum, chance, count) => sum + (count > limit ? chance : 0), 0);
-    slider.setAttribute('aria-valuetext', `${limit} ${unit}`);
+    slider.setAttribute('aria-valuetext', `${limit} ${unitFor(limit, unit)}`);
     query('.pop-probability').textContent = percent(over);
-    const thresholdUnit = limit === 1 ? unit.replace(/s$/, '') : unit;
-    query('.pop-over-label').textContent = `Model probability above a threshold of ${limit} ${thresholdUnit} across the cohort in ${days} days.`;
-    distributionChart(query('.pop-chart'), cohort, limit, unit);
+    query('.pop-over-label').textContent = `chance of more than ${limit} ${unitFor(limit, unit)} across the cohort in ${days} days.`;
+    query('.pop-planning-body').hidden = !planning.checked;
+    query('.pop-key-model').textContent = planning.checked ? 'At or below threshold' : 'Model probability';
+    query('.pop-key-over').hidden = !planning.checked;
+    drawChart();
+  }
+
+  function drawExample() {
+    if (!walkthrough.open || !cohort?.size) return;
+    const frequency = new Map();
+    let total = 0;
+    for (const counts of cohort.patientCounts) {
+      const count = counts[Math.floor(Math.random() * counts.length)];
+      frequency.set(count, (frequency.get(count) || 0) + 1);
+      total += count;
+    }
+    const body = query('.pop-example-table tbody');
+    const rows = Array.from(frequency).sort(([left], [right]) => left - right).map(([count, people]) => {
+      const row = document.createElement('tr');
+      const label = document.createElement('th');
+      label.scope = 'row';
+      label.textContent = count;
+      row.append(label);
+      for (const value of [people, people * count]) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.append(cell);
+      }
+      return row;
+    });
+    body.replaceChildren(...rows);
+    const unit = metric.unit || 'events';
+    query('.pop-draw-total').textContent = `This combination gives ${total} ${unitFor(total, unit)} across ${cohort.size} patients. The chart shows how much probability each possible total receives across all combinations.`;
   }
 
   function renderCohort() {
@@ -187,11 +253,19 @@ export function mountPopulation(host, data) {
     slider.max = Math.max(1, cohort.pmf.length - 1, cohort.observed ?? 0, limit);
     slider.value = limit;
     query('[data-value="mean"]').textContent = mean.toFixed(1);
-    query('[data-value="interval"]').textContent = `${quantile(cohort.pmf, 0.05)}–${quantile(cohort.pmf, 0.95)}`;
+    const low = quantile(cohort.pmf, 0.05);
+    const high = quantile(cohort.pmf, 0.95);
+    query('[data-value="interval"]').textContent = low === high ? low : `${low}–${high}`;
+    query('.pop-unit').textContent = unit;
+    query('.pop-chart-intro').textContent = `A cohort total adds together the ${unit} in one possible future for each patient. Taller bars mark more likely totals across these ${cohort.size} patients within ${days} days of discharge.`;
+    query('.pop-sampling-note').textContent = `Draw one eligible SEEK-T continuation for each of the ${cohort.size} patients. Count ${unit} in each person’s first ${days} days, then add those counts.`;
+    query('.pop-key-observed').hidden = cohort.observed === null;
+    const position = cohort.observed < low ? 'below' : cohort.observed > high ? 'above' : 'within';
+    query('.pop-compare-note').textContent = cohort.observed === null ? 'Observed follow-up is unavailable for these patients.' : `The dashed line marks the recorded total. It falls ${position} the model’s middle 90% range.`;
     query('[data-value="observed"]').textContent = cohort.observed === null ? 'Unavailable' : cohort.observed;
     query('.pop-coverage').textContent = `${cohort.size} of ${data.patients.length} patients included. ${cohort.eligibleDraws.toLocaleString('en')} of ${cohort.totalDraws.toLocaleString('en')} model continuations for these patients cover ${days} days.`;
     const matching = cohort.observed === null ? 'Observed follow-up is unavailable for this comparison.' : 'The observed total counts the same event for the same patients over the same follow-up window.';
-    query('.pop-method-text').textContent = `Each patient contributes one of their model continuations that covers ${days} days. Each eligible continuation for that patient has equal weight. Changing the follow-up window can change which paths qualify. The distribution combines all possible totals under independent sampling across patients. The starting threshold is the model mean rounded to a whole number. Repeated visits within a trajectory contribute separately. ${matching} Each patient’s window starts at their own discharge. Model event times approximate the elapsed time encoded by the model’s time tokens.`;
+    query('.pop-method-text').textContent = `Each patient contributes one of their model continuations that covers ${days} days. Each eligible continuation for that patient has equal weight. Changing the follow-up window can change which paths qualify. The distribution combines all possible totals under independent sampling across patients. Repeated visits within a trajectory contribute separately. ${matching} Each patient’s window starts at their own discharge. Model event times approximate the elapsed time encoded by the model’s time tokens.`;
     const rows = [];
     const largestTotal = Math.max(cohort.observed ?? 0, cohort.pmf.length - 1);
     for (let count = 0; count <= largestTotal; count++) {
@@ -209,11 +283,15 @@ export function mountPopulation(host, data) {
     query('.pop-table th').textContent = `Total ${unit}`;
     query('.pop-table tbody').replaceChildren(...rows);
     renderLimit();
+    drawExample();
   }
 
   service.replaceChildren(...data.workloads.map(item => new Option(item.label, item.key)));
   horizon.replaceChildren(...data.horizons.map(day => new Option(`${day} days`, String(day))));
   if (data.horizons.includes(30)) horizon.value = '30';
+  planning.addEventListener('change', renderLimit);
+  walkthrough.addEventListener('toggle', drawExample);
+  query('.pop-redraw').addEventListener('click', drawExample);
   service.addEventListener('change', renderCohort);
   horizon.addEventListener('change', renderCohort);
   function changeLimit(event) {
@@ -230,9 +308,16 @@ export function mountPopulation(host, data) {
   slider.addEventListener('input', changeLimit);
   limitInput.addEventListener('change', () => { limitInput.value = limit; });
   renderCohort();
-  const resize = new ResizeObserver(() => {
-    if (cohort?.size) distributionChart(query('.pop-chart'), cohort, limit, metric.unit || 'events');
+  let repaint;
+  const resize = new ResizeObserver(([entry]) => {
+    const width = Math.round(entry.contentRect.width);
+    if (!cohort?.size || !width || width === drawnWidth) return;
+    cancelAnimationFrame(repaint);
+    repaint = requestAnimationFrame(drawChart);
   });
   resize.observe(query('.pop-chart'));
-  return () => resize.disconnect();
+  return () => {
+    resize.disconnect();
+    if (repaint) cancelAnimationFrame(repaint);
+  };
 }

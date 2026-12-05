@@ -29,7 +29,7 @@
         >
         <nav aria-label="Main navigation">
           <a href="./" aria-current="page">Overview</a><a href="./tutorial.html">Trajectory lab</a
-          ><a href="./experiments.html">Forecast experiments</a><a href="#release">Release</a>
+          ><a href="./experiments.html">Forecast experiments</a><a href="#guides">Guides</a><a href="#release">Release</a>
         </nav>
         <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
       </div>
@@ -122,6 +122,23 @@
           <a href="./experiments.html#population"><span>Across a population</span><strong>How many visits should we plan for?</strong><small>Explore workload and capacity</small></a>
           <a href="./experiments.html#patient"><span>For one patient</span><strong>Which events might happen next?</strong><small>Compare several outcome estimates</small></a>
         </div>
+      </section>
+      <section class="wrap guides-home" id="guides" aria-labelledby="guides-title">
+        <div><p class="eyebrow">Interactive guides</p><h2 class="section-title" id="guides-title">How SEEK works</h2></div>
+        <ul class="guide-list">
+          <li><a href="./pipeline.html">
+            <svg viewBox="0 0 56 48" aria-hidden="true"><path d="M13 8v32m0-24h13m-13 8h23m-23 8h16"/><g><circle cx="13" cy="8" r="3"/><circle cx="13" cy="24" r="3"/><circle cx="13" cy="40" r="3"/></g></svg>
+            <span><strong>Follow the release pipeline</strong><small>Trace a synthetic record from simulation through training and evaluation. Find the code and artifacts at each stage.</small></span>
+          </a></li>
+          <li><a href="./generation.html">
+            <svg viewBox="0 0 56 48" aria-hidden="true"><path d="M5 24h13c9 0 12-14 22-14h10M18 24h32M18 24c9 0 12 14 22 14h10"/><g><circle cx="18" cy="24" r="3"/><circle cx="43" cy="10" r="3"/><circle cx="43" cy="38" r="3"/></g></svg>
+            <span><strong>Choose the next token</strong><small>Step into the sampling loop. Make a choice and see how it changes the probabilities for the rest of the trajectory.</small></span>
+          </a></li>
+          <li><a href="./model.html">
+            <svg viewBox="0 0 56 48" aria-hidden="true"><path d="M8 14l20-8 20 8-20 8zM8 23l20 8 20-8M8 32l20 8 20-8"/></svg>
+            <span><strong>Look inside SEEK-T</strong><small>Inspect a real forward pass through the transformer. Explore how each layer represents a token in its patient history.</small></span>
+          </a></li>
+        </ul>
       </section>
       <section class="wrap content-section" id="release" aria-labelledby="catalog-title">
         <div class="release-heading" id="model">

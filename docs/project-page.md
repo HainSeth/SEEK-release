@@ -31,7 +31,7 @@ The interactive lab limits each continuation to 32 new tokens. Its first-token p
 
 The map opens in **Branching paths** on a first visit and remembers an explicit layout choice on the same browser. The wellness comparison link opens in **Embedding height (PCA)**, which plots the position of each token in the sequence against its score on the first principal component (PC1) of SEEK-T’s input embeddings. The build normalizes each embedding to unit length and fits the projection on all 1,207 vocabulary rows, checking their IDs against the release. All histories and continuations use the same scale. PC1 explains 16.45% of the variance. Identical IDs occupy the same height, and different IDs can project to similar heights. The inspector reports the full 256-dimensional cosine similarity between tokens at the same sequence position. These are input-token representations. They do not incorporate the preceding patient history.
 
-In **Compare futures**, select two paths to jump to their first matching token after the split or their highest-cosine pair of different tokens at aligned positions. In **Branching paths**, paths separate at their first different token. A ring represents a decoded event, which can span several tokens. Both layouts also support live runs and the observed continuation from the simulated record.
+In **Compare futures**, select two paths to jump to their first matching token after the split or their highest-cosine pair of different tokens at aligned positions. In **Branching paths**, paths separate at their first different token. A ring represents a decoded event group, which can span several raw tokens. Choosing a group selects its first visible token. Moving by individual token updates the group and the same-position comparison for every displayed path. Both layouts also support live runs and the observed continuation from the simulated record.
 
 The **Token dictionary** uses the released vocabulary, fitted measurement boundaries, and the cohort’s index of clinical codes. It supports lookup in both directions, links each observed clinical code to its token pieces, and shows ranges for each fitted test and unit. Bare result bins and shared code fragments need neighboring tokens for clinical interpretation.
 
@@ -55,7 +55,7 @@ Page text and SEEK-authored synthetic data are available under [CC BY 4.0](https
 
 ## Forecast experiments
 
-`experiments.html#population` combines post-discharge visit counts from 32 held-out synthetic patients. Each contributes one independent draw from their own trajectories with sufficient follow-up. Discrete convolution produces the distribution of cohort totals and the chance of exceeding a visitor-selected workload threshold. The observed comparison uses the same patients and window. Windows align to each discharge.
+`experiments.html#population` combines post-discharge visit counts from 32 held-out synthetic patients. Each contributes one independent draw from their own trajectories with sufficient follow-up. Discrete convolution produces the distribution of cohort totals and the chance of exceeding a visitor-selected workload threshold. The chart opens with the probability distribution of total encounters. Visitors can walk through one possible cohort total and enable capacity planning to set a threshold. The observed comparison uses the same patients and window. Windows align to each discharge.
 
 `experiments.html#patient` uses the **same 32 SEEK-T draws per patient** across five event definitions. A draw has a known binary outcome if the event has already occurred, if follow-up covers the window, or if death precludes further events. The display identifies unresolved draws and shows how the estimate would change if every unresolved draw had the outcome or none did. The benchmark table further down the page reports a separate published evaluation on full held-out panels.
 
@@ -75,3 +75,22 @@ node scripts/pages/check_forecast_experiments.mjs
 ```
 
 The forecast data file records patient selection, model input lengths, source revisions and hashes, independent random seeds, event definitions, and follow-up per draw. Benchmark and MEDS excerpts are adapted from the v0.0.0 release by Erkin Ötleş and the SEEK contributors under CC BY 4.0.
+
+## Interactive guides
+
+The [pipeline walkthrough](pipeline.html) follows six stages from Synthea records to held-out evaluation. Its final resource map links to the release inputs, code and outputs.
+
+In the [generation guide](generation.html), the visitor can choose or sample one of three tokens, append it, and revisit a choice. Each branch uses the released checkpoint’s full-vocabulary probabilities for that exact prefix. The guided draw samples among the three displayed alternatives at temperature 0.8. The guide covers five new tokens for each starting history.
+
+[Inside SEEK-T](model.html) displays attention weights, contextual representations and next-token predictions captured from the released checkpoint for the three tutorial prefixes. All three guides run from static assets. To regenerate the two model-based guides after following the CPU quickstart, run these commands from the repository root.
+
+```sh
+python scripts/pages/build_generation_paths.py --model downloads/SEEK-T --sample downloads/sample
+python scripts/pages/build_model_inspector.py --model downloads/SEEK-T
+```
+
+The forecast patient descriptions use observed history through the index ED discharge. Rebuild the profiles with the pinned benchmark and MEDS downloads used for the forecast experiments.
+
+```sh
+python scripts/pages/build_patient_profiles.py --benchmark downloads/SEEK-benchmark --dataset downloads/SEEK-dataset
+```

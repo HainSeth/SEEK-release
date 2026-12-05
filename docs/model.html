@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf9f5">
+  <meta name="description" content="Explore the actual attention weights, hidden states and next-token probabilities of SEEK-T on three synthetic patient histories.">
+  <title>Inside SEEK-T · SEEK</title>
+  <link rel="icon" href="./assets/seek-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./model.css">
+  <script type="module" src="./lab/model-view.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="wrap nav-row">
+  <a class="brand" href="./" aria-label="SEEK home"><img src="./assets/seek-mark.svg" width="36" height="36" alt=""><span>SEEK</span></a>
+  <nav aria-label="Main navigation"><a href="./">Overview</a><a href="./tutorial.html">Trajectory lab</a><a href="./experiments.html">Forecast experiments</a><a href="./#guides" aria-current="location">Guides</a><a href="./#release">Release</a></nav>
+  <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
+</div></header>
+<main class="wrap model-main" id="main">
+  <header class="model-title">
+    <div><h1>Inside SEEK-T<span>.</span></h1>
+      <p>Follow one token through a medical event transformer. See which earlier positions a head attends to, how the token’s representation changes, and what the model predicts next.</p>
+    </div>
+    <dl><div><dt>Parameters</dt><dd>6.6 million</dd></div><div><dt>Decoder blocks</dt><dd>6</dd></div><div><dt>Context window</dt><dd>8,192 tokens</dd></div></dl>
+  </header>
+  <p id="model-status" role="status">Loading recorded forward passes…</p>
+  <noscript><p>Enable JavaScript to inspect a forward pass. The architecture and data sources are described below.</p></noscript>
+  <section id="inspector" hidden aria-labelledby="inspector-title">
+    <div class="model-bar">
+      <div><h2 id="inspector-title">Forward pass</h2><p>Recorded from the v0.0.0 checkpoint.</p></div>
+      <label>Synthetic history<select id="history"></select></label>
+      <label>Token position<select id="position"></select></label>
+    </div>
+    <div class="model-shell">
+      <aside class="model-route" aria-label="SEEK-T architecture">
+        <h3>Model path</h3>
+        <div class="route-stage">Token embedding<small>1,207 IDs × 256 dimensions</small></div>
+        <div class="route-line" aria-hidden="true"></div>
+        <div class="route-stack"><strong>Decoder blocks</strong><small>Select a block to inspect</small><div id="blocks" role="group" aria-label="Decoder block"></div></div>
+        <div class="route-line" aria-hidden="true"></div>
+        <div class="route-stage">RMS normalization</div>
+        <div class="route-line" aria-hidden="true"></div>
+        <a class="route-stage route-output" href="#next-token">Vocabulary head <span aria-hidden="true">↓</span><small>1,207 next-token scores</small></a>
+      </aside>
+      <div class="model-stage">
+        <div class="stage-head"><h3 id="block-title">Decoder block</h3>
+          <div class="model-switch" role="group" aria-label="Inspect this block"><button type="button" data-mode="attention" aria-pressed="true">Attention</button><button type="button" data-mode="state" aria-pressed="false">Hidden state</button></div>
+        </div>
+        <div id="attention-mode">
+          <div class="mode-controls"><label>Attention head<select id="head"></select></label><label>Source position<select id="source"></select></label></div>
+          <div class="model-figure">
+            <figure><div id="attention-map" class="heatmap"></div><figcaption>A row shows where one token looks. Select a colored cell to inspect its query and source. Hatched cells are masked future positions.</figcaption></figure>
+            <section class="model-reading" aria-labelledby="attention-reading">
+              <h4 id="attention-reading">Attention weight</h4><strong id="weight" class="model-number"></strong>
+              <p id="weight-explanation"></p>
+              <h4 class="rank-title">Largest weights in this row</h4><ol id="source-ranks" class="model-ranks"></ol>
+            </section>
+          </div>
+        </div>
+        <div id="state-mode" hidden>
+          <div class="mode-controls"><label>State to inspect<select id="state-stage"><option value="output">After selected block</option><option value="input">Original token embedding</option></select></label><label>Coordinate <span class="small-note">(1–256)</span><input id="coordinate" type="number" min="1" max="256" step="1" value="1"></label></div>
+          <div class="model-figure">
+            <figure><div id="state-map" class="heatmap"></div><figcaption>Read coordinates left to right, then down. Blue-green and rust denote opposite signs; darker color means a larger magnitude. Select a square to read its value.</figcaption></figure>
+            <section class="model-reading" aria-labelledby="state-reading">
+              <h4 id="state-reading">Coordinate value</h4><strong id="coordinate-value" class="model-number"></strong><p id="state-explanation"></p>
+              <dl class="state-metrics"><div><dt>Original value</dt><dd id="base-value"></dd></div><div><dt>After this block</dt><dd id="block-value"></dd></div><div><dt>Cosine with input</dt><dd id="cosine"></dd></div></dl>
+            </section>
+          </div>
+        </div>
+        <p id="interpretation" class="model-note"></p>
+      </div>
+    </div>
+    <section id="next-token" class="next-token">
+      <div><h2>What comes next?</h2><p id="next-description"></p><a href="./generation.html">Explore next-token sampling <span aria-hidden="true">↗</span></a></div>
+      <ol id="predictions" class="model-ranks predictions"></ol>
+    </section>
+  </section>
+  <section class="model-details">
+    <div><h2>Inside each block</h2><p>SEEK-T maps every token to a learned 256-component vector. Each decoder block updates that vector in two steps.</p></div>
+    <div><h3>Mix information across positions</h3><p>RMS normalization feeds four attention heads. Each head builds queries, keys and values with 64 components. Rotary position embeddings add position information to the queries and keys. Each query weights values from its own and earlier positions. A projection adds their combined output back to the residual stream.</p>
+      <h3>Transform the features</h3><p>A second normalization feeds a gated SiLU network. It expands to 1,024 components, projects back to 256, and adds that update to the residual stream. After the sixth block, a final normalization and the shared token-embedding weights produce a score for every possible next token.</p>
+      <p class="model-links"><a href="https://huggingface.co/eotles/SEEK-T/tree/d5e67b579b183d9dfe422e2ab265de6890014d84">Pinned checkpoint</a><a href="https://huggingface.co/datasets/eotles/SEEK-sample/tree/4f34eed95a209ff69e13813a205e4fb46c98c21e">Synthetic histories</a><a href="./lab/model-inspector.json" download>Download traces</a><a href="https://github.com/eotles/SEEK-release/blob/main/scripts/pages/build_model_inspector.py">Reproduce the traces</a></p>
+    </div>
+  </section>
+</main>
+<footer class="site-footer"><div class="wrap"><span>SEEK · Synthetic EHR Event Kit</span><a href="./#references">Citation &amp; credits</a></div></footer>
+</body>
+</html>

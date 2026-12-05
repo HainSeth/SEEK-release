@@ -5,7 +5,11 @@
 .mt-control-bar label,.mt-run-label { display:grid; gap:.3rem; font:600 .84rem/1.3 var(--sans); color:var(--muted); }
 .mt-inspect > div,.mt-control-bar > label { min-width:0; }
 .mt-workbench select { min-width:0; min-height:2.8rem; padding:.55rem 2.1rem .55rem .7rem; border:1px solid #8c9d98; border-radius:.35rem; color:var(--ink); background:var(--paper); width:100%; }
-.mt-case-note { padding:.7rem 0 1.4rem; color:var(--muted); font-size:.95rem; }
+.mt-case-note { border-left:3px solid #7ca396; padding:.3rem 0 .35rem 1rem; margin:1rem 0 1.35rem; }
+.mt-workbench .mt-profile-title { font:500 1.4rem/1.2 var(--serif); color:var(--ink); }
+.mt-workbench .mt-profile-meta { color:var(--muted); font-size:.86rem; margin:.15rem 0 .5rem; }
+.mt-workbench .mt-profile-story { color:var(--ink); font-size:.98rem; max-width:82ch; }
+.mt-workbench .mt-profile-counts { color:var(--muted); font-size:.86rem; margin-top:.28rem; }
 .mt-table-wrap { border:1px solid var(--mt-line); border-radius:.5rem; overflow:hidden; }
 .mt-outcomes { width:100%; border-collapse:collapse; table-layout:fixed; font-variant-numeric:tabular-nums; }
 .mt-outcomes th,.mt-outcomes td { padding:.9rem .85rem; text-align:left; border-bottom:1px solid var(--mt-line); vertical-align:middle; }

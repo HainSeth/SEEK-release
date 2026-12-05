@@ -246,3 +246,10 @@ select {
   .repo-link { margin-left:auto; }
   .nav-row nav a[aria-current="page"]:after { bottom:-.15rem; }
 }
+
+@media (min-width:39.01rem) and (max-width:49rem) {
+  .nav-row { flex-wrap:wrap; gap:.25rem 1rem; padding-block:.6rem; }
+  .nav-row nav { order:3; width:100%; justify-content:space-between; gap:.65rem; }
+  .repo-link { margin-left:auto; }
+  .nav-row nav a[aria-current="page"]:after { bottom:-.15rem; }
+}
