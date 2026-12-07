@@ -1,0 +1,67 @@
+.tour-steps {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem 1.4rem;
+  margin-top: 1.25rem;
+  padding-block: .45rem;
+  border-block: 1px solid var(--rule);
+}
+.tour-label { color: var(--muted); font: 600 .8rem/1.4 var(--mono); }
+.tour-steps ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tour-steps a {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .4rem 0;
+  color: #4a645b;
+  font-size: .92rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.tour-steps a:hover, .tour-steps a:focus-visible { text-decoration: underline; }
+.tour-steps [aria-current="step"] { font-weight: 700; color: #104a40; }
+.step-number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  flex: none;
+  border: 1px solid #93aa9e;
+  border-radius: 50%;
+  font: 600 .8rem/1 var(--mono);
+}
+.tour-steps [aria-current="step"] .step-number { color: white; background: #16594d; border-color: #16594d; }
+.tour-steps .visited-step .step-number { color: #124d3f; background: #d9ecdf; }
+.reading-hero.tour-opening { padding-block: clamp(1.8rem, 4.5vw, 4rem) 1.7rem; }
+.tour-opening p { max-width: 59ch; }
+.tour-overview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 clamp(1.5rem, 5vw, 5rem);
+  padding-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+.tour-overview h2 { font: 400 clamp(1.45rem, 2.5vw, 2.2rem)/1.15 var(--serif); color: #1d4d41; letter-spacing: -.035em; margin: 0; }
+.tour-overview p { margin: .6rem 0 0; line-height: 1.6; max-width: 62ch; }
+.tour-overview .tour-next { grid-column: 1 / -1; margin-top: 1.25rem; }
+.tour-next a { display: inline-flex; align-items: center; gap: .8rem; padding: .65rem 1rem; border-radius: .3rem; color: white; background: #155a4c; text-decoration: none; font-weight: 650; }
+.tour-next a:hover { background: #0e473c; }
+.reading-index-title { margin: .1rem .9rem .45rem; color: var(--ink); }
+@media (max-width: 44rem) {
+  .tour-overview { grid-template-columns: 1fr; gap: 1.15rem; }
+  .tour-overview .tour-next { margin-top: .1rem; }
+  .reading-index-title { width: 100%; margin: 0; }
+  .tour-steps { display: block; margin-top: .8rem; }
+  .tour-steps ol { flex-wrap: nowrap; gap: 0; }
+  .tour-steps li { flex: 1; }
+  .tour-steps li + li { margin-left: .55rem; }
+  .tour-steps a { align-items: flex-start; font-size: .85rem; line-height: 1.25; }
+  .step-number { width: 1.2rem; height: 1.2rem; font-size: .73rem; }
+}

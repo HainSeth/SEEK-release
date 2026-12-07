@@ -162,6 +162,7 @@ function start(tutorial, tree, dictionary) {
     }));
     const other = Math.max(0, 1 - choices.reduce((sum, [, p]) => sum + p, 0));
     get('generation-coverage').textContent = 'All other tokens together have ' + percent(other) + ' probability.';
+    get('candidate-reason-note').hidden = !choices.some(([id]) => lookup.byId(id).category === 'chief_complaint');
   }
 
   function showLive(status = '') {

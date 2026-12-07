@@ -1,4 +1,4 @@
-"""Export the three tutorial cases and reference rollouts from the pinned v0.0.0 bundles.
+"""Export tutorial histories and reference rollouts from the pinned v0.0.0 bundles.
 
 Use the Python CPU quickstart environment from README.md. After downloading its two bundles:
     python scripts/pages/build_tutorial.py --model downloads/SEEK-T --sample downloads/sample
@@ -24,6 +24,9 @@ CASES = (
      "A wellness visit opens with a blood count. Three measurements and their quantile bins are already recorded."),
     (29, 15, "ambulatory", "Ambulatory visit",
      "An ambulatory visit includes acute bronchitis and a medication. The history ends at discharge."),
+    (29, 30, "three-visits", "Three visits over time",
+     "The patient first visits for bronchitis, comes back for a wellness visit, and later returns with a sore throat. "
+     "The forecast starts at the end of the third visit."),
 )
 
 
@@ -126,7 +129,7 @@ def main():
                    "url": f"https://huggingface.co/datasets/eotles/SEEK-sample/tree/{SAMPLE_REVISION}",
                    "shard": shard, "split": "train"},
         "attribution": "SEEK (Synthetic EHR Event Kit), Erkin Ötleş and the SEEK contributors, v0.0.0. "
-                       "Three synthetic histories were excerpted from the CC BY 4.0 sample and converted to JSON. "
+                       "Four starting histories from three synthetic patients were excerpted from the CC BY 4.0 sample and converted to JSON. "
                        "The model and fitted tokenizer are licensed under Apache 2.0.",
         "vocabulary": [{"token": row["token"], "category": row["category"]} for row in vocabulary],
         "cases": cases,

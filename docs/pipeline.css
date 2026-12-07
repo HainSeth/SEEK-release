@@ -145,10 +145,11 @@
 .split-key div:nth-child(2) i { background: #607f9a; }
 .split-key div:nth-child(3) i { background: #a46143; }
 .tokens-figure, .sample-figure { color: #e8f3e8; background: #163b3d; border-color: #32675a; }
-.token-example { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-.token-example li { display: grid; grid-template-columns: 3.4rem 1fr; align-items: baseline; gap: .35rem .65rem; padding: .6rem 0; border-top: 1px solid #426258; }
-.token-example b { color: #b5e5bc; font: 550 1.25rem/1.2 var(--mono); }
-.token-example span { font-size: .94rem; }
+.token-example { width: 100%; border-collapse: collapse; text-align: left; }
+.token-example th { color: #b6cebf; font-size: .8rem; font-weight: 600; padding-bottom: .45rem; }
+.token-example td { border-top: 1px solid #426258; padding: .6rem 0; font-size: .94rem; }
+.token-example :is(td, th):last-child { padding-left: .8rem; text-align: right; white-space: nowrap; }
+.token-example td:last-child { color: #b5e5bc; font: 550 1.15rem/1.2 var(--mono); }
 .weights-figure table { width: 100%; border-collapse: collapse; font-size: .94rem; }
 .weights-figure th, .weights-figure td { border-bottom: 1px solid #c2d4c5; padding: .37rem .15rem; text-align: center; }
 .weights-figure th:first-child { text-align: left; }

@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="./multitask.css">
   <script type="module" src="./experiments.js"></script>
   <script src="./navigation.js" defer></script>
+  <link rel="stylesheet" href="./tour.css">
   </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -28,10 +29,18 @@
     <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
   </div></header>
   <main id="main" class="wrap forecast-main">
+    <nav class="tour-steps" aria-label="Guided tour">
+      <span class="tour-label">Guided tour</span>
+      <ol>
+        <li><a href="./overview.html" data-tour-step="1"><span class="step-number">1</span> The idea</a></li>
+        <li><a href="./tutorial.html?case=three-visits" data-tour-step="2"><span class="step-number">2</span> Follow a patient</a></li>
+        <li><a href="./experiments.html?patient=ED-08" data-tour-step="3" aria-current="step"><span class="step-number">3</span> Ask a forecast question</a></li>
+      </ol>
+    </nav>
     <div class="forecast-heading">
       <div>
         <h1>Forecast experiments<span>.</span></h1>
-        <p>Each history ends at an emergency department discharge. SEEK-T samples what happens next. Explore the same futures at the scale of a patient or a population.</p>
+        <p>Start with 32 possible futures for each patient leaving the emergency department. For one patient, count how many futures include a return visit. Across patients, add up the visits to see how much work a service might expect.</p>
       </div>
       <div class="forecast-facts"><strong id="forecast-sample-count">1,024</strong><span>sampled trajectories</span><small id="forecast-cohort-count">32 held-out synthetic patients × 32 futures</small></div>
     </div>

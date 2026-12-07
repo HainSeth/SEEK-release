@@ -80,8 +80,11 @@
       </div>
     </div>
     <section id="next-token" class="next-token">
-      <div><h2>What comes next?</h2><p id="next-description"></p><a href="./generation.html">Explore next-token sampling <span aria-hidden="true">↗</span></a></div>
-      <ol id="predictions" class="model-ranks predictions"></ol>
+      <div><h2>Which token might come next?</h2><p id="next-description"></p>
+        <p id="visit-reason-note" hidden>SEEK takes the <code>CHIEF_COMPLAINT</code> token from the simulator’s coded reason for a visit, which can be a diagnosis. These percentages describe what the model might write next for this history. Measuring how common each complaint is among actual patients requires data from those visits.</p>
+        <a href="./generation.html">Explore next-token sampling <span aria-hidden="true">↗</span></a></div>
+      <div><ol id="predictions" class="model-ranks predictions" aria-label="Three most likely next tokens"></ol><p id="other-predictions"></p>
+        <p class="recorded-next" hidden><strong>Next in the synthetic record</strong> <span id="recorded-token"></span></p></div>
     </section>
   </section>
   <section class="model-details">

@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="./trajectory-map.css" />
     <script type="module" src="./tutorial.js"></script>
     <script src="./navigation.js" defer></script>
+  <link rel="stylesheet" href="./tour.css">
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -34,14 +35,20 @@
       </div>
     </header>
     <main class="wrap lab-main" id="main">
+    <nav class="tour-steps" aria-label="Guided tour">
+      <span class="tour-label">Guided tour</span>
+      <ol>
+        <li><a href="./overview.html" data-tour-step="1"><span class="step-number">1</span> The idea</a></li>
+        <li><a href="./tutorial.html?case=three-visits" data-tour-step="2" aria-current="step"><span class="step-number">2</span> Follow a patient</a></li>
+        <li><a href="./experiments.html?patient=ED-08" data-tour-step="3"><span class="step-number">3</span> Ask a forecast question</a></li>
+      </ol>
+    </nav>
       <section class="lab-intro" aria-labelledby="lab-title">
         <div>
           <p class="lab-kicker">Interactive tutorial</p>
           <h1 id="lab-title">Trajectory lab<span>.</span></h1>
           <p class="lab-deck">
-            Follow one patient’s history into several possible futures. Select a point to read the
-            clinical event, <a href="#token-dictionary">look up a token</a>, <a href="./generation.html">choose the next token yourself</a>, or
-            <a href="#generator-heading">generate a new trajectory with SEEK-T</a>.
+            What might happen after a visit? Start with one synthetic patient’s history and follow three futures sampled by SEEK-T. Look for the next visit in each one.
           </p>
         </div>
         <dl class="lab-spec">
@@ -79,6 +86,17 @@
           </div>
           <p id="case-description" class="lab-note"></p>
         </div>
+        <details class="lab-prompt">
+          <summary id="history-summary">Read the shared history</summary>
+          <ol class="lab-events" id="shared-history"></ol>
+        </details>
+        <div id="trajectory-map" tabindex="-1"></div>
+        <section class="lab-forecast-link" aria-labelledby="lab-forecast-heading">
+          <h2 id="lab-forecast-heading">Turn paths into forecasts</h2>
+          <p>Look for a return visit in each path. The forecast experiments repeat this exercise with 32 futures for each of 32 other synthetic patients, all starting at emergency department discharge.</p>
+          <div><a href="./experiments.html?patient=ED-08">How often does one patient return?</a>
+          <a href="./experiments.html#population">How many visits might the whole group generate?</a></div>
+        </section>
         <section class="lab-generator" aria-labelledby="generator-heading">
           <div class="lab-generator-copy">
             <p class="lab-kicker">Live inference</p>
@@ -113,7 +131,6 @@
             <p id="run-status" role="status" aria-live="polite"></p>
           </form>
         </section>
-        <div id="trajectory-map" tabindex="-1"></div>
         <details class="lab-io" id="model-io">
           <summary>Model input and output <span>Patient history, playback and pairwise comparison</span></summary>
         <div class="lab-grid">

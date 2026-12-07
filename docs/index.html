@@ -48,25 +48,14 @@
             </h1>
             <p class="hero-purpose">SEEK is an open lab for understanding medical event foundation models.</p>
             <p class="hero-deck">
-              After a patient leaves the emergency department, their next visit might be a routine checkup
-              or another trip to the hospital. A medical event foundation model learns patterns in the order
-              and timing of visits, tests, and treatments. With SEEK, you can give the model a simulated
-              patient’s history, generate many possible futures, and count how often an outcome occurs.
+              After someone leaves the emergency department, their next visit might be a routine checkup
+              or a return to the emergency department. SEEK learns from simulated health records and
+              generates different ways a patient’s story could unfold. Researchers can use the same
+              patients to compare forecasting methods, then test promising ideas with real clinical records.
             </p>
             <div class="hero-actions">
-              <a class="action action-primary" href="./tutorial.html"
-                ><svg aria-hidden="true" width="14" height="16" viewBox="0 0 14 16">
-                  <path
-                    d="M2 1.8 12 8 2 14.2Z"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    fill="none"
-                    stroke-linejoin="round"
-                  /></svg
-                >Open trajectory lab</a
-              >
-              <a class="action action-subtle" href="./overview.html">How do these models work?</a
-              >
+              <a class="action action-primary" data-tour-start href="./overview.html"><span>Start here</span> <span aria-hidden="true">→</span></a>
+              <span class="tour-intro">A three-step tour, from one history to a forecast.</span>
             </div>
           </div>
           <figure class="lab-figure">
@@ -120,16 +109,16 @@
       </div>
       <section class="wrap forecast-intro" aria-labelledby="experiments-title">
         <div>
-          <h2 class="section-title" id="experiments-title">What can one model forecast?</h2>
-          <p>Start with patients leaving the emergency department. Use the same simulated futures to ask two different questions.</p>
+          <h2 class="section-title" id="experiments-title">Have a question in mind?</h2>
+          <p>You can go straight to an experiment or take the data and model into your own work.</p>
         </div>
         <div class="forecast-choices">
-          <a href="./experiments.html#population"><span>Across a population</span><strong>How many visits should we plan for?</strong><small>Explore workload and capacity</small></a>
-          <a href="./experiments.html#patient"><span>For one patient</span><strong>Which events might happen next?</strong><small>Compare several outcome estimates</small></a>
+          <a href="./experiments.html?patient=ED-08"><span>For clinicians and planners</span><strong>What might happen after discharge?</strong><small>Explore patient and population forecasts</small></a>
+          <a href="./contribute.html#experiment"><span>For researchers and developers</span><strong>How can I test my own method?</strong><small>Design a comparison with SEEK</small></a>
         </div>
       </section>
       <section class="wrap guides-home" id="guides" aria-labelledby="guides-title">
-        <div><p class="eyebrow">Interactive guides</p><h2 class="section-title" id="guides-title">How SEEK works</h2></div>
+        <div><h2 class="section-title" id="guides-title">Technical guides</h2></div>
         <ul class="guide-list">
           <li><a href="./pipeline.html">
             <svg viewBox="0 0 56 48" aria-hidden="true"><path d="M13 8v32m0-24h13m-13 8h23m-23 8h16"/><g><circle cx="13" cy="8" r="3"/><circle cx="13" cy="24" r="3"/><circle cx="13" cy="40" r="3"/></g></svg>

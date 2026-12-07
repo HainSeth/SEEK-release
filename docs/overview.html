@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="./site.css">
   <link rel="stylesheet" href="./reading.css">
   <script src="./navigation.js" defer></script>
+  <link rel="stylesheet" href="./tour.css">
   </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -25,12 +26,32 @@
     <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
   </div></header>
   <main id="main" class="reading-page wrap">
-    <header class="reading-hero">
-      <h1>Understanding medical event foundation models</h1>
-      <p>After an emergency department visit, one patient might come back the next day. Another might see a primary care clinician weeks later. Can a model learn enough from earlier visits to estimate which paths are likely?</p>
+    <nav class="tour-steps" aria-label="Guided tour">
+      <span class="tour-label">Guided tour</span>
+      <ol>
+        <li><a href="./overview.html" data-tour-step="1" aria-current="step"><span class="step-number">1</span> The idea</a></li>
+        <li><a href="./tutorial.html?case=three-visits" data-tour-step="2"><span class="step-number">2</span> Follow a patient</a></li>
+        <li><a href="./experiments.html?patient=ED-08" data-tour-step="3"><span class="step-number">3</span> Ask a forecast question</a></li>
+      </ol>
+    </nav>
+    <header class="reading-hero tour-opening">
+      <h1>What can a patient history tell us?</h1>
+      <p>Imagine closing a chart at the moment a patient leaves the emergency department. You know what brought them in and what care they received. What might the next month look like?</p>
     </header>
+    <section class="tour-overview" aria-label="SEEK in brief">
+      <div>
+        <h2>One model, many possible futures</h2>
+        <p>SEEK learns the order and timing of events in simulated medical records. Give it the chart through discharge and it can write one possible continuation, event by event. Run it again and the story can change. Count the futures with a follow-up visit to estimate how often the model expects one.</p>
+      </div>
+      <div>
+        <h2>Why use simulated patients?</h2>
+        <p>Two teams can start with exactly the same patients and ask whether a change to their forecasting method improves the answer. Anyone can inspect the records and repeat the comparison. The rates here reflect the simulator. To learn how well a method works in a particular health system, test it on patients from that setting.</p>
+      </div>
+      <p class="tour-next"><a href="./tutorial.html?case=three-visits">Next, follow one patient <span aria-hidden="true">→</span></a></p>
+    </section>
     <div class="reading-layout">
       <nav class="reading-index" aria-label="On this page">
+        <strong class="reading-index-title">A closer look</strong>
         <a href="#record">What the model reads</a>
         <a href="#learning">How it learns</a>
         <a href="#forecast">From futures to forecasts</a>

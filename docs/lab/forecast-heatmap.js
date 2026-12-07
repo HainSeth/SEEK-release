@@ -159,14 +159,18 @@ export function mountForecastHeatmap(host, data, loader = loadAsset, onSource = 
   table.setAttribute('role', 'grid');
   table.setAttribute('aria-label', 'Generated token positions by sampled draw');
   table.setAttribute('aria-readonly', 'true');
-  const instructions = node('p', 'Select a cell, or use the arrow keys to move between draws and tokens. Page Up and Page Down move by one window.', 'mh-keys');
+  const instructions = node('p', 'Select a square to read its event. Scroll for more draws, or use the arrow keys to explore. Page Up and Page Down move between token windows.', 'mh-keys');
   instructions.id = 'mh-keys';
   table.setAttribute('aria-describedby', instructions.id);
   scroll.append(table);
   const readout = node('div', null, 'mh-readout');
   readout.setAttribute('role', 'status');
   readout.setAttribute('aria-atomic', 'true');
-  body.append(filterBar, nav, scroll, legend, instructions, readout);
+  const inspect = node('div', null, 'mh-inspection');
+  const chart = node('div', null, 'mh-chart');
+  chart.append(scroll, legend);
+  inspect.append(readout, chart);
+  body.append(filterBar, nav, instructions, inspect);
 
   function refreshMatches() {
     occurrences = [];
@@ -205,10 +209,9 @@ export function mountForecastHeatmap(host, data, loader = loadAsset, onSource = 
 
   function renderReadout() {
     const draw = paths.draws[row], position = col + 1;
-    const heading = node('h4', `Draw ${row + 1} · Token position ${position}`);
-    readout.replaceChildren(heading);
+    readout.replaceChildren(node('p', `Draw ${row + 1} · Token ${position}`, 'mh-location'));
     if (col >= draw.tokenIds.length) {
-      readout.append(node('p', `This draw ended after ${plural(draw.tokenIds.length, 'generated token')}. There is no token at position ${position}.`));
+      readout.append(node('h4', 'Draw ended'), node('p', `This draw ended after ${plural(draw.tokenIds.length, 'generated token')}.`));
     } else {
       const id = draw.tokenIds[col], { token } = terms[id];
       const description = describe(id, terms);
@@ -216,14 +219,16 @@ export function mountForecastHeatmap(host, data, loader = loadAsset, onSource = 
       const timing = approximateTime(draw.elapsedSeconds[col]);
       const beyond = draw.elapsedSeconds[col] > horizon * daySeconds;
       const outcome = event && !beyond ? labels.get(event.key) : null;
-      readout.append(node('p', outcome || description.label, 'mh-clinical'));
+      readout.append(node('h4', description.label));
+      if (description.detail && description.detail !== token) readout.append(node('p', description.detail));
       const raw = node('p', null, 'mh-token-id');
       raw.append(node('code', token), node('span', 'ID ' + id));
       readout.append(raw);
       let detail = timing + '.';
       if (beyond) detail += ' This position falls beyond the selected horizon.';
-      if (outcome && event.end > event.start) {
-        detail += ` Positions ${event.start + 1}–${event.end + 1} encode one occurrence.`;
+      if (outcome) {
+        detail += ' Counts toward ' + outcome.toLowerCase() + '.';
+        if (event.end > event.start) detail += ` Positions ${event.start + 1}–${event.end + 1} encode one occurrence.`;
       }
       readout.append(node('p', detail));
     }
@@ -267,7 +272,7 @@ export function mountForecastHeatmap(host, data, loader = loadAsset, onSource = 
         if (chosen) activeCell = td;
         const char = marks[kind]?.[0];
         if (char) td.textContent = draw.spanAt[c].start === c ? char : '·';
-        const tokenName = c < draw.tokenIds.length ? terms[draw.tokenIds[c]].token : 'draw ended';
+        const tokenName = c < draw.tokenIds.length ? describe(draw.tokenIds[c], terms).label : 'draw ended';
         const meaning = labels.get(kind) || (kind === 'later' ? 'beyond horizon' : '');
         const cellLabel = `Draw ${r + 1}, position ${c + 1}, ${tokenName}${meaning ? ', ' + meaning : ''}`;
         td.setAttribute('aria-label', cellLabel);
@@ -275,6 +280,20 @@ export function mountForecastHeatmap(host, data, loader = loadAsset, onSource = 
       }
     }
     renderReadout();
+    keepCellInGrid();
+  }
+
+  // Reveal the active square inside its scrolling grid without moving the page
+  // away from an outcome filter or a navigation button.
+  function keepCellInGrid() {
+    if (!activeCell || !scroll.clientHeight) return;
+    const bounds = scroll.getBoundingClientRect(), cell = activeCell.getBoundingClientRect();
+    const top = bounds.top + table.tHead.offsetHeight + 2;
+    const bottom = bounds.top + scroll.clientHeight - 2;
+    if (cell.top < top) scroll.scrollTop += cell.top - top;
+    else if (cell.bottom > bottom) scroll.scrollTop += cell.bottom - bottom;
+    if (cell.left < bounds.left) scroll.scrollLeft += cell.left - bounds.left;
+    else if (cell.right > bounds.left + scroll.clientWidth) scroll.scrollLeft += cell.right - bounds.left - scroll.clientWidth;
   }
 
   function move(nextRow, nextCol, focus) {
@@ -288,6 +307,7 @@ export function mountForecastHeatmap(host, data, loader = loadAsset, onSource = 
       activeCell = table.tBodies[0].rows[row].cells[col - page * pageSize + 1];
       activeCell.tabIndex = 0; activeCell.setAttribute('aria-selected', 'true');
       renderReadout();
+      keepCellInGrid();
     }
     if (focus) activeCell.focus();
   }
@@ -318,8 +338,8 @@ export function mountForecastHeatmap(host, data, loader = loadAsset, onSource = 
     if (reset && occurrences.length && occurrences[0].start < pageSize) {
       row = occurrences[0].row; col = occurrences[0].start;
     }
-    renderWindow();
     state.hidden = true; body.hidden = false;
+    renderWindow();
   }
 
   function accept(asset) {

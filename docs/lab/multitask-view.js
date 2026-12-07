@@ -121,7 +121,7 @@ export function mountMultitask(host, data, initialPatientId) {
     renderSummary(true, false);
   });
   const analysis = el('div', '', 'mt-analysis');
-  analysis.append(heatmapHost, estimates);
+  analysis.append(estimates, heatmapHost);
   section.append(analysis, helpBlock(tasks));
 
   const live = el('p', null, 'sr-only');

@@ -87,6 +87,12 @@ select {
   border-bottom: 1px solid #dde0db;
   background: var(--paper);
 }
+.tour-return {
+  display: block;
+  padding-block: .65rem;
+  font-size: .9rem;
+  text-decoration-color: #95b2a5;
+}
 .nav-row {
   min-height: 4.65rem;
   display: flex;
@@ -209,24 +215,6 @@ select {
     display: none;
   }
 }
-@media (max-width: 26rem) {
-  .nav-row {
-    flex-wrap: wrap;
-    gap: 0.2rem 0.85rem;
-    padding-block: 0.6rem;
-  }
-  .nav-row nav {
-    order: 3;
-    width: 100%;
-    justify-content: space-between;
-  }
-  .repo-link {
-    margin-left: auto;
-  }
-  .nav-row nav a[aria-current="page"]:after {
-    bottom: -0.18rem;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -237,21 +225,6 @@ select {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-/* Keep the full project navigation reachable at intermediate phone widths. */
-@media (max-width: 39rem) {
-  .nav-row { flex-wrap:wrap; gap:.25rem 1rem; padding-block:.6rem; }
-  .nav-row nav { order:3; width:100%; justify-content:space-between; gap:.5rem; flex-wrap:wrap; }
-  .repo-link { margin-left:auto; }
-  .nav-row nav a[aria-current="page"]:after { bottom:-.15rem; }
-}
-
-@media (min-width:39.01rem) and (max-width:49rem) {
-  .nav-row { flex-wrap:wrap; gap:.25rem 1rem; padding-block:.6rem; }
-  .nav-row nav { order:3; width:100%; justify-content:space-between; gap:.65rem; }
-  .repo-link { margin-left:auto; }
-  .nav-row nav a[aria-current="page"]:after { bottom:-.15rem; }
 }
 
 /* The project menu and footer are shared by the lab and the reading pages. */
@@ -275,8 +248,33 @@ select {
 .nav-row .project-nav-links a[aria-current="page"]::after { content: none; }
 .footer-nav { display: flex; flex-wrap: wrap; gap: .6rem 1.45rem; }
 @media (max-width: 49rem) {
+  .nav-row {
+    flex-wrap: wrap;
+    gap: .25rem 1rem;
+    padding-block: .6rem;
+  }
+  .repo-link { margin-left: auto; }
+  .nav-row nav {
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: .1rem clamp(.75rem, 2.5vw, 1.4rem);
+  }
+  .nav-row nav > a, .project-nav summary { min-height: 2rem; }
+  .nav-row nav a[aria-current="page"]::after { bottom: .15rem; }
+  .project-nav summary { font-size: .875rem; }
+}
+@media (max-width: 39rem) {
   .nav-row nav { position: relative; }
   .project-nav { position: static; }
-  .project-nav-links { top: calc(100% + .35rem); right: 0; }
-  .project-nav summary { font-size: .875rem; }
+  .project-nav-links { top: calc(100% + .35rem); inset-inline: 0; width: auto; }
+  main :is(header, section, .forecast-heading) h1 {
+    font-size: clamp(2.1rem, .4rem + 8.5vw, 3.35rem);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  main :is(h2, h3) { text-wrap: balance; }
+  .pipe-hero h1 br { display: none; }
 }

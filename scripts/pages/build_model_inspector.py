@@ -13,6 +13,8 @@ from transformers import Qwen2ForCausalLM
 from build_tutorial import MODEL_MANIFEST, MODEL_REVISION, checked_files
 
 ROOT = Path(__file__).resolve().parents[2]
+# Keep the attention matrices readable at individual-token resolution.
+TRACE_IDS = ("emergency", "wellness", "ambulatory")
 
 
 def rounded(tensor, decimals):
@@ -81,6 +83,7 @@ def main():
     config = model.config
     if len(cases["vocabulary"]) != config.vocab_size:
         raise ValueError("Vocabulary size mismatch")
+    histories = {case["id"]: case for case in cases["cases"]}
     output = {
         "format": "seek-model-inspector/1", "release": "v0.0.0", "model": "SEEK-T", "revision": MODEL_REVISION,
         "weightsSha256": files[weights]["sha256"], "datasetRevision": cases["sample"]["revision"],
@@ -93,7 +96,7 @@ def main():
                     "attention": "eager causal softmax, evaluation mode, dropout off",
                     "stateOrder": "Raw token embedding, then residual output of blocks 1–6 before final RMSNorm.",
                     "nextToken": "Top three final-layer next-token softmax probabilities at temperature 1."},
-        "cases": [trace_case(model, c) for c in cases["cases"]],
+        "cases": [trace_case(model, histories[key]) for key in TRACE_IDS],
     }
     args.output.write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")) + "\n")
     print(f"Exported {len(output['cases'])} cases across {config.num_hidden_layers} blocks and "

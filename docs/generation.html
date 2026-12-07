@@ -64,9 +64,10 @@
           <button type="button" id="return-latest" hidden>Back to latest step</button>
           <h2 id="generation-step" tabindex="-1">Choose the next token</h2>
           <div id="generation-choices">
-            <p class="gen-next-copy">Select a token yourself or let SEEK-T’s probabilities guide a draw.</p>
+            <p class="gen-next-copy">The percentages are SEEK-T’s chances of writing each token next, given the entire history so far. Pick a token or sample one.</p>
             <fieldset id="candidate-list"><legend class="sr-only">Next-token choices ranked by probability</legend></fieldset>
             <p id="generation-coverage"></p>
+            <p id="candidate-reason-note" hidden>A visit reason comes from the code in a simulated encounter. To see how a model guess compares with what was recorded, <a href="./model.html?history=emergency&amp;position=6#next-token">inspect an emergency visit</a>.</p>
             <div class="gen-choose-actions">
               <button type="button" id="generation-draw">Sample from these three</button>
               <button type="button" class="gen-primary" id="generation-append" disabled>Append token</button>

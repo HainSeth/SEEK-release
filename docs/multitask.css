@@ -75,13 +75,15 @@
 .mh-match-count { font-size:.81rem; color:var(--muted); margin-right:.15rem; }
 .mh-jump button { min-width:2.2rem; font-size:1rem; padding:.1rem .45rem; }
 .mh-jump button:disabled { opacity:.4; cursor:default; }
-.mh-scroll { max-width:100%; overflow-x:auto; container-type:inline-size; }
+.mh-inspection { display:grid; grid-template-columns:minmax(0,1fr); gap:.75rem; align-items:start; }
+.mh-chart { min-width:0; }
+.mh-scroll { max-width:100%; max-height:clamp(12rem,43vh,25rem); overflow:auto; container-type:inline-size; }
 .mh-grid { --label-width:2.7rem; --tile:18px; border-collapse:separate; border-spacing:2px; width:auto; color:#40514c; font:500 .7rem/1 var(--mono); font-variant-numeric:tabular-nums; }
 @supports (width:1cqi) {
-  .mh-grid { --tile:clamp(14px,calc((100cqi - var(--label-width) - 6px) / var(--window) - 2px),24px); }
+  .mh-grid { --tile:clamp(14px,calc((100cqi - var(--label-width) - 6px) / var(--window) - 2px),28px); }
 }
 .mh-grid th { font-weight:500; color:var(--muted); }
-.mh-grid thead th { position:relative; height:1.4rem; padding:0; vertical-align:middle; }
+.mh-grid thead th { position:sticky; top:0; z-index:3; height:1.4rem; padding:0; vertical-align:middle; background:#fffefa; }
 .mh-grid thead th > span { position:absolute; inset-inline:0; bottom:.28rem; text-align:center; }
 .mh-grid th:first-child { width:var(--label-width); text-align:left; padding-left:.15rem; }
 .mh-grid tbody th { text-align:left; }
@@ -100,14 +102,20 @@
 .mh-legend { margin-top:.65rem; gap:.4rem 1.05rem; }
 .mh-legend span { display:inline-flex; align-items:center; gap:.4rem; color:var(--muted); font-size:.79rem; }
 .mh-mini { width:.75rem; height:.75rem; border-radius:1px; }
-.mt-workbench .mh-keys { margin:.45rem 0 0; color:var(--muted); font-size:.8rem; }
-.mh-readout { margin-top:.8rem; padding:.75rem 1rem; border-left:3px solid #527d73; background:#eff3ed; }
-.mt-workbench .mh-readout h4 { margin:0 0 .32rem; font:650 .87rem/1.3 var(--sans); }
+.mt-workbench .mh-keys { margin:.45rem 0 .75rem; color:var(--muted); font-size:.84rem; }
+.mh-readout { min-width:0; padding:.8rem 1rem; border-left:3px solid #527d73; background:#eff3ed; overflow-wrap:anywhere; }
+.mt-workbench .mh-readout h4 { margin:.2rem 0; font:550 1.15rem/1.22 var(--sans); }
 .mt-workbench .mh-readout p { margin-top:.15rem; font-size:.84rem; }
-.mt-workbench .mh-readout .mh-clinical { color:var(--ink); font-weight:600; font-size:.95rem; }
+.mt-workbench .mh-readout .mh-location { margin:0; color:#33594e; font:600 .78rem/1.35 var(--mono); }
 .mh-token-id { display:flex; align-items:baseline; gap:.7rem; flex-wrap:wrap; }
 .mh-token-id code,.mh-token-id span { font:500 .78rem/1.4 var(--mono); color:var(--muted); overflow-wrap:anywhere; }
-.mt-workbench .mh-contribution { margin-top:.4rem; }
+.mt-workbench .mh-contribution { border-top:1px solid #cbd9ce; padding-top:.45rem; margin-top:.5rem; color:var(--muted); }
+@media(min-width:48rem) {
+  .mh-inspection { grid-template-columns:minmax(0,1.85fr) minmax(14rem,1fr); grid-template-areas:"chart readout"; gap:clamp(1rem,2vw,2rem); }
+  .mh-chart { grid-area:chart; }
+  .mh-readout { grid-area:readout; }
+  .mh-scroll { max-height:clamp(16rem,55vh,33rem); }
+}
 @media(max-width:36rem) {
   .mh { padding:.75rem; }
   .mh-grid { --label-width:2rem; }
@@ -123,13 +131,6 @@
 .mt-analysis { display:grid; gap:1.25rem; align-items:start; }
 .mt-analysis > * { min-width:0; }
 .mt-workbench .mt-estimates h3 { margin:0 0 .85rem; font:500 clamp(1.45rem,2.3vw,2rem)/1.1 var(--serif); letter-spacing:-.02em; }
-@media(min-width:73rem) {
-  .mt-analysis { grid-template-columns:minmax(0,1.52fr) minmax(20rem,1fr); }
-  .mt-estimates { padding-top:clamp(.85rem,2vw,1.5rem); }
-  .mt-estimates .mt-frequency { display:block; }
-  .mt-estimates .mt-meter { margin-top:.35rem; }
-  .mt-estimates .mt-outcomes td,.mt-estimates .mt-outcomes th { padding:.75rem .62rem; }
-}
 
 .mt-workbench .mt-show-outcome { padding:0; border:0; background:transparent; color:var(--teal); text-align:left; cursor:pointer; font:inherit; text-decoration:underline; text-underline-offset:.2em; text-decoration-color:#a3bbb3; }
 .mt-workbench .mt-show-outcome:hover { text-decoration-color:currentColor; }

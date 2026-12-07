@@ -372,6 +372,9 @@ function showPatient(id) {
   showNextTokenProbabilities();
   byId('prompt-length').textContent = `${patient.prompt.length} tokens`;
   const history = decodeEvents(patient.prompt, release.vocabulary);
+  const visits = history.filter(event => event.category === 'encounter_start').length;
+  byId('history-summary').textContent = `Read the shared history · ${visits} ${visits === 1 ? 'visit' : 'visits'}`;
+  renderEvents(byId('shared-history'), history, 'No history events.');
   renderEvents(byId('history-events'), history.slice(-5), 'No history events.');
   renderTokens(byId('history-tokens'), patient.prompt);
   byId('history-tokens').closest('details').open = false;

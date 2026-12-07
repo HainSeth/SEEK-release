@@ -102,15 +102,7 @@
 .action-primary:hover {
   background: #cbf7dc;
 }
-.action-subtle {
-  color: #f1f5eb;
-  text-decoration: underline;
-  text-decoration-color: #688782;
-  text-underline-offset: 5px;
-}
-.action-subtle:hover {
-  text-decoration-color: #c3e2d2;
-}
+.tour-intro { color: #c8dcd5; font-size: .93rem; }
 .lab-figure {
   margin: 0;
   min-width: 0;
