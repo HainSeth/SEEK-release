@@ -24,11 +24,11 @@
           ><img src="./assets/seek-mark.svg" width="36" height="36" alt="" /><span>SEEK</span></a
         >
         <nav aria-label="Main navigation">
-          <a href="./overview.html">Overview</a>
+          <a href="./overview.html">About MEFMs</a>
+          <a href="./contribute.html">Use SEEK</a>
           <a href="./tutorial.html" aria-current="page">Trajectory lab</a>
-          <a href="./experiments.html">Forecast experiments</a>
-          <a href="./#guides">Guides</a>
-          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#release">Release catalog</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Use &amp; contribute</a><a href="./#references">Citation &amp; credits</a></div></details>
+          <a href="./experiments.html">Forecasts</a>
+          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#guides">Technical guides</a><a href="./#release">Release catalog</a><a href="./faq.html">FAQ</a><a href="./contribute.html#contributors">Contributors</a><a href="./#references">Citation &amp; credits</a></div></details>
         </nav>
         <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
       </div>
@@ -39,9 +39,7 @@
           <p class="lab-kicker">Interactive tutorial</p>
           <h1 id="lab-title">Trajectory lab<span>.</span></h1>
           <p class="lab-deck">
-            Follow one patient’s history into several possible futures. Select a point to read the
-            clinical event, <a href="#token-dictionary">look up a token</a>, <a href="./generation.html">choose the next token yourself</a>, or
-            <a href="#generator-heading">generate a new trajectory with SEEK-T</a>.
+            What might happen after a visit? Start with one synthetic patient’s history and follow three futures sampled by SEEK-T. Look for the next visit in each one.
           </p>
         </div>
         <dl class="lab-spec">
@@ -79,6 +77,17 @@
           </div>
           <p id="case-description" class="lab-note"></p>
         </div>
+        <details class="lab-prompt">
+          <summary id="history-summary">Read the shared history</summary>
+          <ol class="lab-events" id="shared-history"></ol>
+        </details>
+        <div id="trajectory-map" tabindex="-1"></div>
+        <section class="lab-forecast-link" aria-labelledby="lab-forecast-heading">
+          <h2 id="lab-forecast-heading">Turn paths into forecasts</h2>
+          <p>Look for a return visit in each path. The forecast experiments repeat this exercise with 32 futures for each of 32 other synthetic patients, all starting at emergency department discharge.</p>
+          <div><a href="./experiments.html?patient=ED-08">How often does one patient return?</a>
+          <a href="./experiments.html#population">How many visits might the whole group generate?</a></div>
+        </section>
         <section class="lab-generator" aria-labelledby="generator-heading">
           <div class="lab-generator-copy">
             <p class="lab-kicker">Live inference</p>
@@ -113,7 +122,6 @@
             <p id="run-status" role="status" aria-live="polite"></p>
           </form>
         </section>
-        <div id="trajectory-map" tabindex="-1"></div>
         <details class="lab-io" id="model-io">
           <summary>Model input and output <span>Patient history, playback and pairwise comparison</span></summary>
         <div class="lab-grid">
@@ -341,7 +349,7 @@
     </main>
     <footer class="site-footer"><div class="wrap">
         <span>SEEK · Synthetic EHR Event Kit</span>
-        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">Overview</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
+        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">About MEFMs</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
       </div></footer>
   </body>
 </html>

@@ -967,3 +967,12 @@
 .lab-io > summary span { display: block; margin: .15rem 0 0 1rem; color: var(--lab-muted); font-size: .875rem; font-weight: 400; }
 .lab-io[open] > summary { border-bottom: 1px solid var(--lab-rule); }
 .lab-io .lab-grid { margin: 0; padding: .8rem; }
+
+.lab-prompt { margin: -.4rem 0 1rem; color: var(--lab-muted); }
+.lab-prompt summary { cursor: pointer; color: var(--lab-teal); font-weight: 600; }
+.lab-prompt .lab-events { max-width: 44rem; padding: .9rem 1rem; }
+.lab-main .lab-forecast-link { padding: 0 0 1.4rem; }
+.lab-forecast-link h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); }
+.lab-forecast-link p { margin: .65rem 0; max-width: 68ch; color: var(--lab-muted); }
+.lab-forecast-link div { display: flex; flex-wrap: wrap; gap: .45rem 1.35rem; }
+.lab-forecast-link a { color: var(--lab-teal); font-weight: 600; text-underline-offset: .18em; }

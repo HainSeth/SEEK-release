@@ -4,12 +4,13 @@ import {prepareForecasts} from './lab/forecast-analytics.js';
 
 const el = id => document.getElementById(id);
 const panelNames = ['population', 'patient'];
+const requestedPatient = new URLSearchParams(window.location.search).get('patient');
 let pendingPatientData;
 
 function mountPatientWhenVisible() {
   const panel = el('patient');
   if (!pendingPatientData || panel.hidden) return;
-  mountMultitask(panel, pendingPatientData, new URLSearchParams(window.location.search).get('patient'));
+  mountMultitask(panel, pendingPatientData, requestedPatient);
   pendingPatientData = null;
 }
 
@@ -20,7 +21,7 @@ function openPanel(name) {
   mountPatientWhenVisible();
 }
 function route() {
-  if (window.location.hash === '#patient') openPanel('patient');
+  if (window.location.hash === '#patient' || (!window.location.hash && requestedPatient)) openPanel('patient');
   else if (!window.location.hash || window.location.hash === '#population') openPanel('population');
 }
 openPanel('population');

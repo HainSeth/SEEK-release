@@ -186,13 +186,21 @@ function render() {
     : 'Cosine compares all 256 dimensions with the original embedding (1 means the same direction). A coordinate has no predefined clinical meaning. Each block output is shown before the final RMS normalization.';
   if (attention) renderAttention(); else renderState();
   at('position').value = String(selected.query);
-  at('next-description').textContent = `After “${nameAt(selected.query)}” at position ${selected.query + 1}, the final vocabulary head assigns these probabilities to the next token at temperature 1. They use only the record through that position.`;
-  at('predictions').replaceChildren(...c.topNext[selected.query].map(([id, value]) => rankedItem(nameOf(id), value, null,raw(id))));
+  const predictions = c.topNext[selected.query];
+  at('next-description').textContent = `SEEK-T has read this synthetic history through “${nameAt(selected.query)}” (position ${selected.query + 1}). The bars show its three most likely entries for the next position at temperature 1.`;
+  at('visit-reason-note').hidden = !predictions.some(([id]) => tutorial.vocabulary[id].category === 'chief_complaint');
+  at('predictions').replaceChildren(...predictions.map(([id, value]) => rankedItem(nameOf(id), value, null, raw(id))));
+  const other = Math.max(0, 1 - predictions.reduce((sum, [, value]) => sum + value, 0));
+  at('other-predictions').textContent = 'All other tokens together · ' + percent(other);
+  const next = c.tokens[selected.query + 1] ?? tutorial.cases.find(t => t.id === c.id).observed[0];
+  at('recorded-token').parentElement.hidden = next === undefined;
+  at('recorded-token').textContent = next === undefined ? '' : nameOf(next);
 }
 
-function selectHistory(index) {
+function selectHistory(index, position) {
   selected.caseIndex = index;
-  selected.query = current().tokens.length - 1;
+  const length = current().tokens.length;
+  selected.query = Number.isInteger(position) && position >= 1 && position <= length ? position - 1 : length - 1;
   chooseStrongest();
   makeSelect('position', current().tokens.map((_,i) => `${i + 1}. ${nameAt(i)}`), selected.query);
   render();
@@ -200,6 +208,9 @@ function selectHistory(index) {
 
 function setup() {
   const arch = traces.architecture;
+  const params = new URLSearchParams(location.search);
+  const requested = traces.cases.findIndex(c => c.id === params.get('history'));
+  selected.caseIndex = Math.max(0, requested);
   makeSelect('history', traces.cases.map(c => tutorial.cases.find(t => t.id === c.id).title), selected.caseIndex);
   makeSelect('head', Array.from({length:arch.heads}, (_,i) => 'Head ' + (i+1)), selected.head);
   for (let i = 0; i < arch.blocks; i++) {
@@ -229,7 +240,7 @@ function setup() {
     const target = e.target.closest('[data-coordinate]');
     if (target) {selected.coordinate = Number(target.dataset.coordinate); renderState();}
   });
-  selectHistory(0);
+  selectHistory(selected.caseIndex, requested >= 0 ? Number(params.get('position')) : undefined);
   at('model-status').hidden = true; at('inspector').hidden = false;
 }
 
