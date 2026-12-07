@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#122d3d" />
     <meta
       name="description"
-      content="Learn how medical event foundation models forecast patient care, or use SEEK’s open patient data, model weights, and pipeline to test a method of your own."
+      content="Learn how medical event foundation models (MEFMs) forecast patient care, or use SEEK’s synthetic patient records, trained models, and code to test a method of your own."
     />
     <meta property="og:title" content="SEEK · Synthetic EHR Event Kit" />
     <meta
@@ -29,7 +29,7 @@
           ><img src="./assets/seek-mark.svg" width="36" height="36" alt="" /><span>SEEK</span></a
         >
         <nav aria-label="Main navigation">
-          <a href="./overview.html">Learn about models</a>
+          <a href="./overview.html">About MEFMs</a>
           <a href="./contribute.html">Use SEEK</a>
           <a href="./tutorial.html">Trajectory lab</a>
           <a href="./experiments.html">Forecasts</a>
@@ -47,20 +47,21 @@
               An open lab for <em>medical event foundation models.</em>
             </h1>
             <p class="hero-deck">
-              A medical event foundation model learns from the sequence of visits, tests, and treatments
+              A medical event foundation model (MEFM) learns from the sequence of visits, tests, and treatments
               in many patients’ records. Once trained, the same model can help answer different questions.
-              How likely is one patient to return after discharge? How many visits might a clinic expect
-              from a group of patients?
+              How likely is someone to return to the emergency department in the month after going home?
+              How many visits might a clinic expect from a group of patients?
             </p>
             <p class="hero-deck">
-              When clinical records or model weights are private, it is hard for another team to repeat
-              an experiment. SEEK shares synthetic patient histories, model weights, and the code used to
-              train and test them. Researchers can compare forecasting methods on the same patients,
-              then test a promising method on real records in their own health system.
+              Medical records hold information people share in confidence. Health systems protect that
+              privacy by carefully managing access to records and the models trained on them. SEEK trains
+              its models on simulated patient histories and makes the histories, models, and code available together.
+              Researchers can study what MEFMs learn and compare ways to build and test them on the same
+              cases without using anyone’s personal medical record.
             </p>
           </div>
           <nav class="home-paths" aria-label="Explore SEEK">
-            <a href="./overview.html"><strong>Learn how the models work</strong><span>See how a patient’s history becomes a forecast.</span></a>
+            <a href="./overview.html"><strong>Learn how MEFMs work</strong><span>See how a patient’s history becomes a forecast.</span></a>
             <a href="./contribute.html"><strong>Use SEEK in your research</strong><span>Get the data, models, and pipeline code.</span></a>
           </nav>
           <figure class="lab-figure">
@@ -87,7 +88,7 @@
               alt="One line marks the observed history. At the last observed event, three colored paths branch into possible continuations."
             />
             <figcaption>
-              Imagine the last dot in the shared history is a discharge. Each branch shows a different
+              Imagine the last dot marks someone going home after a visit. Each branch shows a different
               sequence of events the model might generate from there.
             </figcaption>
           </figure>
@@ -354,7 +355,7 @@
           </div>
           <div class="study-content">
             <p>
-              What should a patient world model learn from years of visits, medications, and
+              What can MEFMs learn from years of visits, medications, and
               measurements? SEEK lets researchers change how events and time are encoded, how a
               model is trained, or how it samples possible futures. The released cohort and
               benchmarks give those experiments a common point of comparison.
@@ -439,7 +440,7 @@
     </main>
     <footer class="site-footer"><div class="wrap">
         <span>SEEK · Synthetic EHR Event Kit</span>
-        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">Overview</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
+        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">About MEFMs</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
       </div></footer>
   </body>
 </html>

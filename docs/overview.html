@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf9f5">
-  <meta name="description" content="How medical event foundation models learn from a health record, what a sampled future means, and how SEEK lets researchers test a forecast.">
-  <title>Understanding medical event foundation models · SEEK</title>
+  <meta name="description" content="Follow one fictional patient from a sore throat to a checkup to see how medical event foundation models (MEFMs) learn, make forecasts, and can be tested.">
+  <title>About medical event foundation models (MEFMs) · SEEK</title>
   <link rel="icon" href="./assets/seek-mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./site.css">
   <link rel="stylesheet" href="./reading.css">
@@ -16,7 +16,7 @@
   <header class="site-header"><div class="wrap nav-row">
     <a class="brand" href="./" aria-label="SEEK home"><img src="./assets/seek-mark.svg" width="36" height="36" alt=""><span>SEEK</span></a>
     <nav aria-label="Main navigation">
-          <a href="./overview.html" aria-current="page">Learn about models</a>
+          <a href="./overview.html" aria-current="page">About MEFMs</a>
           <a href="./contribute.html">Use SEEK</a>
           <a href="./tutorial.html">Trajectory lab</a>
           <a href="./experiments.html">Forecasts</a>
@@ -27,7 +27,8 @@
   <main id="main" class="reading-page wrap">
     <header class="reading-hero">
       <h1>What is a medical event foundation model?</h1>
-      <p>Imagine reading a chart up to the end of a visit. What might appear in it next week or next year? A medical event foundation model learns the order and timing of care across many records. SEEK uses those patterns to generate possible continuations of the chart. Each one gives a different way the patient’s story could unfold.</p>
+      <p>Suppose you go to a clinic for a sore throat. You might be back the following week, or your next visit might be a checkup months from now. How could anyone estimate which is more likely?</p>
+      <p>A medical event foundation model (MEFM) learns patterns from the visits, tests, and treatments in many people’s health records. Given one person’s history so far, SEEK’s models use those patterns to generate several ways their care might unfold. The same model can help answer questions about when people return for care and what happens when they do.</p>
     </header>
     <div class="reading-layout">
       <nav class="reading-index" aria-label="On this page">
@@ -41,64 +42,65 @@
       <article class="reading-body" aria-label="Understanding medical event foundation models">
         <section id="example">
           <h2>How soon might this patient return?</h2>
-          <p>One patient in SEEK’s simulated population has three visits on record. We give the model the history through the end of the third visit and ask it to write what might happen afterward. It can generate a different future each time.</p>
+          <p>Here’s the sore throat example in SEEK. A computer program created this fictional patient’s history, including what happened after the visit. We show the model only the first three visits. That leaves us a way to check its forecasts later.</p>
           <figure class="visit-example">
-            <figcaption><strong>Visits in the recorded history</strong></figcaption>
+            <figcaption><strong>The three visits the model sees</strong></figcaption>
             <ol aria-label="Visits in chronological order">
               <li>Bronchitis</li>
-              <li>Wellness check</li>
+              <li>Routine checkup</li>
               <li>Sore throat</li>
             </ol>
-            <p>In one sampled future, the next visit is a wellness check about a year later. In another, it is about 18 months later. In the original synthetic record, the wellness visit occurred within one to three months.</p>
-            <a href="./tutorial.html?case=three-visits#trajectory-map">Compare this patient’s three sampled futures</a>
+            <p>In one future the model generates, the next visit is a checkup about a year later. In another, it is a checkup about 18 months later. In the original fictional history, the checkup came sooner, between one and three months after the sore throat visit.</p>
+            <a href="./tutorial.html?case=three-visits#trajectory-map">See three possible futures for this patient</a>
           </figure>
         </section>
         <section id="record">
           <h2>What the model reads</h2>
-          <p>A health record accumulates as people receive care. A visit begins, someone orders a blood count, a result comes back, and the visit ends. These entries have an order and a time. The gaps matter. Two emergency visits a day apart tell a different story from two visits a decade apart.</p>
-          <p>In the Synthetic EHR Event Kit (SEEK), a tokenizer turns that record into a sequence of small units called tokens. In one sample emergency visit, the migraine diagnosis G43.719 occupies three tokens. The next token represents a gap of one to two hours, and the following token closes the encounter. Five tokens describe a diagnosis, some elapsed time, and a discharge.</p>
-          <p>Encoding choices determine what survives. A blood count can retain the identity of the test and the range its value falls into. Within that range, the original measurement is no longer recoverable from the tokens. A recorded measurement also tells us that someone chose to order the test.</p>
+          <p>A visit begins, a nurse draws blood, a test result comes back, and the visit ends. A health record can capture each of these events and when it happened. The gaps matter. Two emergency visits a day apart tell a different story from two visits a decade apart.</p>
+          <p>SEEK uses a tool called a <em>tokenizer</em> to turn a record into small pieces the model can read, called <em>tokens</em>. For instance, in one emergency visit it takes three tokens to spell out the code for a particular kind of migraine. The next token means “one to two hours passed.” The one after that means “the visit ended.”</p>
+          <p>How we describe each event affects what the model can learn. For a blood test, SEEK’s tokens identify the test and the range the result falls into. The model can learn what tends to follow a result in that range, even though it never sees the exact number.</p>
           <p><a href="./tutorial.html#token-dictionary">Explore the token dictionary</a> · <a href="./model.html">Inspect the trained model</a></p>
         </section>
         <section id="learning">
           <h2>Learning from the next event</h2>
-          <p>During training, SEEK sees the beginning of a record and assigns a probability to every possible next token. The next token in the training record supplies the answer. Across many examples, the model learns relationships such as which values tend to follow a particular test and how an earlier diagnosis relates to what appears at a later visit.</p>
-          <p>Training this way gives the model a common foundation for several tasks. A researcher can use the same set of generated histories to study follow-up visits, hospital admissions, or laboratory testing. Each question uses a different rule for what to count.</p>
-          <p>To generate one future, SEEK samples a token, appends it to the history, and computes the probabilities again. Once it samples the start of an encounter, for instance, that encounter becomes part of the context for the next decision. Starting over from the discharge can produce a different sequence.</p>
-          <p><a href="./generation.html">Step through the sampling decisions</a> · <a href="./tutorial.html">Generate a continuation with SEEK-T</a></p>
+          <p>During training, SEEK tries to predict the next token from the ones it has seen so far. The record reveals what came next, and the model adjusts. It repeats this across many records, learning patterns such as which results tend to follow a particular blood test.</p>
+          <p>To generate a future, the trained model gives each possible next token a chance of being picked. It draws one of them, adds it to the history, and tries again. If it draws the start of a clinic visit, for example, its next prediction takes that visit into account. Starting again from the same history can lead somewhere else.</p>
+          <p>This is where the “foundation” in MEFM comes in. Researchers can use one trained model for several questions. With the same set of generated futures, one researcher might count return visits while another counts hospital admissions.</p>
+          <p><a href="./generation.html">Choose the next token yourself</a> · <a href="./tutorial.html">Generate a possible future with SEEK-T</a></p>
         </section>
         <section id="forecast">
           <h2>From possible futures to a forecast</h2>
-          <p>Consider a specific question. Will an ambulatory visit appear within 30 days of discharge? The next token alone cannot settle it. A visit might occur after several other events. To estimate its probability, follow many generated paths and count the ones that reach the outcome.</p>
+          <p>Take another fictional patient. After leaving the emergency department, will they have a clinic visit in the next 30 days? SEEK calls this an <em>ambulatory visit</em>. We can estimate its chance by generating many possible futures and counting how often a visit appears.</p>
           <figure>
             <figcaption><strong>Patient 08 · Ambulatory visit within 30 days</strong></figcaption>
             <div class="example-draws" aria-hidden="true">
               <i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-unknown"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-present"></i><i class="draw-present"></i><i class="draw-absent"></i><i class="draw-unknown"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-present"></i><i class="draw-absent"></i><i class="draw-unknown"></i><i class="draw-unknown"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-present"></i><i class="draw-absent"></i><i class="draw-present"></i><i class="draw-unknown"></i><i class="draw-absent"></i><i class="draw-unknown"></i><i class="draw-absent"></i>
             </div>
-            <p>Each square is one of 32 sampled futures. The five dark squares contain an ambulatory visit by day 30. The 21 pale squares cover the window without a visit. The six striped paths end too soon to tell. Among the paths that answer the question, <strong>5 of 26 (19%)</strong> include a visit.</p>
+            <p>Each square is one of 32 possible futures. The five dark squares include a clinic visit by day 30. The 21 pale squares reach day 30 without one. The six striped squares end too soon to tell. Of the 26 futures that answer the question, <strong>5 (19%)</strong> include a visit.</p>
             <a href="./experiments.html?patient=ED-08#patient">Inspect Patient 08’s sampled futures</a>
           </figure>
-          <p>More draws could give a different estimate. Follow-up matters, too. If paths with more events tend to reach the token limit early, the unresolved six could differ from the ones we can count.</p>
-          <p>A health service might ask how many visits to expect across a cohort. A patient with three visits now contributes three to the total. The population experiment takes one fully followed path per patient and adds the visits across patients. Repeating this with different combinations of paths yields a distribution of total visits. Here the patients share a starting point relative to their own discharge. Estimating demand on a particular Monday would also require the actual discharge dates and arrivals.</p>
-          <p><a href="./experiments.html#population">Explore the distribution of visits across the cohort</a></p>
+          <p>Generating more futures could change that estimate. The six that ended early matter, too. This experiment limits the number of tokens in each future. A busy week of care can use up that space sooner, so the missing days may look different from the days we can count.</p>
+          <p>A clinic manager might ask, “How many visits might we see from this group?” We take one possible future covering the full 30 days for each patient, then add up all their visits. Repeating that process gives a range of likely totals. Each patient’s 30 days begin when they leave the emergency department. To plan staffing for a particular Monday, the manager would also need to know when those patients left and when new patients arrive.</p>
+          <p><a href="./experiments.html#population">See how the number of visits varies across possible futures</a></p>
         </section>
         <section id="evidence">
           <h2>How can we tell whether a forecast is good?</h2>
-          <p>A convincing sample is easy to pick out. A harder test starts with patients withheld from training, hides everything after a defined time, and compares forecasts with what followed. Two questions matter. Did the model generally give higher scores to people who experienced the outcome? And among people assigned a risk near 20%, did roughly one in five experience it? The first measures <em>discrimination</em>, the second <em>calibration</em>.</p>
-          <p>SEEK releases the simulated histories, trained models and evaluation cases together so teams can repeat the comparison. For instance, two groups can keep the model and patients fixed, change how they sample future visits, and measure which approach gives more accurate forecasts. In the first SEEK study, sampling more futures improved several forecast measures. Dedicated XGBoost models generally held an advantage on the individual outcomes they had been trained to predict.</p>
-          <p>The observed follow-up here comes from Synthea, a patient simulator. Performance reflects its disease and care patterns. Applying a method to a hospital population calls for evaluation on local records, where access, ordering habits, and missing follow-up can differ. Estimating the effect of a treatment takes an additional study design that addresses why some patients received it in the first place.</p>
-          <p><a href="./experiments.html#benchmark">Compare held-out results by outcome</a> · <a href="https://github.com/eotles/SEEK-release/blob/be8568eec25955a95c06384465218880280324ad/manuscript/v0.0.0/SEEK-manuscript.pdf">Read the SEEK study</a></p>
+          <p>Researchers start with patients whose records the model never saw during training. They give it the history up to a particular visit, then compare its forecasts with what happened afterward. Did the people who returned generally get higher scores than those who didn’t? And among people given a 20% chance of returning, did roughly one in five come back? Researchers call these two checks <em>discrimination</em> and <em>calibration</em>.</p>
+          <p>People’s medical histories are sensitive. SEEK uses Synthea, a program that creates fictional patients and their records, so independent teams can share the histories, trained models, and tests for an entire experiment. Two teams can use the same patients and model, try different ways of generating possible futures, and see which produces better forecasts.</p>
+          <p>In the first SEEK study, generating more futures improved several measures of accuracy. Models trained separately for each question (using a method called XGBoost) generally did better on their own questions. These comparisons tell us how the methods perform in Synthea’s simulated population. To see whether a finding carries over to a hospital, researchers can repeat the test on local records under that hospital’s privacy safeguards.</p>
+          <p>Asking whether a treatment <em>caused</em> a better outcome takes a different kind of study. For example, patients given a treatment might have been sicker to begin with.</p>
+          <p><a href="./experiments.html#benchmark">Compare forecasts on patients set aside for testing</a> · <a href="https://github.com/eotles/SEEK-release/blob/be8568eec25955a95c06384465218880280324ad/manuscript/v0.0.0/SEEK-manuscript.pdf">Read the SEEK study</a></p>
         </section>
         <section id="field">
           <h2>Where SEEK fits</h2>
-          <p>SEEK is an independent implementation informed by ETHOS and the November 2025 Curiosity preprint. Its synthetic records make it possible for different groups to inspect the same histories, change a sampling rule, and evaluate their results on the same cases. Other projects illuminate different parts of this research question.</p>
+          <p>SEEK builds on ideas from ETHOS and the November 2025 Curiosity study. These projects show how researchers use MEFMs, while other teams have developed ways to test models and share the tools needed to build them.</p>
           <dl>
             <dt>ETHOS and Curiosity</dt>
-            <dd>Renc and colleagues used ETHOS to sample future patient timelines and estimate outcomes without fitting a new model for each task. Waxler and colleagues studied how this approach scales using longitudinal records from Epic Cosmos. <a href="https://doi.org/10.1038/s41746-024-01235-0">ETHOS study</a> · <a href="https://arxiv.org/abs/2508.12104v3">Curiosity study</a> · <a href="https://www.epic.com/epic/post/curiosity-a-new-medical-intelligence-for-clinical-and-operational-insights/">Epic’s project description</a></dd>
+            <dd>Renc and colleagues used ETHOS to generate possible futures and answer several questions with one model. Waxler and colleagues studied this approach at a larger scale using Epic Cosmos, which brings together health records from many organizations. <a href="https://doi.org/10.1038/s41746-024-01235-0">ETHOS study</a> · <a href="https://arxiv.org/abs/2508.12104v3">Curiosity study</a> · <a href="https://www.epic.com/epic/post/curiosity-a-new-medical-intelligence-for-clinical-and-operational-insights/">Epic’s project description</a></dd>
             <dt>MOTOR and EHRSHOT</dt>
-            <dd>MOTOR learns from the time until specified events, then adapts to new time-to-event prediction tasks. Stanford’s EHRSHOT benchmark asks how well pretrained representations such as CLMBR adapt when only a few labeled examples are available. <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/b36554b97da741b1c48c9de05c73993e-Paper-Conference.pdf">MOTOR study</a> · <a href="https://github.com/som-shahlab/ehrshot-benchmark">EHRSHOT benchmark</a></dd>
+            <dd>MOTOR learns to estimate how long it will be until particular events occur. Stanford’s EHRSHOT tests how well models can adapt to a new question when researchers have only a few examples with known answers. <a href="https://proceedings.iclr.cc/paper_files/paper/2024/file/b36554b97da741b1c48c9de05c73993e-Paper-Conference.pdf">MOTOR study</a> · <a href="https://github.com/som-shahlab/ehrshot-benchmark">EHRSHOT benchmark</a></dd>
             <dt>Synthea and MEDS</dt>
-            <dd>Synthea simulates the patients whose records SEEK learns from. The Medical Event Data Standard (MEDS) provides the common event format used before tokenization. The SEEK release includes the aligned records, so another team can fit a different tokenizer on the same patients. <a href="https://github.com/synthetichealth/synthea">Synthea simulator</a> · <a href="https://github.com/Medical-Event-Data-Standard/meds">MEDS schema</a> · <a href="./pipeline.html">SEEK’s release pipeline</a></dd>
+            <dd>Synthea creates the fictional patients whose records SEEK learns from. The Medical Event Data Standard (MEDS) gives researchers a common way to organize the events in those records. Teams can start from the same records and try different ways of turning them into tokens. <a href="https://github.com/synthetichealth/synthea">Synthea simulator</a> · <a href="https://github.com/Medical-Event-Data-Standard/meds">MEDS format</a> · <a href="./pipeline.html">SEEK’s release pipeline</a></dd>
           </dl>
           <p><a href="./contribute.html#experiment">Design a comparison of your own</a></p>
         </section>
@@ -107,7 +109,7 @@
   </main>
   <footer class="site-footer"><div class="wrap">
         <span>SEEK · Synthetic EHR Event Kit</span>
-        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">Overview</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
+        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">About MEFMs</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
       </div></footer>
 </body>
 </html>
