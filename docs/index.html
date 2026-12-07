@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#122d3d" />
     <meta
       name="description"
-      content="SEEK is an open lab for understanding medical event foundation models. Generate synthetic patient trajectories, explore clinical and operational forecasts, and develop new methods."
+      content="Learn how medical event foundation models forecast patient care, or use SEEK’s open patient data, model weights, and pipeline to test a method of your own."
     />
     <meta property="og:title" content="SEEK · Synthetic EHR Event Kit" />
     <meta
@@ -29,11 +29,11 @@
           ><img src="./assets/seek-mark.svg" width="36" height="36" alt="" /><span>SEEK</span></a
         >
         <nav aria-label="Main navigation">
-          <a href="./overview.html">Overview</a>
+          <a href="./overview.html">Learn about models</a>
+          <a href="./contribute.html">Use SEEK</a>
           <a href="./tutorial.html">Trajectory lab</a>
-          <a href="./experiments.html">Forecast experiments</a>
-          <a href="./#guides">Guides</a>
-          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#release">Release catalog</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Use &amp; contribute</a><a href="./#references">Citation &amp; credits</a></div></details>
+          <a href="./experiments.html">Forecasts</a>
+          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#guides">Technical guides</a><a href="./#release">Release catalog</a><a href="./faq.html">FAQ</a><a href="./contribute.html#contributors">Contributors</a><a href="./#references">Citation &amp; credits</a></div></details>
         </nav>
         <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
       </div>
@@ -44,20 +44,25 @@
           <div class="hero-copy">
             <p class="eyebrow">Synthetic EHR Event Kit</p>
             <h1 id="hero-title" class="hero-title">
-              <span>One patient history.</span><em>Many futures.</em>
+              An open lab for <em>medical event foundation models.</em>
             </h1>
-            <p class="hero-purpose">SEEK is an open lab for understanding medical event foundation models.</p>
             <p class="hero-deck">
-              After someone leaves the emergency department, their next visit might be a routine checkup
-              or a return to the emergency department. SEEK learns from simulated health records and
-              generates different ways a patient’s story could unfold. Researchers can use the same
-              patients to compare forecasting methods, then test promising ideas with real clinical records.
+              A medical event foundation model learns from the sequence of visits, tests, and treatments
+              in many patients’ records. Once trained, the same model can help answer different questions.
+              How likely is one patient to return after discharge? How many visits might a clinic expect
+              from a group of patients?
             </p>
-            <div class="hero-actions">
-              <a class="action action-primary" data-tour-start href="./overview.html"><span>Start here</span> <span aria-hidden="true">→</span></a>
-              <span class="tour-intro">A three-step tour, from one history to a forecast.</span>
-            </div>
+            <p class="hero-deck">
+              When clinical records or model weights are private, it is hard for another team to repeat
+              an experiment. SEEK shares synthetic patient histories, model weights, and the code used to
+              train and test them. Researchers can compare forecasting methods on the same patients,
+              then test a promising method on real records in their own health system.
+            </p>
           </div>
+          <nav class="home-paths" aria-label="Explore SEEK">
+            <a href="./overview.html"><strong>Learn how the models work</strong><span>See how a patient’s history becomes a forecast.</span></a>
+            <a href="./contribute.html"><strong>Use SEEK in your research</strong><span>Get the data, models, and pipeline code.</span></a>
+          </nav>
           <figure class="lab-figure">
             <div class="fig-title">
               <strong
@@ -71,7 +76,7 @@
                   fill="none"
                 >
                   <path d="M2 11h4c4 0 4-7 9-7h3M6 11c4 0 6 0 12 0M6 11c4 0 6 6 12 6" /></svg
-                >Trajectory sampling</strong
+                >One history, three possible futures</strong
               ><span>Schematic</span>
             </div>
             <img
@@ -82,7 +87,8 @@
               alt="One line marks the observed history. At the last observed event, three colored paths branch into possible continuations."
             />
             <figcaption>
-              Each path starts with the same history. The dots mark events in three possible futures.
+              Imagine the last dot in the shared history is a discharge. Each branch shows a different
+              sequence of events the model might generate from there.
             </figcaption>
           </figure>
         </div>
@@ -107,16 +113,6 @@
           </div>
         </dl>
       </div>
-      <section class="wrap forecast-intro" aria-labelledby="experiments-title">
-        <div>
-          <h2 class="section-title" id="experiments-title">Have a question in mind?</h2>
-          <p>You can go straight to an experiment or take the data and model into your own work.</p>
-        </div>
-        <div class="forecast-choices">
-          <a href="./experiments.html?patient=ED-08"><span>For clinicians and planners</span><strong>What might happen after discharge?</strong><small>Explore patient and population forecasts</small></a>
-          <a href="./contribute.html#experiment"><span>For researchers and developers</span><strong>How can I test my own method?</strong><small>Design a comparison with SEEK</small></a>
-        </div>
-      </section>
       <section class="wrap guides-home" id="guides" aria-labelledby="guides-title">
         <div><h2 class="section-title" id="guides-title">Technical guides</h2></div>
         <ul class="guide-list">

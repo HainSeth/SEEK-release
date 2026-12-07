@@ -87,12 +87,6 @@ select {
   border-bottom: 1px solid #dde0db;
   background: var(--paper);
 }
-.tour-return {
-  display: block;
-  padding-block: .65rem;
-  font-size: .9rem;
-  text-decoration-color: #95b2a5;
-}
 .nav-row {
   min-height: 4.65rem;
   display: flex;

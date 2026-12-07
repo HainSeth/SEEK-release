@@ -10,48 +10,28 @@
   <link rel="stylesheet" href="./site.css">
   <link rel="stylesheet" href="./reading.css">
   <script src="./navigation.js" defer></script>
-  <link rel="stylesheet" href="./tour.css">
-  </head>
+</head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header"><div class="wrap nav-row">
     <a class="brand" href="./" aria-label="SEEK home"><img src="./assets/seek-mark.svg" width="36" height="36" alt=""><span>SEEK</span></a>
     <nav aria-label="Main navigation">
-          <a href="./overview.html" aria-current="page">Overview</a>
+          <a href="./overview.html" aria-current="page">Learn about models</a>
+          <a href="./contribute.html">Use SEEK</a>
           <a href="./tutorial.html">Trajectory lab</a>
-          <a href="./experiments.html">Forecast experiments</a>
-          <a href="./#guides">Guides</a>
-          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#release">Release catalog</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Use &amp; contribute</a><a href="./#references">Citation &amp; credits</a></div></details>
+          <a href="./experiments.html">Forecasts</a>
+          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#guides">Technical guides</a><a href="./#release">Release catalog</a><a href="./faq.html">FAQ</a><a href="./contribute.html#contributors">Contributors</a><a href="./#references">Citation &amp; credits</a></div></details>
         </nav>
     <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
   </div></header>
   <main id="main" class="reading-page wrap">
-    <nav class="tour-steps" aria-label="Guided tour">
-      <span class="tour-label">Guided tour</span>
-      <ol>
-        <li><a href="./overview.html" data-tour-step="1" aria-current="step"><span class="step-number">1</span> The idea</a></li>
-        <li><a href="./tutorial.html?case=three-visits" data-tour-step="2"><span class="step-number">2</span> Follow a patient</a></li>
-        <li><a href="./experiments.html?patient=ED-08" data-tour-step="3"><span class="step-number">3</span> Ask a forecast question</a></li>
-      </ol>
-    </nav>
-    <header class="reading-hero tour-opening">
-      <h1>What can a patient history tell us?</h1>
-      <p>Imagine closing a chart at the moment a patient leaves the emergency department. You know what brought them in and what care they received. What might the next month look like?</p>
+    <header class="reading-hero">
+      <h1>What is a medical event foundation model?</h1>
+      <p>Imagine reading a chart up to the end of a visit. What might appear in it next week or next year? A medical event foundation model learns the order and timing of care across many records. SEEK uses those patterns to generate possible continuations of the chart. Each one gives a different way the patient’s story could unfold.</p>
     </header>
-    <section class="tour-overview" aria-label="SEEK in brief">
-      <div>
-        <h2>One model, many possible futures</h2>
-        <p>SEEK learns the order and timing of events in simulated medical records. Give it the chart through discharge and it can write one possible continuation, event by event. Run it again and the story can change. Count the futures with a follow-up visit to estimate how often the model expects one.</p>
-      </div>
-      <div>
-        <h2>Why use simulated patients?</h2>
-        <p>Two teams can start with exactly the same patients and ask whether a change to their forecasting method improves the answer. Anyone can inspect the records and repeat the comparison. The rates here reflect the simulator. To learn how well a method works in a particular health system, test it on patients from that setting.</p>
-      </div>
-      <p class="tour-next"><a href="./tutorial.html?case=three-visits">Next, follow one patient <span aria-hidden="true">→</span></a></p>
-    </section>
     <div class="reading-layout">
       <nav class="reading-index" aria-label="On this page">
-        <strong class="reading-index-title">A closer look</strong>
+        <a href="#example">An example patient</a>
         <a href="#record">What the model reads</a>
         <a href="#learning">How it learns</a>
         <a href="#forecast">From futures to forecasts</a>
@@ -59,6 +39,20 @@
         <a href="#field">Related work</a>
       </nav>
       <article class="reading-body" aria-label="Understanding medical event foundation models">
+        <section id="example">
+          <h2>How soon might this patient return?</h2>
+          <p>One patient in SEEK’s simulated population has three visits on record. We give the model the history through the end of the third visit and ask it to write what might happen afterward. It can generate a different future each time.</p>
+          <figure class="visit-example">
+            <figcaption><strong>Visits in the recorded history</strong></figcaption>
+            <ol aria-label="Visits in chronological order">
+              <li>Bronchitis</li>
+              <li>Wellness check</li>
+              <li>Sore throat</li>
+            </ol>
+            <p>In one sampled future, the next visit is a wellness check about a year later. In another, it is about 18 months later. In the original synthetic record, the wellness visit occurred within one to three months.</p>
+            <a href="./tutorial.html?case=three-visits#trajectory-map">Compare this patient’s three sampled futures</a>
+          </figure>
+        </section>
         <section id="record">
           <h2>What the model reads</h2>
           <p>A health record accumulates as people receive care. A visit begins, someone orders a blood count, a result comes back, and the visit ends. These entries have an order and a time. The gaps matter. Two emergency visits a day apart tell a different story from two visits a decade apart.</p>
@@ -68,8 +62,8 @@
         </section>
         <section id="learning">
           <h2>Learning from the next event</h2>
-          <p>During training, SEEK sees the beginning of a record and assigns a probability to every possible next token. The next token in the training record supplies the answer. The model adjusts its weights to give observed continuations higher probability across many examples. It can learn that a measurement name often precedes a value, and that an earlier diagnosis can help predict what appears at a later visit.</p>
-          <p>The term <em>foundation model</em> describes the reuse of that pretraining across questions. SEEK can start at the same emergency discharge and support a study of follow-up visits, admissions, or lab testing. Its weights stay fixed while the researcher changes what counts as the outcome.</p>
+          <p>During training, SEEK sees the beginning of a record and assigns a probability to every possible next token. The next token in the training record supplies the answer. Across many examples, the model learns relationships such as which values tend to follow a particular test and how an earlier diagnosis relates to what appears at a later visit.</p>
+          <p>Training this way gives the model a common foundation for several tasks. A researcher can use the same set of generated histories to study follow-up visits, hospital admissions, or laboratory testing. Each question uses a different rule for what to count.</p>
           <p>To generate one future, SEEK samples a token, appends it to the history, and computes the probabilities again. Once it samples the start of an encounter, for instance, that encounter becomes part of the context for the next decision. Starting over from the discharge can produce a different sequence.</p>
           <p><a href="./generation.html">Step through the sampling decisions</a> · <a href="./tutorial.html">Generate a continuation with SEEK-T</a></p>
         </section>
@@ -82,15 +76,16 @@
               <i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-unknown"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-present"></i><i class="draw-present"></i><i class="draw-absent"></i><i class="draw-unknown"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-present"></i><i class="draw-absent"></i><i class="draw-unknown"></i><i class="draw-unknown"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-absent"></i><i class="draw-present"></i><i class="draw-absent"></i><i class="draw-present"></i><i class="draw-unknown"></i><i class="draw-absent"></i><i class="draw-unknown"></i><i class="draw-absent"></i>
             </div>
             <p>Each square is one of 32 sampled futures. The five dark squares contain an ambulatory visit by day 30. The 21 pale squares cover the window without a visit. The six striped paths end too soon to tell. Among the paths that answer the question, <strong>5 of 26 (19%)</strong> include a visit.</p>
+            <a href="./experiments.html?patient=ED-08#patient">Inspect Patient 08’s sampled futures</a>
           </figure>
           <p>More draws could give a different estimate. Follow-up matters, too. If paths with more events tend to reach the token limit early, the unresolved six could differ from the ones we can count.</p>
           <p>A health service might ask how many visits to expect across a cohort. A patient with three visits now contributes three to the total. The population experiment takes one fully followed path per patient and adds the visits across patients. Repeating this with different combinations of paths yields a distribution of total visits. Here the patients share a starting point relative to their own discharge. Estimating demand on a particular Monday would also require the actual discharge dates and arrivals.</p>
-          <p><a href="./experiments.html?patient=ED-08#patient">Inspect Patient 08’s sampled futures</a> · <a href="./experiments.html#population">Explore the distribution of visits</a></p>
+          <p><a href="./experiments.html#population">Explore the distribution of visits across the cohort</a></p>
         </section>
         <section id="evidence">
           <h2>How can we tell whether a forecast is good?</h2>
           <p>A convincing sample is easy to pick out. A harder test starts with patients withheld from training, hides everything after a defined time, and compares forecasts with what followed. Two questions matter. Did the model generally give higher scores to people who experienced the outcome? And among people assigned a risk near 20%, did roughly one in five experience it? The first measures <em>discrimination</em>, the second <em>calibration</em>.</p>
-          <p>SEEK v0.0.0 makes that experiment repeatable with 114,775 synthetic patient records, a fitted tokenizer, seven checkpoints, and frozen benchmark cases. The study found that models predicted clinical content better with the correct patient's earlier history than with someone else's. Sampling more futures improved several forecast measures. Dedicated XGBoost models generally held an advantage on the individual outcomes they had been trained to predict.</p>
+          <p>SEEK releases the simulated histories, trained models and evaluation cases together so teams can repeat the comparison. For instance, two groups can keep the model and patients fixed, change how they sample future visits, and measure which approach gives more accurate forecasts. In the first SEEK study, sampling more futures improved several forecast measures. Dedicated XGBoost models generally held an advantage on the individual outcomes they had been trained to predict.</p>
           <p>The observed follow-up here comes from Synthea, a patient simulator. Performance reflects its disease and care patterns. Applying a method to a hospital population calls for evaluation on local records, where access, ordering habits, and missing follow-up can differ. Estimating the effect of a treatment takes an additional study design that addresses why some patients received it in the first place.</p>
           <p><a href="./experiments.html#benchmark">Compare held-out results by outcome</a> · <a href="https://github.com/eotles/SEEK-release/blob/be8568eec25955a95c06384465218880280324ad/manuscript/v0.0.0/SEEK-manuscript.pdf">Read the SEEK study</a></p>
         </section>

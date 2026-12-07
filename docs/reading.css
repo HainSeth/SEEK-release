@@ -34,6 +34,30 @@
 .reading-body dd { margin: .1rem 0 .95rem; color: #40534b; }
 .reading-body figure, .reading-body blockquote { margin: 1.4rem 0; padding: 1.05rem 1.4rem; background: #edf3ec; border-left: 3px solid #719d88; }
 .reading-body figure p:last-child, .reading-body blockquote p:last-child { margin-bottom: .25rem; }
+.visit-example ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  margin: .85rem 0 1.1rem;
+  padding: 0;
+  list-style: none;
+}
+.visit-example li {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-weight: 600;
+  color: #215a48;
+}
+.visit-example li::before {
+  content: "";
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+.reading-body .visit-example li + li { margin-top: 0; }
+.reading-body .visit-example a { display: inline-block; padding-block: .2rem; }
 .faq-item { border-top: 1px solid var(--rule); }
 .faq-item:last-child { border-bottom: 1px solid var(--rule); }
 .faq-item summary {
