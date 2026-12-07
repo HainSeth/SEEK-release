@@ -16,11 +16,11 @@
   <header class="site-header"><div class="wrap nav-row">
     <a class="brand" href="./" aria-label="SEEK home"><img src="./assets/seek-mark.svg" width="36" height="36" alt=""><span>SEEK</span></a>
     <nav aria-label="Main navigation">
-          <a href="./overview.html">Overview</a>
+          <a href="./overview.html">About MEFMs</a>
+          <a href="./contribute.html">Use SEEK</a>
           <a href="./tutorial.html">Trajectory lab</a>
-          <a href="./experiments.html">Forecast experiments</a>
-          <a href="./#guides">Guides</a>
-          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#release">Release catalog</a><a href="./faq.html" aria-current="page">FAQ</a><a href="./contribute.html">Use &amp; contribute</a><a href="./#references">Citation &amp; credits</a></div></details>
+          <a href="./experiments.html">Forecasts</a>
+          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#guides">Technical guides</a><a href="./#release">Release catalog</a><a href="./faq.html" aria-current="page">FAQ</a><a href="./contribute.html#contributors">Contributors</a><a href="./#references">Citation &amp; credits</a></div></details>
         </nav>
     <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
   </div></header>
@@ -42,11 +42,11 @@
           <h2 id="patients-title">Patients and records</h2>
           <details class="faq-item" open>
             <summary>Where do the patients come from?</summary>
-            <p>Synthea, an open-source simulator, generated the patient histories. SEEK aligned the events to standard clinical codes and organized them in time. The v0.0.0 cohort contains 114,775 simulated patients. When a figure says “observed,” it means the event appears in one of those synthetic records. <a href="./pipeline.html">Follow a record through the pipeline</a>.</p>
+            <p>Synthea, an open-source program, simulated 114,775 patients for SEEK’s first release. It generated the visits, diagnoses, and other entries in their records. SEEK put those entries in time order and translated them into standard medical codes. When a figure says “observed,” it means the event appears in one of those simulated records. <a href="./pipeline.html">Follow a record through the pipeline</a>.</p>
           </details>
           <details class="faq-item">
             <summary>What can we learn from simulated patients?</summary>
-            <p>Independent teams can test a change to a tokenizer, a training method, or a forecast on the same histories and held-out outcomes. The simulator shapes which diseases occur, how care unfolds, and what gets recorded. Applying a finding to real patients requires a separate evaluation on clinical data from the intended setting. <a href="./overview.html">Read the project overview</a>.</p>
+            <p>Two teams can compare medical event foundation models (MEFMs) by asking them what might happen after the same set of visits. Both teams can check their forecasts against what happened next in records set aside for testing. The simulator shapes which illnesses and visits appear in those records. A method that works here still needs to be tested on real records from the setting where it will be used. <a href="./overview.html">Learn how MEFMs work</a>.</p>
           </details>
         </section>
 
@@ -70,7 +70,7 @@
           <h2 id="forecasts-title">Interpreting forecasts</h2>
           <details class="faq-item">
             <summary>Whose risk is a percentage in the patient experiment?</summary>
-            <p>It summarizes SEEK-T’s sampled futures for one patient, one outcome, and one follow-up window. If 8 of 32 futures contain an ED return and all 32 have a known outcome, the estimate is 25%. The observed column shows what happened in that patient’s single synthetic record. One patient’s observed outcome cannot establish how well a 25% forecast is calibrated. <a href="./experiments.html#patient">Explore patient outcomes</a>.</p>
+            <p>It summarizes SEEK-T’s sampled futures for one patient, one outcome, and one follow-up window. If 8 of 32 futures include a return to the emergency department and all 32 have a known outcome, the estimate is 25%. The observed column shows what happened in that patient’s single synthetic record. One patient’s observed outcome cannot establish how well a 25% forecast is calibrated. <a href="./experiments.html#patient">Explore patient outcomes</a>.</p>
           </details>
           <details class="faq-item">
             <summary>What happens when a sampled future ends early?</summary>
@@ -78,7 +78,7 @@
           </details>
           <details class="faq-item">
             <summary>What does the cohort workload chart count?</summary>
-            <p>Choose a service and a follow-up window. Imagine choosing one future for each patient and adding up all their visits, including repeat visits. The chart gives the probability of each possible cohort total under independent sampling across patients. Each patient’s clock starts at their own ED discharge. Turn on capacity planning to see the chance that the total exceeds a chosen number of slots. <a href="./experiments.html#population">Explore the workload distribution</a>.</p>
+            <p>Choose a service and a follow-up window. Imagine choosing one future for each patient and adding up all their visits, including repeat visits. The chart gives the probability of each possible cohort total under independent sampling across patients. Each patient’s clock starts at the end of their own emergency visit. Turn on capacity planning to see the chance that the total exceeds a chosen number of slots. <a href="./experiments.html#population">Explore the workload distribution</a>.</p>
           </details>
           <details class="faq-item">
             <summary>Can I use a changed token to estimate a treatment effect?</summary>
@@ -110,7 +110,7 @@
   </main>
   <footer class="site-footer"><div class="wrap">
         <span>SEEK · Synthetic EHR Event Kit</span>
-        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">Overview</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
+        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">About MEFMs</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
       </div></footer>
 </body>
 </html>

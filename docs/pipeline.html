@@ -8,15 +8,15 @@
   </head><body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap nav-row"><a class="brand" href="./" aria-label="SEEK home"><img src="./assets/seek-mark.svg" width="36" height="36" alt=""><span>SEEK</span></a><nav aria-label="Main navigation">
-          <a href="./overview.html">Overview</a>
+          <a href="./overview.html">About MEFMs</a>
+          <a href="./contribute.html">Use SEEK</a>
           <a href="./tutorial.html">Trajectory lab</a>
-          <a href="./experiments.html">Forecast experiments</a>
-          <a href="./#guides" aria-current="location">Guides</a>
-          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#release">Release catalog</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Use &amp; contribute</a><a href="./#references">Citation &amp; credits</a></div></details>
+          <a href="./experiments.html">Forecasts</a>
+          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#guides" aria-current="location">Technical guides</a><a href="./#release">Release catalog</a><a href="./faq.html">FAQ</a><a href="./contribute.html#contributors">Contributors</a><a href="./#references">Citation &amp; credits</a></div></details>
         </nav><a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a></div></header>
 <main id="main">
   <header class="pipe-hero wrap"><p class="pipe-overline">The release pipeline · v0.0.0</p>
-    <h1>From patient histories<br>to <em>tested forecasts.</em></h1>
+    <h1>From patient histories <br>to <em>tested forecasts.</em></h1>
     <p class="hero-lede">Follow a synthetic history from its first recorded event to a forecast you can test. Explore the data and tools behind each stage of SEEK.</p>
     <div class="hero-actions"><a class="walk-start" href="#simulate">Follow the pipeline</a><a href="#inventory">Browse release resources</a></div>
   </header>
@@ -49,11 +49,14 @@
           <dl class="split-key"><div><dt>Training</dt><dd>91,820</dd><span class="split-track" aria-hidden="true"><i style="width:80%"></i></span></div><div><dt>Tuning</dt><dd>11,478</dd><span class="split-track" aria-hidden="true"><i style="width:10%"></i></span></div><div><dt>Held out</dt><dd>11,477</dd><span class="split-track" aria-hidden="true"><i style="width:10%"></i></span></div></dl></figure></div>
     </section>
     <section class="chapter" id="encode" aria-labelledby="title-encode">
-      <div class="chapter-copy"><p class="chapter-output">Fitted tokenizer</p><h2 id="title-encode">Give a history a vocabulary</h2><p>The tokenizer turns events and time gaps into ordered token IDs. It fits the vocabulary and numerical measurement bins on training patients, then uses the same encoding for tuning and held-out histories.</p>
-        <p class="chapter-asset">These four consecutive tokens appear in a recorded SEEK-T continuation. The dictionary links every fitted token ID to its representation.</p><div class="chapter-links"><a href="https://huggingface.co/datasets/eotles/SEEK-dataset/tree/e70707c4d36dce21dd1c780c650ff627972010de/tokenizer">Fitted tokenizer</a>
+      <div class="chapter-copy"><p class="chapter-output">Fitted tokenizer</p><h2 id="title-encode">How does a visit become a sequence?</h2><p>A token is one entry in the model’s vocabulary. The tokenizer reads the structured record in order and looks up a number for each detail. It can encode a time gap or a piece of a medical code as well as the start or end of a visit.</p>
+        <p class="chapter-asset">In this checkup, the model reads 245, then 237, then 7, then 244. A visit with a diagnosis, prescription, or test result takes more tokens. The same dictionary is used for every patient.</p><div class="chapter-links"><a href="https://huggingface.co/datasets/eotles/SEEK-dataset/tree/e70707c4d36dce21dd1c780c650ff627972010de/tokenizer">Fitted tokenizer</a>
 <a href="https://github.com/eotles/SEEK-release/tree/94e754792d1503dbf09ead0832edd0220b274259/source/src/seek/tokenization">Tokenizer source</a>
 <a href="./tutorial.html#token-dictionary">Token dictionary</a></div></div>
-      <div class="chapter-visual"><figure class="stage-figure tokens-figure"><figcaption>One visit in four tokens</figcaption><ol class="token-example"><li><b>245</b><span>Wellness visit begins</span></li><li><b>237</b><span>General practice</span></li><li><b>7</b><span>15 min to &lt;1 h</span></li><li><b>244</b><span>Wellness visit ends</span></li></ol></figure></div>
+      <div class="chapter-visual"><figure class="stage-figure tokens-figure"><figcaption id="checkup-example">A checkup in a sampled future</figcaption>
+        <table class="token-example" aria-labelledby="checkup-example"><thead><tr><th scope="col">What the record says, in order</th><th scope="col">Token ID</th></tr></thead>
+          <tbody><tr><td>A wellness visit begins</td><td>245</td></tr><tr><td>The specialty is general practice</td><td>237</td></tr><tr><td>15 minutes to under an hour pass</td><td>7</td></tr><tr><td>The wellness visit ends</td><td>244</td></tr></tbody>
+        </table></figure></div>
     </section>
     <section class="chapter" id="train" aria-labelledby="title-train">
       <div class="chapter-copy"><p class="chapter-output">Trained checkpoints</p><h2 id="title-train">Learn to predict the next token</h2><p>Starting from random weights, a causal transformer reads packed histories and learns to predict the next token from the preceding ones. The study varied both model size and the number of passes over the training stream.</p>
@@ -98,5 +101,5 @@
 <a href="https://huggingface.co/datasets/eotles/SEEK-figure-results/tree/f15a003f47eba1876dea7c1d9d8aa6e159541eae">Figure tables</a></div></li></ol><a class="pipe-command" href="https://github.com/eotles/SEEK-release/blob/94e754792d1503dbf09ead0832edd0220b274259/docs/v0.0.0-pipeline.md">Read the pipeline commands and input requirements</a></div></section></main>
 <footer class="site-footer"><div class="wrap">
         <span>SEEK · Synthetic EHR Event Kit</span>
-        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">Overview</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
+        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">About MEFMs</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
       </div></footer></body></html>

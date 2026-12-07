@@ -27,6 +27,12 @@ const reference = {
     first: [[244, .999961341], [249, .000009249], [242, .000007214]],
     third: [[6, .955951444], [298, .021950204], [244, .005848266]],
   },
+  'three-visits': {
+    path: [16, 239, 237, 389, 369],
+    next: [[370, .999885065], [349, .000053054], [651, .000007790]],
+    first: [[288, .999629374], [446, .000360062], [575, .000000956]],
+    third: [[387, .999433043], [348, .000153720], [423, .000037350]],
+  },
 };
 function verify(actual, expected) {
   assert.deepEqual(actual.map(([id]) => id), expected.map(([id]) => id));
@@ -99,4 +105,4 @@ verify(recovered.choices, reference.ambulatory.next);
 const appended = await requestScore([...ids, reference.ambulatory.next[0][0]]);
 verify(appended.choices, reference.ambulatory.first);
 assert.deepEqual(messages.map(m => m.type), ['scoring', 'choices']);
-console.log('Verified saved-to-live scores in three cases, undo, alternative branches, 32 successive live predictions, a 257-token context and checkpoint integrity recovery.');
+console.log('Verified saved-to-live scores in ' + tutorial.cases.length + ' cases, undo, alternative branches, 32 successive live predictions, a 257-token context and checkpoint integrity recovery.');

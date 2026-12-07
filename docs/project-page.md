@@ -22,7 +22,7 @@ After deployment, open the project URL and navigate to the tutorial. Check that 
 
 ## Reproduce the tutorial
 
-The lab uses the original FP32 SEEK-T checkpoint and the matching 32-patient training sample pinned in the [release quickstart](../README.md#run-seek-t-on-a-synthetic-patient). Three short prefixes illustrate an emergency visit, a wellness visit and an ambulatory visit. Each has three recorded continuations sampled with Transformers on CPU at temperature 0.8, using seeds 42, 43 and 44. The observed continuation comes from the corresponding synthetic record.
+The lab uses the original FP32 SEEK-T checkpoint and the matching 32-patient training sample pinned in the [release quickstart](../README.md#run-seek-t-on-a-synthetic-patient). Three short histories illustrate an emergency visit, a wellness visit and an ambulatory visit. [Three visits over time](tutorial.html?case=three-visits#trajectory-map) follows the same ambulatory patient from the first visit for bronchitis through a wellness visit and a later visit for a sore throat. The two excerpts end at tokens 15 and 30 of row 29 in `examples/train/0.parquet`. Each of the four starting histories has three recorded continuations sampled with Transformers on CPU at temperature 0.8, using seeds 42, 43 and 44. The observed continuation comes from the same patient's record after that history ends.
 
 After following the quickstart setup and download commands, regenerate the case data and check the browser decoder from the repository root.
 

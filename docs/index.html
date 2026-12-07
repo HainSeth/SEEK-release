@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#122d3d" />
     <meta
       name="description"
-      content="SEEK is an open lab for understanding medical event foundation models. Generate synthetic patient trajectories, explore clinical and operational forecasts, and develop new methods."
+      content="Learn how medical event foundation models (MEFMs) forecast patient care, or use SEEK’s synthetic patient records, trained models, and code to test a method of your own."
     />
     <meta property="og:title" content="SEEK · Synthetic EHR Event Kit" />
     <meta
@@ -29,11 +29,11 @@
           ><img src="./assets/seek-mark.svg" width="36" height="36" alt="" /><span>SEEK</span></a
         >
         <nav aria-label="Main navigation">
-          <a href="./overview.html">Overview</a>
+          <a href="./overview.html">About MEFMs</a>
+          <a href="./contribute.html">Use SEEK</a>
           <a href="./tutorial.html">Trajectory lab</a>
-          <a href="./experiments.html">Forecast experiments</a>
-          <a href="./#guides">Guides</a>
-          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#release">Release catalog</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Use &amp; contribute</a><a href="./#references">Citation &amp; credits</a></div></details>
+          <a href="./experiments.html">Forecasts</a>
+          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#guides">Technical guides</a><a href="./#release">Release catalog</a><a href="./faq.html">FAQ</a><a href="./contribute.html#contributors">Contributors</a><a href="./#references">Citation &amp; credits</a></div></details>
         </nav>
         <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
       </div>
@@ -44,31 +44,26 @@
           <div class="hero-copy">
             <p class="eyebrow">Synthetic EHR Event Kit</p>
             <h1 id="hero-title" class="hero-title">
-              <span>One patient history.</span><em>Many futures.</em>
+              An open lab for <em>medical event foundation models.</em>
             </h1>
-            <p class="hero-purpose">SEEK is an open lab for understanding medical event foundation models.</p>
             <p class="hero-deck">
-              After a patient leaves the emergency department, their next visit might be a routine checkup
-              or another trip to the hospital. A medical event foundation model learns patterns in the order
-              and timing of visits, tests, and treatments. With SEEK, you can give the model a simulated
-              patient’s history, generate many possible futures, and count how often an outcome occurs.
+              A medical event foundation model (MEFM) learns from the sequence of visits, tests, and treatments
+              in many patients’ records. Once trained, the same model can help answer different questions.
+              How likely is someone to return to the emergency department in the month after going home?
+              How many visits might a clinic expect from a group of patients?
             </p>
-            <div class="hero-actions">
-              <a class="action action-primary" href="./tutorial.html"
-                ><svg aria-hidden="true" width="14" height="16" viewBox="0 0 14 16">
-                  <path
-                    d="M2 1.8 12 8 2 14.2Z"
-                    stroke="currentColor"
-                    stroke-width="1.6"
-                    fill="none"
-                    stroke-linejoin="round"
-                  /></svg
-                >Open trajectory lab</a
-              >
-              <a class="action action-subtle" href="./overview.html">How do these models work?</a
-              >
-            </div>
+            <p class="hero-deck">
+              Medical records hold information people share in confidence. Health systems protect that
+              privacy by carefully managing access to records and the models trained on them. SEEK trains
+              its models on simulated patient histories and makes the histories, models, and code available together.
+              Researchers can study what MEFMs learn and compare ways to build and test them on the same
+              cases without using anyone’s personal medical record.
+            </p>
           </div>
+          <nav class="home-paths" aria-label="Explore SEEK">
+            <a href="./overview.html"><strong>Learn how MEFMs work</strong><span>See how a patient’s history becomes a forecast.</span></a>
+            <a href="./contribute.html"><strong>Use SEEK in your research</strong><span>Get the data, models, and pipeline code.</span></a>
+          </nav>
           <figure class="lab-figure">
             <div class="fig-title">
               <strong
@@ -82,7 +77,7 @@
                   fill="none"
                 >
                   <path d="M2 11h4c4 0 4-7 9-7h3M6 11c4 0 6 0 12 0M6 11c4 0 6 6 12 6" /></svg
-                >Trajectory sampling</strong
+                >One history, three possible futures</strong
               ><span>Schematic</span>
             </div>
             <img
@@ -93,7 +88,8 @@
               alt="One line marks the observed history. At the last observed event, three colored paths branch into possible continuations."
             />
             <figcaption>
-              Each path starts with the same history. The dots mark events in three possible futures.
+              Imagine the last dot marks someone going home after a visit. Each branch shows a different
+              sequence of events the model might generate from there.
             </figcaption>
           </figure>
         </div>
@@ -118,18 +114,8 @@
           </div>
         </dl>
       </div>
-      <section class="wrap forecast-intro" aria-labelledby="experiments-title">
-        <div>
-          <h2 class="section-title" id="experiments-title">What can one model forecast?</h2>
-          <p>Start with patients leaving the emergency department. Use the same simulated futures to ask two different questions.</p>
-        </div>
-        <div class="forecast-choices">
-          <a href="./experiments.html#population"><span>Across a population</span><strong>How many visits should we plan for?</strong><small>Explore workload and capacity</small></a>
-          <a href="./experiments.html#patient"><span>For one patient</span><strong>Which events might happen next?</strong><small>Compare several outcome estimates</small></a>
-        </div>
-      </section>
       <section class="wrap guides-home" id="guides" aria-labelledby="guides-title">
-        <div><p class="eyebrow">Interactive guides</p><h2 class="section-title" id="guides-title">How SEEK works</h2></div>
+        <div><h2 class="section-title" id="guides-title">Technical guides</h2></div>
         <ul class="guide-list">
           <li><a href="./pipeline.html">
             <svg viewBox="0 0 56 48" aria-hidden="true"><path d="M13 8v32m0-24h13m-13 8h23m-23 8h16"/><g><circle cx="13" cy="8" r="3"/><circle cx="13" cy="24" r="3"/><circle cx="13" cy="40" r="3"/></g></svg>
@@ -369,7 +355,7 @@
           </div>
           <div class="study-content">
             <p>
-              What should a patient world model learn from years of visits, medications, and
+              What can MEFMs learn from years of visits, medications, and
               measurements? SEEK lets researchers change how events and time are encoded, how a
               model is trained, or how it samples possible futures. The released cohort and
               benchmarks give those experiments a common point of comparison.
@@ -454,7 +440,7 @@
     </main>
     <footer class="site-footer"><div class="wrap">
         <span>SEEK · Synthetic EHR Event Kit</span>
-        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">Overview</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
+        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">About MEFMs</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
       </div></footer>
   </body>
 </html>

@@ -41,6 +41,7 @@
 .gen-prob-track span { display:block; height:100%; background:#468e76; }
 #generation-coverage,#draw-description { font-size:.87rem; line-height:1.45; color:var(--muted); }
 #generation-coverage { margin:.55rem 0 1.1rem; }
+#candidate-reason-note { margin:0 0 1rem; border-left:2px solid #9dbdaf; padding-left:.75rem; color:var(--muted); font-size:.91rem; }
 .gen-choose-actions .gen-primary { background:#155f55; border-color:#155f55; color:white; }
 #draw-description { margin:.55rem 0 0; }
 #generation-finished .gen-section-label { color:var(--teal); }

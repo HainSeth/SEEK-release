@@ -432,32 +432,38 @@ export function createTrajectoryMap(host, { onSelectPath, onVisibilityChange, ge
   panel.className = 'traj-map';
   panel.setAttribute('aria-labelledby', `${id}-heading`);
   panel.innerHTML = `
-    <div class="traj-map-head"><div><h2 id="${id}-heading">Trajectory map</h2><p>Check the paths to plot. Select a path name to show and inspect it.</p></div></div>
-    <div class="traj-view-tools">
+    <div class="traj-map-head"><div><h2 id="${id}-heading">Trajectory map</h2><p>Each colored path is one possible future for the same patient. Follow a line from left to right and select a ring to read the event.</p></div></div>
+    <div class="traj-paths-head"><h3 id="${id}-paths">Show paths</h3><span class="traj-path-count" role="status"></span></div>
+    <div class="traj-legend" role="group" aria-labelledby="${id}-paths"></div>
+    <div class="traj-plot" aria-hidden="true"></div><p class="traj-caption"></p>
+    <div class="traj-inspector" role="group" aria-labelledby="${id}-group">
+      <div class="traj-group-head">
+        <div class="traj-readout" aria-live="polite" aria-atomic="true"><span class="traj-location"></span><h3 class="traj-event-name" id="${id}-group"></h3><span class="traj-event-detail"></span></div>
+        <div class="traj-event-controls"><button type="button" data-dir="-1" aria-label="Previous event">‹</button><select aria-label="Choose an event on the selected path"></select><button type="button" data-dir="1" aria-label="Next event">›</button></div>
+      </div>
+    </div>
+    <details class="traj-view-tools"><summary>Advanced map settings and token details</summary>
       <div class="traj-layout-label"><span id="${id}-layout">Map layout</span><span class="traj-view-meta" role="status"></span></div>
       <div class="traj-views" role="group" aria-labelledby="${id}-layout">
         <button type="button" data-view="branches" aria-labelledby="${id}-branches" aria-describedby="${id}-branches-help"><span id="${id}-branches">Branching paths</span><small id="${id}-branches-help">Trace where token sequences split.</small></button>
         <button type="button" data-view="embedding" aria-labelledby="${id}-pca" aria-describedby="${id}-pca-help"><span id="${id}-pca">Embedding height (PCA)</span><small id="${id}-pca-help">Project each token’s learned vector onto one axis.</small></button>
       </div>
-    </div>
-    <div class="traj-paths-head"><h3 id="${id}-paths">Paths in this case</h3><span class="traj-path-count" role="status"></span></div>
-    <div class="traj-legend" role="group" aria-labelledby="${id}-paths"></div>
-    <div class="traj-plot" aria-hidden="true"></div><p class="traj-caption"></p>
-    <div class="traj-inspector" role="group" aria-labelledby="${id}-group" aria-describedby="${id}-group-help">
-      <div class="traj-group-head"><h3 id="${id}-group">Decoded event group</h3>
-        <div class="traj-event-controls"><button type="button" data-dir="-1" aria-label="Previous decoded event group">‹</button><select aria-labelledby="${id}-group"></select><button type="button" data-dir="1" aria-label="Next decoded event group">›</button></div>
+      <div class="traj-token-panel" role="group" aria-labelledby="${id}-position">
+        <div class="traj-token-head"><h4 id="${id}-position">Raw token position</h4>
+          <div class="traj-event-controls traj-token-controls"><button type="button" data-token-dir="-1" aria-label="Previous token position">‹</button><select class="traj-token-select" aria-labelledby="${id}-position"></select><button type="button" data-token-dir="1" aria-label="Next token position">›</button></div></div>
+        <p class="traj-group-help">An event can use several tokens. For example, the name of a lab test and its result can occupy two positions in the sequence.</p>
+        <p class="traj-token-context"></p>
+        <div class="traj-token-details" aria-live="polite" aria-atomic="true"><strong class="traj-token-name"></strong><code class="traj-token-raw"></code><a class="traj-token-link">Dictionary entry</a></div>
       </div>
-      <p class="traj-group-help" id="${id}-group-help">The decoder groups adjacent tokens into one readable entry, such as a lab test and its result bin. A visit can span many groups, with separate opening and closing markers.</p>
-      <div class="traj-readout" aria-live="polite" aria-atomic="true"><span class="traj-location"></span><strong class="traj-event-name"></strong><span class="traj-event-detail"></span></div>
-    <div class="traj-token-panel" role="group" aria-labelledby="${id}-position">
-      <div class="traj-token-head"><h4 id="${id}-position">Raw token position</h4>
-        <div class="traj-event-controls traj-token-controls"><button type="button" data-token-dir="-1" aria-label="Previous token position">‹</button><select class="traj-token-select" aria-labelledby="${id}-position"></select><button type="button" data-token-dir="1" aria-label="Next token position">›</button></div></div>
-      <p class="traj-token-context"></p>
-      <div class="traj-token-details" aria-live="polite" aria-atomic="true"><strong class="traj-token-name"></strong><code class="traj-token-raw"></code><a class="traj-token-link">Dictionary entry</a></div>
-    </div></div>
-    <div class="traj-comparison">
-      <table class="traj-cosines"><caption>Paths at the selected position</caption><thead><tr><th scope="col">Path</th><th scope="col">Token</th><th scope="col" class="traj-cosine-heading">Cosine</th></tr></thead><tbody></tbody></table>
-      <p class="traj-metric-note"></p><p class="traj-projection-note"></p>
+      <div class="traj-comparison">
+        <table class="traj-cosines"><caption>Paths at the selected position</caption><thead><tr><th scope="col">Path</th><th scope="col">Token</th><th scope="col" class="traj-cosine-heading">Cosine</th></tr></thead><tbody></tbody></table>
+        <p class="traj-metric-note"></p><p class="traj-projection-note"></p>
+      </div>
+    </details>
+    <div class="traj-sequences" role="group" aria-labelledby="${id}-sequences">
+      <h3 id="${id}-sequences">Events along each path</h3>
+      <p>Read down each list in time order. New visits appear in bold. Events at the same place in two lists can occur on different days.</p>
+      <div class="traj-sequence-grid"></div>
     </div>`;
   host.replaceChildren(panel);
   const find = (selector) => panel.querySelector(selector);
@@ -479,6 +485,7 @@ export function createTrajectoryMap(host, { onSelectPath, onVisibilityChange, ge
       if (page.localStorage.getItem(LAYOUT_KEY) === 'embedding') preferredView = 'embedding';
     } catch { /* Storage is optional, including in embedded previews. */ }
   }
+  find('.traj-view-tools').open = preferredView === 'embedding';
   let geometryState = geometry ? 'ready' : 'loading';
   let selectedPosition = null;
   let lastTokenMenu = '';
@@ -621,7 +628,7 @@ export function createTrajectoryMap(host, { onSelectPath, onVisibilityChange, ge
     const event = events[selectedIndex];
     setReadout(
       '.traj-location',
-      event ? `${active.name} · Group ${selectedIndex + 1} of ${events.length} · ${tokensLabel(event.start, event.end)}${selectedKey !== HISTORY && event.start < current.prompt.length ? ' (begins in history)' : ''}` : active.name,
+      event ? `${active.name} · Event ${selectedIndex + 1} of ${events.length} · ${tokensLabel(event.start, event.end)}${selectedKey !== HISTORY && event.start < current.prompt.length ? ' (begins in history)' : ''}` : active.name,
     );
     setReadout('.traj-event-name', event?.label || 'Waiting for the next token');
     const range = event?.measurementRanges?.map((bin) => bin.label).join(' or ');
@@ -630,7 +637,7 @@ export function createTrajectoryMap(host, { onSelectPath, onVisibilityChange, ge
       '.traj-event-detail',
       [event?.detail, range && `Fitted range ${range}`, note].filter(Boolean).join(' · '),
     );
-    const labels = events.length ? events.map((item, i) => `Group ${i + 1} · ${item.label}`) : ['No groups yet'];
+    const labels = events.length ? events.map((item, i) => `${i + 1}. ${item.label}`) : ['No events yet'];
     if (
       labels.length !== eventMenuLabels.length ||
       labels.some((label, i) => label !== eventMenuLabels[i])
@@ -662,8 +669,47 @@ export function createTrajectoryMap(host, { onSelectPath, onVisibilityChange, ge
       '.traj-caption',
       embedding
         ? 'Each point shows a token’s sequence position and its first principal component (PC1) score. Lettered markers identify the paths at the selected position. Paths that meet at the same height share a marker.'
-        : 'Horizontal position counts tokens. Small rings mark decoded groups. Lettered markers identify paths at the selected position. Vertical spacing separates the paths.',
+        : 'Paths stay together while their tokens match. Rings mark events, and the horizontal axis counts tokens. The letters identify each path.',
     );
+  }
+
+  let lastSequences = '';
+  function drawSequences() {
+    const grid = find('.traj-sequence-grid');
+    const signature = [current.caseId, ...drawn.map(path => path.key + '/' + path.visible.join(','))].join('|');
+    if (signature !== lastSequences) {
+      lastSequences = signature;
+      const lanes = drawn.map(path => {
+        const lane = document.createElement('div');
+        lane.className = 'traj-sequence';
+        lane.style.setProperty('--traj-color', path.color);
+        const title = document.createElement('h4');
+        title.append(makeChip(path), document.createTextNode(path.name));
+        const list = document.createElement('ol');
+        list.dataset.path = path.key;
+        list.tabIndex = 0;
+        list.setAttribute('aria-label', `Events in ${path.name}`);
+        for (const event of decoded.get(path.key)) {
+          const row = document.createElement('li');
+          row.dataset.kind = event.category;
+          row.textContent = event.label;
+          list.append(row);
+        }
+        lane.append(title, list);
+        if (!list.childElementCount) {
+          const empty = document.createElement('p');
+          empty.textContent = 'Waiting for the first token.';
+          lane.append(empty);
+        }
+        return lane;
+      });
+      if (lanes.length) grid.replaceChildren(...lanes);
+      else grid.textContent = 'Choose a path above to read its events.';
+    }
+    for (const list of grid.querySelectorAll('ol')) {
+      list.querySelector('[aria-current]')?.removeAttribute('aria-current');
+      if (list.dataset.path === selectedKey) list.children[selectedIndex]?.setAttribute('aria-current', 'step');
+    }
   }
 
   function tokenAt(path, position) {
@@ -759,7 +805,7 @@ export function createTrajectoryMap(host, { onSelectPath, onVisibilityChange, ge
       tokenSelect.replaceChildren(
         ...events.map((event, i) => {
           const group = document.createElement('optgroup');
-          group.label = `Group ${i + 1} · ${event.label}`;
+          group.label = `Event ${i + 1} · ${event.label}`;
           for (let pos = Math.max(offset, event.start); pos < event.end; pos++) {
             const label = entry(visible[pos - offset]).label;
             group.append(new Option(`Position ${pos + 1} · ${label}`, String(pos + 1)));
@@ -778,7 +824,7 @@ export function createTrajectoryMap(host, { onSelectPath, onVisibilityChange, ge
     const selected = id === undefined ? null : entry(id);
     const event = events[selectedIndex];
     setReadout('.traj-token-context', selected && event
-      ? `Token ${selectedPosition - event.start} of ${event.end - event.start} in group ${selectedIndex + 1} · Sequence position ${selectedPosition}`
+      ? `Token ${selectedPosition - event.start} of ${event.end - event.start} in event ${selectedIndex + 1} · Sequence position ${selectedPosition}`
       : '');
     setReadout('.traj-token-name', selected ? selected.label : 'Waiting for the first token');
     setReadout(
@@ -971,6 +1017,7 @@ export function createTrajectoryMap(host, { onSelectPath, onVisibilityChange, ge
     syncPosition();
     drawLegend(history);
     drawInspector();
+    drawSequences();
     const embedding = preferredView === 'embedding' && Boolean(geometry);
     drawViewControls(embedding);
     drawTokenInspector();
@@ -1077,6 +1124,7 @@ export function createTrajectoryMap(host, { onSelectPath, onVisibilityChange, ge
     },
     setLookup(value) {
       lookup = value;
+      lastSequences = '';
       lastTokenMenu = '';
       lastComparison = '';
       if (current) update({ ...current, followTail: false });

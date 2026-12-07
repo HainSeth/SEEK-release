@@ -1,0 +1,22 @@
+.quickstart-action a {
+  display: inline-block;
+  padding: .65rem 1rem;
+  border-radius: .3rem;
+  background: #155a4c;
+  color: white;
+  text-decoration: none;
+}
+.quickstart-action a:hover { background: #0e473c; }
+
+.reading-body .release-materials {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.release-materials dt {
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  color: var(--ink);
+}
+.release-materials dd span { display: block; margin-top: .35rem; }

@@ -4,11 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="#faf9f5">
-    <meta name="description" content="Run SEEK-T, design a reproducible comparison, contribute a change, and find the people and sources behind the SEEK release.">
-    <title>Use and contribute · SEEK</title>
+    <meta name="description" content="Run SEEK-T on a CPU, download the released data and weights, and use the training pipeline and benchmarks to test a method.">
+    <title>Work with SEEK · Data, models, and code</title>
     <link rel="icon" href="./assets/seek-mark.svg" type="image/svg+xml">
     <link rel="stylesheet" href="./site.css">
     <link rel="stylesheet" href="./reading.css">
+    <link rel="stylesheet" href="./contribute.css">
     <script src="./navigation.js" defer></script>
   </head>
   <body>
@@ -17,23 +18,24 @@
       <div class="wrap nav-row">
         <a class="brand" href="./" aria-label="SEEK home"><img src="./assets/seek-mark.svg" width="36" height="36" alt=""><span>SEEK</span></a>
         <nav aria-label="Main navigation">
-          <a href="./overview.html">Overview</a>
+          <a href="./overview.html">About MEFMs</a>
+          <a href="./contribute.html" aria-current="page">Use SEEK</a>
           <a href="./tutorial.html">Trajectory lab</a>
-          <a href="./experiments.html">Forecast experiments</a>
-          <a href="./#guides">Guides</a>
-          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#release">Release catalog</a><a href="./faq.html">FAQ</a><a href="./contribute.html" aria-current="page">Use &amp; contribute</a><a href="./#references">Citation &amp; credits</a></div></details>
+          <a href="./experiments.html">Forecasts</a>
+          <details class="project-nav"><summary>Project</summary><div class="project-nav-links"><a href="./#guides">Technical guides</a><a href="./#release">Release catalog</a><a href="./faq.html">FAQ</a><a href="./contribute.html#contributors">Contributors</a><a href="./#references">Citation &amp; credits</a></div></details>
         </nav>
         <a class="repo-link" href="https://github.com/eotles/SEEK-release">GitHub</a>
       </div>
     </header>
     <main id="main" class="reading-page wrap">
       <header class="reading-hero">
-        <h1>Use and contribute to SEEK</h1>
-        <p>A shared checkpoint and a fixed set of synthetic patient histories give researchers a common starting point. Run the release, change one part of the experiment, and give others a way to check the result.</p>
+        <h1>Work with SEEK</h1>
+        <p>Run a released model on a synthetic patient, train a model on the full cohort, or compare forecasting methods on the same held-out cases. The v0.0.0 release includes the data, weights, code, and reference results for each experiment.</p>
       </header>
       <div class="reading-layout">
         <nav class="reading-index" aria-label="On this page">
-          <a href="#use">Use the release</a>
+          <a href="#use">Run SEEK-T</a>
+          <a href="#resources">Data, models, and code</a>
           <a href="#experiment">Test a method</a>
           <a href="#contribute">Share your work</a>
           <a href="#contributors">People behind SEEK</a>
@@ -41,11 +43,26 @@
         </nav>
         <div class="reading-body">
           <section id="use">
-            <h2>Use the release</h2>
-            <p>To see what a medical event model generates, open the trajectory lab and compare a sampled future with the rest of the synthetic patient’s record. To generate a continuation on your own computer, the Linux CPU quickstart pairs the 6.6-million-parameter SEEK-T checkpoint with a sample of 32 training patients.</p>
-            <p><a href="./tutorial.html">Open the trajectory lab</a> · <a href="https://github.com/eotles/SEEK-release#run-seek-t-on-a-synthetic-patient">Run the CPU quickstart</a></p>
-            <p>For tokenizer or training changes, start from the aligned synthetic cohort. For forecasting experiments, the frozen benchmark provides held-out histories, prediction boundaries and observed outcomes. The pipeline guide identifies the code and inputs for each stage.</p>
-            <p><a href="./pipeline.html">Follow the pipeline</a> · <a href="./#release">Browse release components</a></p>
+            <h2>Run SEEK-T on a CPU</h2>
+            <p>The quickstart uses Linux and Python 3.12. It downloads the 6.6-million-parameter model and a matching 32-patient sample, checks the files, and generates up to eight new tokens from one patient’s history.</p>
+            <p class="quickstart-action"><a href="https://github.com/eotles/SEEK-release#run-seek-t-on-a-synthetic-patient">Open the CPU quickstart</a></p>
+          </section>
+          <section id="resources">
+            <h2>Get the data, models, and code</h2>
+            <dl class="release-materials">
+              <dt>Patient histories</dt>
+              <dd>The small sample contains tokenized records for inference. The full cohort contains 114,775 patients in Medical Event Data Standard (MEDS) format, with training, tuning, and held-out splits.
+                <span><a href="https://huggingface.co/datasets/eotles/SEEK-sample/tree/4f34eed95a209ff69e13813a205e4fb46c98c21e">32-patient sample</a> · <a href="https://huggingface.co/datasets/eotles/SEEK-dataset/tree/e70707c4d36dce21dd1c780c650ff627972010de">Full synthetic cohort</a></span></dd>
+              <dt>Weights and tokenizer</dt>
+              <dd>Use SEEK-T for a first run, or compare model size and training exposure across seven checkpoints. The fitted tokenizer maps records into the token vocabulary those checkpoints expect.
+                <span><a href="https://huggingface.co/eotles/SEEK-T/tree/d5e67b579b183d9dfe422e2ab265de6890014d84">SEEK-T weights</a> · <a href="https://github.com/eotles/SEEK-release#model-checkpoints">All checkpoints</a> · <a href="https://huggingface.co/datasets/eotles/SEEK-dataset/tree/e70707c4d36dce21dd1c780c650ff627972010de/tokenizer">Fitted tokenizer</a></span></dd>
+              <dt>Training pipeline</dt>
+              <dd>Start from the released MEDS cohort to fit a tokenizer and train your own model. The pipeline guide lists the commands, inputs, and separately licensed resources needed to rebuild earlier terminology mappings.
+                <span><a href="https://github.com/eotles/SEEK-release/releases/download/v0.0.0/SEEK-v0.0.0-source.zip">Download pipeline source (ZIP)</a> · <a href="https://github.com/eotles/SEEK-release/blob/main/docs/v0.0.0-pipeline.md">Pipeline commands</a></span></dd>
+              <dt>Evaluation</dt>
+              <dd>Use frozen patient histories and observed outcomes to score a new method on the release’s test cases. The published metrics give you a reference for checking your run.
+                <span><a href="https://huggingface.co/datasets/eotles/SEEK-benchmark/tree/c35602bae8b157ebc80a72067b80d502ff0927be">Benchmark cases</a> · <a href="https://github.com/eotles/SEEK-release/tree/main/source/src/seek/evaluation">Evaluation code</a> · <a href="https://huggingface.co/datasets/eotles/SEEK-results/tree/b5334e97258e9b9acf3cf4fa5a2781b209c0493d">Reference metrics</a></span></dd>
+            </dl>
           </section>
           <section id="experiment">
             <h2>Test a change in sampling</h2>
@@ -92,7 +109,7 @@
     </main>
     <footer class="site-footer"><div class="wrap">
         <span>SEEK · Synthetic EHR Event Kit</span>
-        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">Overview</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
+        <nav class="footer-nav" aria-label="Project resources"><a href="./overview.html">About MEFMs</a><a href="./faq.html">FAQ</a><a href="./contribute.html">Contribute</a><a href="./#references">Citation &amp; credits</a></nav>
       </div></footer>
   </body>
 </html>

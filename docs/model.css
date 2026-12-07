@@ -62,6 +62,9 @@
 .predictions{margin:0;gap:.6rem}
 .predictions .rank-row{font-size:.98rem}
 .predictions small{display:block;color:var(--muted);font:.75rem var(--mono);overflow-wrap:anywhere;margin-top:.22rem}
+#other-predictions{font-size:.85rem}
+.next-token .recorded-next{border-left:3px solid #8ab5a2;padding:.25rem 0 .25rem .85rem;color:var(--ink)}
+.recorded-next strong{display:block;font-size:.82rem;color:#476057}
 .model-details h3{font-size:1.05rem;margin:0}
 .model-details h3:not(:first-child){margin-top:1rem}
 .model-links{display:flex;gap:.45rem 1rem;flex-wrap:wrap;font-size:.9rem}
