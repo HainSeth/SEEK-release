@@ -6,7 +6,7 @@
 https://eotles.com/SEEK-release/agents.md
 ```
 
-**Agents:** this page is all you need to start. Follow **Set up** and **First run** in order, then use the recipes. Every command here was run against the v0.0.0 release. When this page and the [README](https://github.com/eotles/SEEK-release#readme) disagree, the README wins; please say so to your user.
+**Agents:** this page is all you need to start. Follow **Set up** and **First run** in order, then use the recipes. Every command here was run against the v0.0.0 release. The [README](https://github.com/eotles/SEEK-release#readme) quickstart does the same first run with manual `hf download` commands into `downloads/sample`. This page uses `scripts/seek_get.sh`, which also verifies, and its folder names. Those differences are expected. If the two ever truly conflict, the README wins; tell your user.
 
 ## What SEEK is
 
@@ -27,7 +27,7 @@ python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/
 python -m pip install transformers==4.53.2 pyarrow==19.0.1 safetensors==0.8.0 huggingface_hub==0.36.0 polars==1.44.1 PyYAML
 ```
 
-No `python3.12`, or unsure which one is on `PATH`? Use [uv](https://docs.astral.sh/uv/) for the last three lines instead:
+No `python3.12`, or does `which python3.12` point inside another project's `.venv`? Use [uv](https://docs.astral.sh/uv/) for the last three lines instead:
 
 ```bash
 uv venv --python 3.12 .venv && source .venv/bin/activate
@@ -92,6 +92,8 @@ A token is `CATEGORY//VALUE`. A record starts with a header (`SEX//F`, `RACE//WH
 
 `docs/lab/decode.js` turns token ids into named clinical events (recipe 4). Generated sequences are not always well formed. A sampled future can contain a code fragment without its first part, which the decoder labels "code fragment". That is model behavior worth reporting, not a decoding bug.
 
+The records come from a simulator, so some patterns are artifacts, not medicine. Don't build a clinical story on them. `Q10` means the top training-set decile, not necessarily an abnormal value; in one held-out stay, a top-decile neutrophil count follows a neutropenia diagnosis. CPT 1111F, "Reviewed the medication list after hospital discharge", appears at many wellness visits with no hospital stay before them.
+
 ## Recipes
 
 Run these from the repository root with the environment active. Each starts by fetching what it needs. To use another checkpoint, change `MODEL` and fetch it with `scripts/seek_get.sh`.
@@ -106,7 +108,7 @@ python -B consumer-source/scripts/try_seek_release.py \
 
 ### 2. Sample possible futures for a held-out encounter
 
-The release's `seek.inference` library handles loading, seeded sampling and stopping. This picks a held-out encounter of one type, samples four completions with SEEK-M, stopping at the first encounter end, and saves the token ids to `downloads/futures.json` for recipe 4. Four SEEK-M futures take about 10 seconds on a laptop CPU.
+The release's `seek.inference` library handles loading, seeded sampling and stopping. This picks a held-out encounter, samples four completions with one model, stopping at the first encounter end, and saves the token ids to `downloads/futures-<MODEL>.json` for recipe 4. Run it once per model to compare models on the same case. Four SEEK-M futures take about 10 seconds on a laptop CPU.
 
 ```bash
 scripts/seek_get.sh SEEK-M benchmark
@@ -119,74 +121,92 @@ from seek.inference.sampling import generate_rollouts
 from seek.inference.schemas import RolloutPrompt, RolloutSamplingConfig, TokenStoppingRule
 
 MODEL = "SEEK-M"          # any downloaded checkpoint
-ENCOUNTER = "EMERGENCY"   # WELLNESS, OUTPATIENT, AMBULATORY, URGENT_CARE, EMERGENCY or INPATIENT
-CASE = 0                  # which matching case
+ENCOUNTER = "INPATIENT"   # WELLNESS, OUTPATIENT, AMBULATORY, URGENT_CARE, EMERGENCY or INPATIENT
+CASE = 0                  # index among matching cases, or an evaluation_case_id string
+FUTURES = 4
 
 model = Path("downloads", MODEL).resolve()
 bundle = load_model_bundle(model_root=model.parent, run=model, artifact=model / "checkpoint", device="cpu")
 vocab = bundle.vocabulary
 cases = [c for c in pq.read_table("downloads/benchmark/panels/core/history_sample/case_contexts.parquet").to_pylist()
          if c["condition"] == "true_history" and c["encounter_type"] == ENCOUNTER]
-case = cases[CASE]
+case = next(c for c in cases if c["evaluation_case_id"] == CASE) if isinstance(CASE, str) else cases[CASE]
 stop = TokenStoppingRule(name="encounter_end",
                          token_ids=frozenset(vocab.token_id(t) for t in vocab.tokens_for_category("encounter_end")))
 rollouts = generate_rollouts(bundle=bundle, case=RolloutPrompt(case["evaluation_case_id"], tuple(case["prompt_token_ids"])),
-                             stopping_rule=stop, config=RolloutSamplingConfig(num_rollouts=4, max_new_tokens=256))
-Path("downloads/futures.json").write_text(json.dumps({
+                             stopping_rule=stop, config=RolloutSamplingConfig(num_rollouts=FUTURES, max_new_tokens=256))
+out = Path(f"downloads/futures-{MODEL}.json")
+out.write_text(json.dumps({
     "model": MODEL, "case": case["evaluation_case_id"], "encounter_type": ENCOUNTER,
     "history": case["prompt_token_ids"], "observed": case["target_token_ids"],
-    "futures": [list(r.generated_token_ids) for r in rollouts]}))
+    "futures": [list(r.generated_token_ids) for r in rollouts],
+    "stop_reasons": [r.stop_reason for r in rollouts]}))
 print(f"{MODEL}: {len(rollouts)} futures for {case['evaluation_case_id']} "
-      f"({len(cases)} {ENCOUNTER} cases available) -> downloads/futures.json")
+      f"({len(cases)} {ENCOUNTER} cases available) -> {out}")
 PY
 ```
 
-`RolloutSamplingConfig` also takes `temperature`, `top_p`, `top_k` and `base_seed`. `seek.inference.parsing.parse_timeline` turns ids into structured events with elapsed time. Four futures show variety; to estimate how often an event occurs, sample many more.
+- The defaults are plain ancestral sampling: temperature 1, `top_p` 1, no `top_k`. `RolloutSamplingConfig` takes `temperature`, `top_p`, `top_k` and `base_seed`.
+- Every model uses the same default `base_seed` (1729), so futures from two models are paired draws. Similar first tokens across models do not mean the models agree.
+- Sampled futures are often messy, and that is model behavior to report, not a bug. A future can close with a different encounter type than it opened, run into a new patient header, or stop at `max_new_tokens` (see `stop_reasons`). Count these when you compare models.
+- Four futures show variety. To estimate how often an event occurs, sample many more.
+- `seek.inference.parsing.parse_timeline` turns ids into structured events with elapsed time.
 
-### 3. Measure surprise on held-out cases
+### 3. Compare models on held-out encounters
 
-Bits per token is the mean of −log₂ p over the actual tokens, which is cross-entropy in bits. Published losses are in nats, so multiply bits by ln 2 to compare.
+Surprise is −log₂ p of each actual token; averaged, that is cross-entropy in bits per token. Published losses are in nats, so multiply bits by ln 2 to compare. This scores each model on the held-out encounters of one type, given each patient's full history, and counts the cases where the second model is less surprised.
 
 ```bash
-scripts/seek_get.sh SEEK-T benchmark
+scripts/seek_get.sh SEEK-T SEEK-M benchmark
 python -B - <<'PY'
 import math, pyarrow.parquet as pq, torch
 from transformers import Qwen2ForCausalLM
 
-MODEL = "SEEK-T"
-model = Qwen2ForCausalLM.from_pretrained(f"downloads/{MODEL}/checkpoint", torch_dtype=torch.float32).eval()
+MODELS = ["SEEK-T", "SEEK-M"]   # downloaded checkpoints to compare
+ENCOUNTER = "INPATIENT"         # an encounter type, or None for all 195 cases
+DEVICE = "cpu"                  # "mps" on Apple silicon, "cuda" on NVIDIA
+
 cases = [c for c in pq.read_table("downloads/benchmark/panels/core/history_sample/case_contexts.parquet").to_pylist()
-         if c["condition"] == "true_history"][:20]
-bits = n = 0
-for c in cases:
-    ids = torch.tensor([c["prompt_token_ids"] + c["target_token_ids"]])
-    with torch.inference_mode():
-        logp = torch.log_softmax(model(ids).logits[0, :-1], -1)
-    nll = -logp.gather(1, ids[0, 1:, None])[:, 0]
-    target = nll[len(c["prompt_token_ids"]) - 1:]          # surprise on the held-out encounter only
-    bits += target.sum().item() / math.log(2); n += len(target)
-print(f"{MODEL}, {len(cases)} held-out encounters: {bits / n:.3f} bits/token")
+         if c["condition"] == "true_history" and ENCOUNTER in (None, c["encounter_type"])]
+per_case = {}
+for name in MODELS:
+    model = Qwen2ForCausalLM.from_pretrained(f"downloads/{name}/checkpoint", torch_dtype=torch.float32).to(DEVICE).eval()
+    per_case[name] = []
+    for c in cases:
+        ids = torch.tensor([c["prompt_token_ids"] + c["target_token_ids"]], device=DEVICE)
+        with torch.inference_mode():
+            logp = torch.log_softmax(model(ids).logits[0, :-1].float(), -1)
+        nll = -logp.gather(1, ids[0, 1:, None])[:, 0]
+        target = nll[len(c["prompt_token_ids"]) - 1:]       # surprise on the held-out encounter only
+        per_case[name].append((target.sum().item() / math.log(2), len(target)))
+    bits = sum(b for b, _ in per_case[name]); n = sum(k for _, k in per_case[name])
+    print(f"{name}: {bits / n:.3f} bits/token over {len(cases)} {ENCOUNTER or 'held-out'} encounters ({n} tokens)")
+a, b = MODELS[0], MODELS[-1]
+wins = sum(pb / k < pa / k for (pa, k), (pb, _) in zip(per_case[a], per_case[b]))
+print(f"{b} less surprised than {a} on {wins} of {len(cases)} encounters")
 PY
 ```
 
+On a laptop CPU, the 29 inpatient encounters take about a minute for SEEK-T and SEEK-M together. All 195 encounters take about 7 minutes; use `DEVICE = "mps"` or `"cuda"`, or run it in the background. Per-type samples are small (see the benchmark map), so report how many cases a comparison rests on.
+
 ### 4. Name the events
 
-The project site's decoder groups tokens into events and names the codes. This prints the end of the patient's history, what actually happened, and each future from recipe 2. It needs Node 18 or later. Run it from the repository root, because the import path is relative to it. Any checkpoint's vocabulary works, since they are identical.
+The project site's decoder groups tokens into events and names the codes. This prints the end of the patient's history, what actually happened, and every future in `downloads/futures-*.json` from recipe 2. It needs Node 18 or later. Run it from the repository root, because the import path is relative to it. Any checkpoint's vocabulary works, since they are identical.
 
 ```bash
 python -B -c "import json, pyarrow.parquet as pq; json.dump(pq.read_table('downloads/SEEK-T/vocabulary.parquet', columns=['token', 'category']).to_pylist(), open('downloads/vocab.json', 'w'))"
 node --input-type=module -e "
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { decodeEvents } from './docs/lab/decode.js';
 const vocab = JSON.parse(readFileSync('downloads/vocab.json'));
-const run = JSON.parse(readFileSync('downloads/futures.json'));
 const show = (title, ids) => {
   console.log('\n' + title);
   for (const e of decodeEvents(ids, vocab)) console.log('  ' + e.label + (e.detail ? '  (' + e.detail + ')' : ''));
 };
-show('Recent history', run.history.slice(-40));
-show('What happened', run.observed);
-run.futures.forEach((ids, i) => show(run.model + ' future ' + (i + 1), ids));
+const runs = readdirSync('downloads').filter(f => /^futures-.*\.json$/.test(f)).map(f => JSON.parse(readFileSync('downloads/' + f)));
+show('Recent history of ' + runs[0].case, runs[0].history.slice(-40));
+show('What happened', runs[0].observed);
+for (const run of runs) run.futures.forEach((ids, i) => show(run.model + ' future ' + (i + 1) + ' (' + run.stop_reasons[i] + ')', ids));
 "
 ```
 
@@ -194,21 +214,27 @@ run.futures.forEach((ids, i) => show(run.model + ' future ' + (i + 1), ids));
 
 ```bash
 scripts/seek_get.sh results
-python -B -c "
+python -B - <<'PY'
 import pyarrow.csv as pc
-for r in pc.read_csv('downloads/results/metrics.csv').to_pylist():
-    if r['metric'] == 'overall_nll' and r['milestone_index'] == r['milestone_count']:
-        print(r['model_component'], round(r['estimate'], 4), 'nats/token')
-"
+rows = pc.read_csv("downloads/results/metrics.csv").to_pylist()
+final = [r for r in rows if r["milestone_index"] == r["milestone_count"]]     # final checkpoints only
+for r in final:
+    if r["metric"] == "overall_nll":
+        print(r["model_component"], round(r["estimate"], 4), "nats/token")
+for r in final:
+    if (r["panel"], r["outcome_name"], r["horizon_days"], r["probability_mode"], r["metric"]) == \
+       ("inpatient_discharge", "inpatient_readmission", 30, "end_to_end", "auroc"):
+        print(r["model_component"], "30-day readmission AUROC", round(r["estimate"], 3))
+PY
 ```
 
-Rows cover token loss (overall and by token role), encounter completion, history utilization, next-encounter forecasts, calibration and the shared-future panels. Each row has a training milestone, an estimate and a confidence interval.
+Each row of `metrics.csv` is one model, training milestone, task and metric: token loss (overall and by token role), encounter completion, history utilization, next-encounter forecasts, calibration and the four forecast panels. Filter on `panel` (`inpatient_discharge`, `ed_discharge`, `ambulatory`, `long_term_shared`), `outcome_name`, `horizon_days` and `probability_mode` (`end_to_end` or `conditional_usable`). Only `brier_score` rows carry a confidence interval (`ci_lower`, `ci_upper`); the rest are point estimates.
 
 ## Benchmark map
 
 Under `downloads/benchmark/` (`scripts/seek_get.sh benchmark`). Start with `protocols/core.yaml` and `protocols/shared_future.yaml`.
 
-- `panels/core/history_sample/case_contexts.parquet`: 195 held-out encounters, each under nine history conditions (`true_history`, `no_prior_history`, `recent_history`, `history_depth_1`, `_5`, `_10`, and three `wrong_patient_history` donors). Columns include `encounter_type`, `prompt_token_ids` and `target_token_ids`.
+- `panels/core/history_sample/case_contexts.parquet`: 195 held-out encounters (39 urgent care, 36 wellness, 36 outpatient, 33 emergency, 29 inpatient, 22 ambulatory), each under nine history conditions (`true_history`, `no_prior_history`, `recent_history`, `history_depth_1`, `_5`, `_10`, and three `wrong_patient_history` donors). Columns include `encounter_type`, `prompt_token_ids` and `target_token_ids`.
 - `panels/core/{next_encounter,short_horizon,disease_risk}/`: future cohorts (`prompt_token_ids` up to an index time) and observed outcomes.
 - `panels/shared_future/{ambulatory,ed_discharge,inpatient_discharge,long_term_shared}/`: the forecast panels used in the manuscript.
 
