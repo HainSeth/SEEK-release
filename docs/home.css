@@ -70,7 +70,7 @@
 .home-paths {
   grid-area: paths;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
   gap: 1rem;
 }
 .home-paths a {
@@ -92,6 +92,7 @@
   text-underline-offset: .18em;
 }
 .home-paths span { color: #dce7e2; line-height: 1.4; }
+.home-paths code { font: 0.88em/1.4 var(--mono); color: #ffffff; overflow-wrap: anywhere; }
 .home-paths a:hover, .home-paths a:focus-visible { background: #2c5555; border-color: #b0d6c7; }
 .lab-figure {
   grid-area: figure;

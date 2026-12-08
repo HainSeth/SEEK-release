@@ -1,0 +1,4 @@
+# Local environment and release downloads (see docs/agents.md)
+.venv/
+downloads/
+__pycache__/

@@ -1,0 +1,16 @@
+# SEEK
+
+> SEEK (Synthetic EHR Event Kit) is an open lab for medical event foundation models: synthetic patient histories, a fitted tokenizer, seven Qwen2 checkpoints (6.6M to 975.7M parameters), benchmarks, results, and code, released together. All patients are synthetic.
+
+Coding agents: read the agent guide first. It sets up the environment, downloads and verifies pinned checkpoints, and runs them.
+
+## Start here
+
+- [Agent guide](https://eotles.com/SEEK-release/agents.md): setup, first run, components, token format, recipes, benchmark and repository maps
+
+## More
+
+- [README](https://github.com/eotles/SEEK-release#readme): overview, CPU quickstart, release tables, citation
+- [Pipeline guide](https://github.com/eotles/SEEK-release/blob/main/docs/v0.0.0-pipeline.md): fit a tokenizer, train, and evaluate from the released cohort
+- [How medical event foundation models work](https://eotles.com/SEEK-release/overview.html)
+- [FAQ](https://eotles.com/SEEK-release/faq.html)

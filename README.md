@@ -2,6 +2,12 @@
 
 **[Explore the SEEK project website](https://eotles.com/SEEK-release/)**
 
+**Working with a coding agent?** Paste this URL into Claude Code, Codex, or another agent. It has everything an agent needs to set up SEEK and run the released models.
+
+```
+https://eotles.com/SEEK-release/agents.md
+```
+
 **An open lab for understanding medical event foundation models.** These models learn from sequences of events in electronic health records (EHRs). Given a patient's history, they can generate possible continuations of that record. SEEK brings together the synthetic patient histories, fitted tokenizer, training code, model weights, benchmarks, and results so researchers can reproduce a published experiment and test an idea of their own.
 
 For example, does changing how a model samples future events improve its estimates of disease risk? For each patient, researchers can generate many possible continuations and estimate risk as the fraction in which the disease appears within a chosen time horizon. Two teams can compare their estimates with the same held-out outcomes while holding the checkpoint, patient histories, and computational budget fixed. Other experiments can vary how events are encoded or how a model is trained.
