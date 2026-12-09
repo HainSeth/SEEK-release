@@ -96,7 +96,7 @@ A token is `CATEGORY//VALUE`. A record starts with a header (`SEX//F`, `RACE//WH
 
 `docs/lab/decode.js` turns token ids into named clinical events (recipe 4). Its name tables do not cover every code: "Unresolved medication code" marks a complete code that has no name there. It is common in the released records (ATC J01EE01, for example) and is not a model error. Generated sequences are not always well formed. A sampled future can contain a code fragment without its first part, which the decoder labels "code fragment". That is model behavior worth reporting, not a decoding bug.
 
-The records come from a simulator, so some patterns are artifacts, not medicine. Don't build a clinical story on them. `Q10` means the top training-set decile, not necessarily an abnormal value; in one held-out stay, a top-decile neutrophil count follows a neutropenia diagnosis. CPT 1111F, "Reviewed the medication list after hospital discharge", appears at many wellness visits with no hospital stay before them.
+The records come from a simulator, so some patterns are artifacts, not medicine. Don't build a clinical story on them. `Q10` means the top training-set decile, not necessarily an abnormal value; in one held-out stay, a top-decile neutrophil count follows a neutropenia diagnosis. CPT 1111F, "Reviewed the medication list after hospital discharge", appears at many wellness visits with no hospital stay before them. Before you call an odd event in a sampled future a model error, count how often the held-out records do the same (the `true_history` rows of the benchmark's `case_contexts.parquet`).
 
 ## Recipes
 
@@ -159,7 +159,7 @@ PY
 
 - The defaults are plain ancestral sampling: temperature 1, `top_p` 1, no `top_k`. `RolloutSamplingConfig` takes `temperature`, `top_p`, `top_k` and `base_seed`.
 - Every model uses the same default `base_seed` (1729), so futures from two models are paired draws. Similar first tokens across models do not mean the models agree.
-- `stop_reasons` says how each future ended: `matching_encounter_end` when the encounter closed, `timeline_end` at the end of the record, or `max_new_tokens` at the cap. Count these when you compare models.
+- `stop_reasons` says how each future ended: `matching_encounter_end` when the encounter closed, `timeline_end` at the end of the record, or `max_new_tokens` at the cap. Count these when you compare models. The rule counts depth: if a future opens another visit of the same type, that visit has to close before the original can. So a future can contain an end of its own type and still be marked `max_new_tokens`.
 - Another visit can open or close inside an encounter, in the released records as well as in sampled futures: of the 195 held-out encounters, 13 contain another visit's start and 8 contain another type's end. That alone is not a model error. A future that never closes its encounter can run on into later visits or a new patient header before the cap. Report that as model behavior, not a bug.
 - The cap is 256 new tokens, or the room left in the 8,192-token context when that is less: 11 of the 195 histories leave only 11 to 40 tokens. With `context_policy="error"` the library refuses to drop the start of a history. Its default, `"left"`, drops it without saying so.
 - `protocols/core.yaml` in the benchmark holds the settings behind the published encounter-completion results: 32 futures, 128 new tokens and the stricter `strict_encounter` policy, which also stops, and records a failure, at another visit's start or end, a death or the end of the record.
@@ -201,13 +201,13 @@ print(f"{b} less surprised than {a} on {wins} of {len(cases)} encounters")
 PY
 ```
 
-On a laptop CPU, the 29 inpatient encounters take about a minute for SEEK-T and SEEK-M together. All 195 encounters take about 7 minutes; use `DEVICE = "mps"` or `"cuda"`, or run it in the background. Per-type samples are small (see the benchmark map), so report how many cases a comparison rests on. For a single case, `per_case[name][i]` is its (bits, tokens) pair; with the same `ENCOUNTER`, `i` is recipe 2's `CASE` index.
+On a laptop CPU, the 29 inpatient encounters take about a minute for SEEK-T and SEEK-M together. All 195 encounters take about 7 minutes; use `DEVICE = "mps"` or `"cuda"`, or run it in the background. Per-type samples are small (see the benchmark map), so report how many cases a comparison rests on. For a single case, `per_case[name][i]` is its (bits, tokens) pair; with the same `ENCOUNTER`, `i` is recipe 2's `CASE` index. To put an interval on the gap between two models, resample those pairs by case.
 
 These numbers are not the published `overall_nll` of recipe 5. That one is in nats per token (bits × ln 2) and averages over every token in 64 full 8,192-token windows of held-out records, not over single encounters. Expect the two to be close, not equal: over all 195 encounters SEEK-M scores 0.761 bits, which is 0.527 nats, against 0.539 published.
 
 ### 4. Name the events
 
-The project site's decoder groups tokens into events and names the codes. For each case in `downloads/futures-*.json` from recipe 2, this prints the last 30 events of the patient's history, what actually happened, and every model's futures for that case. Futures from two models appear under one case only if both ran it. It needs Node 18 or later. Run it from the repository root, because the import path is relative to it. Any checkpoint's vocabulary works, since they are identical.
+The project site's decoder groups tokens into events and names the codes. For each case in `downloads/futures-*.json` from recipe 2, this prints the last 30 events of the patient's history, what actually happened, and every model's futures for that case. A future longer than 40 events is cut there, with a count of the rest; the full ids stay in the JSON file. Futures from two models appear under one case only if both ran it. It needs Node 18 or later. Run it from the repository root, because the import path is relative to it. Any checkpoint's vocabulary works, since they are identical.
 
 ```bash
 scripts/seek_get.sh SEEK-T
@@ -216,17 +216,18 @@ node --input-type=module -e "
 import { readFileSync, readdirSync } from 'node:fs';
 import { decodeEvents } from './docs/lab/decode.js';
 const vocab = JSON.parse(readFileSync('downloads/vocab.json'));
-const show = (title, events) => {
+const show = (title, events, most = events.length) => {
   console.log();
   console.log(title);
-  for (const e of events) console.log('  ' + e.label + (e.detail ? '  (' + e.detail + ')' : ''));
+  for (const e of events.slice(0, most)) console.log('  ' + e.label + (e.detail ? '  (' + e.detail + ')' : ''));
+  if (events.length > most) console.log('  ... ' + (events.length - most) + ' more events not shown');
 };
 const runs = readdirSync('downloads').filter(f => f.startsWith('futures-') && f.endsWith('.json')).map(f => JSON.parse(readFileSync('downloads/' + f)));
 for (const id of new Set(runs.map(run => run.case))) {
   const same = runs.filter(run => run.case === id);
   show('Recent history of ' + id, decodeEvents(same[0].history, vocab).slice(-30));
   show('What happened', decodeEvents(same[0].observed, vocab));
-  for (const run of same) run.futures.forEach((ids, i) => show(run.model + ' future ' + (i + 1) + ' (' + run.stop_reasons[i] + ')', decodeEvents(ids, vocab)));
+  for (const run of same) run.futures.forEach((ids, i) => show(run.model + ' future ' + (i + 1) + ' (' + run.stop_reasons[i] + ')', decodeEvents(ids, vocab), 40));
 }
 "
 ```
@@ -249,7 +250,7 @@ for r in final:
 PY
 ```
 
-Each row of `metrics.csv` is one model, training milestone, task and metric: token loss (overall and by token role), encounter completion, history utilization, next-encounter forecasts, calibration and the four forecast panels. Filter on `panel` (`inpatient_discharge`, `ed_discharge`, `ambulatory`, `long_term_shared`), `outcome_name`, `horizon_days` and `probability_mode` (`end_to_end` or `conditional_usable`). Only `brier_score` rows carry a confidence interval (`ci_lower`, `ci_upper`); the rest are point estimates.
+Each row of `metrics.csv` is one model, training milestone, task and metric: token loss (overall and by token role), encounter completion, history utilization, next-encounter forecasts, calibration and the four forecast panels. Filter on `panel`, `outcome_name`, `horizon_days` and `probability_mode` (`end_to_end` or `conditional_usable`). The panels and their outcomes are `inpatient_discharge` (`inpatient_readmission`, `post_inpatient_acute_care_reutilization`), `ed_discharge` (`ed_revisit`, `post_ed_hospitalization`), `ambulatory` (`acute_care_utilization`) and `long_term_shared` (`type_2_diabetes`, `heart_failure`, `ckd_stage3_plus`, `major_ascvd_event`). The loss and encounter-completion rows cover all encounter types together; for a comparison on one type, use recipe 3. Only `brier_score` rows carry a confidence interval (`ci_lower`, `ci_upper`); the rest are point estimates.
 
 ## Benchmark map
 
