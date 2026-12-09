@@ -69,11 +69,12 @@
 }
 .home-paths {
   grid-area: paths;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
 }
 .home-paths a {
+  flex: 1 1 16rem;
   display: grid;
   align-content: start;
   gap: .3rem;
@@ -382,7 +383,7 @@
   }
 }
 @media (max-width: 34rem) {
-  .home-paths { grid-template-columns: 1fr; gap: .65rem; }
+  .home-paths { gap: .65rem; }
   .home-paths a { padding: .85rem 1rem; }
   .hero-inner {
     padding-block: 2.4rem;
