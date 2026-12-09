@@ -36,7 +36,8 @@ while read -r component repo type rev sha size <&3; do
   if ! verify "$component" "$sha" 2>/dev/null; then
     echo "downloads/$component: downloading $size from $repo ..."
     hf download "$repo" --repo-type "$type" --revision "$rev" \
-      --local-dir "downloads/$component" --exclude .gitattributes --quiet >/dev/null
+      --local-dir "downloads/$component" --exclude .gitattributes --quiet >/dev/null \
+      || { echo "seek_get: download of $component failed. Rerun the same command; components that already verified are skipped." >&2; exit 1; }
     verify "$component" "$sha"
   fi
   echo "downloads/$component verified at $rev"
